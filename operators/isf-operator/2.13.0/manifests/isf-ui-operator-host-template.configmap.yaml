@@ -1,0 +1,14 @@
+apiVersion: v1
+data:
+  hosttemplate.json: "{\n\t\"hostTemplate\": [\n\t\t{\n\t\t\t\"id\": 1,\n\t\t\t\"\
+    vcpu\": 4,\n\t\t\t\"memory\": 16,\n\t\t\t\"primaryDisk\": 50\n\t\t},\n\t\t{\n\t\
+    \t\t\"id\": 2,\n\t\t\t\"vcpu\": 8,\n\t\t\t\"memory\": 32,\n\t\t\t\"primaryDisk\"\
+    : 50\n\t\t},\n\t\t{\n\t\t\t\"id\": 3,\n\t\t\t\"vcpu\": 16,\n\t\t\t\"memory\":\
+    \ 64,\n\t\t\t\"primaryDisk\": 50\n\t\t},\n\t\t{\n\t\t\t\"id\": 4,\n\t\t\t\"vcpu\"\
+    : 16,\n\t\t\t\"memory\": 32,\n\t\t\t\"primaryDisk\": 50\n\t\t},\n\t\t{\n\t\t\t\
+    \"id\": 5,\n\t\t\t\"vcpu\": 32,\n\t\t\t\"memory\": 128,\n\t\t\t\"primaryDisk\"\
+    : 50\n\t\t},\n\t\t{\n\t\t\t\"id\": 6,\n\t\t\t\"vcpu\": 32,\n\t\t\t\"memory\":\
+    \ 256,\n\t\t\t\"primaryDisk\": 50\n\t\t}\n\t]\n}"
+kind: ConfigMap
+metadata:
+  name: isf-ui-operator-host-template

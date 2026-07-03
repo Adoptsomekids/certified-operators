@@ -1,0 +1,118 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.17.0
+  creationTimestamp: null
+  name: encryptionservers.cns.isf.ibm.com
+spec:
+  group: cns.isf.ibm.com
+  names:
+    categories:
+    - fusion
+    kind: EncryptionServer
+    listKind: EncryptionServerList
+    plural: encryptionservers
+    shortNames:
+    - fes
+    singular: encryptionserver
+  scope: Namespaced
+  versions:
+  - name: v1
+    schema:
+      openAPIV3Schema:
+        description: 'EncryptionServer is the Schema for the encryptionservers API.
+          Documentation for deploying IBM Spectrum Fusion: https://ibm.biz/~p7ZJLwhXc.
+          License information: https://ibm.biz/~SUZLYM6ul. This product is not deployable
+          standalone and it is part of the LICCR already accepted'
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object.
+
+              Servers should convert recognized schemas to the latest internal value,
+              and
+
+              may reject unrecognized values.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents.
+
+              Servers may infer this from the endpoint the client submits requests
+              to.
+
+              Cannot be updated.
+
+              In CamelCase.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: EncryptionServerSpec defines the desired state of EncryptionServer
+            properties:
+              algorithm:
+                default: DEFAULTNISTSP800131A
+                description: The default algorithm to be used for encryption. Valid
+                  values are `DEFAULTNISTSP800131AFAST` and `DEFAULTNISTSP800131A`.
+                enum:
+                - DEFAULTNISTSP800131A
+                - DEFAULTNISTSP800131AFAST
+                type: string
+              backupServers:
+                description: If specified, The backup key servers configured for high
+                  availability.
+                items:
+                  type: string
+                maxItems: 5
+                type: array
+              cacert:
+                description: The ConfigMap storing CA and endpoint certificates to
+                  be used while adding/renewing key server certificate chain.
+                type: string
+              client:
+                description: The key client to communicate with the key Server. If
+                  the client is not set, the Fusion will generate random name with
+                  prefix `fusion`.
+                maxLength: 16
+                type: string
+              port:
+                default: 9443
+                description: It can be used to override the default port for the key
+                  server.
+                type: integer
+              secret:
+                description: The name of the basic-auth secret containing the username
+                  and password to the key server.
+                type: string
+              server:
+                description: The key server name to communicate for encryption configuration.
+                type: string
+              tenant:
+                description: 'The default tenant name to the key server. This name
+                  can consist of any alphanumeric characters and only these non-alphanumeric
+                  characters: ''_''.'
+                maxLength: 16
+                type: string
+            required:
+            - secret
+            - server
+            type: object
+          status:
+            description: EncryptionServerStatus defines the observed state of EncryptionServer
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+status:
+  acceptedNames:
+    kind: ''
+    plural: ''
+  conditions: null
+  storedVersions: null
