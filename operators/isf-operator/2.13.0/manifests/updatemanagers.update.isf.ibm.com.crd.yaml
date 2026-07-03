@@ -1,0 +1,2649 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    cert-manager.io/inject-ca-from: isf-update-operator-system/isf-update-operator-serving-cert
+    controller-gen.kubebuilder.io/version: v0.16.5
+  creationTimestamp: null
+  name: updatemanagers.update.isf.ibm.com
+spec:
+  group: update.isf.ibm.com
+  names:
+    kind: UpdateManager
+    listKind: UpdateManagerList
+    plural: updatemanagers
+    singular: updatemanager
+  scope: Cluster
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=="Available")].status
+      name: Available
+      type: string
+    - jsonPath: .status.conditions[?(@.type=="Upgrading")].status
+      name: Upgrading
+      type: string
+    - jsonPath: .status.conditions[?(@.type=="Error")].status
+      name: Error
+      type: string
+    name: v1
+    schema:
+      openAPIV3Schema:
+        description: 'UpdateManager is the Schema for the updatemanagers API. Documentation
+          for deploying IBM Storage Fusion: https://ibm.biz/~p7ZJLwhXc. License information:
+          https://ibm.biz/~SUZLYM6ul. This product is not deployable standalone and
+          it is part of the LICCR already accepted'
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object.
+
+              Servers should convert recognized schemas to the latest internal value,
+              and
+
+              may reject unrecognized values.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents.
+
+              Servers may infer this from the endpoint the client submits requests
+              to.
+
+              Cannot be updated.
+
+              In CamelCase.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: UpdateManagerSpec defines the desired state of UpdateManager
+            properties:
+              computeFirmwareUpgrade:
+                default:
+                  triggerUpdate: false
+                properties:
+                  cancelledNodesPool:
+                    items:
+                      type: string
+                    type: array
+                  reattemptNodesPool:
+                    items:
+                      type: string
+                    type: array
+                  triggerUpdate:
+                    default: false
+                    description: 'TriggerUpdate indicates controller should start
+                      upgrading
+
+                      components software.'
+                    type: boolean
+                  upgradeSchedulePool:
+                    items:
+                      type: string
+                    type: array
+                type: object
+              requeueDelayMonitor:
+                default: 300
+                description: The number of seconds controller should wait before before
+                  queing request for the next monitor cycle
+                maximum: 3600
+                minimum: 1
+                type: integer
+              requeueDelayUpdate:
+                default: 15
+                description: The number of seconds controller should wait before before
+                  queing request for the next update cycle
+                maximum: 30
+                minimum: 1
+                type: integer
+              resources:
+                description: ResourceSpec specifies memory/cpu resources to be used
+                  by a container
+                properties:
+                  limits:
+                    description: Limits indicates maximum amount of memory/cpu resources
+                      to be used by a container
+                    properties:
+                      cpu:
+                        default: 100m
+                        description: CPU specifies maximum cpu limit
+                        type: string
+                      memory:
+                        default: 600Mi
+                        description: Memory specifies maximum cpu limit
+                        type: string
+                    type: object
+                  requests:
+                    description: Requests indicates minimum guaranted amount of memory/cpu
+                      resources reserved for a container
+                    properties:
+                      cpu:
+                        default: 100m
+                        description: CPU specifies minimum guaranted cpu limit
+                        type: string
+                      memory:
+                        default: 200Mi
+                        description: Memory specifies minimum guaranted memory limit
+                        type: string
+                    type: object
+                type: object
+              serviceNodeUpgrade:
+                default:
+                  triggerUpdate: false
+                properties:
+                  triggerUpdate:
+                    default: false
+                    description: 'TriggerUpdate indicates controller should start
+                      upgrading service node
+
+                      After verifying prechecks'
+                    type: boolean
+                type: object
+              serviceUpgrade:
+                description: 'ServiceUpgrade toggles to trigger the service upgrade
+                  and holds
+
+                  list of services available for upgrade.'
+                properties:
+                  reattemptServicesPool:
+                    description: ReattemptServicesPool contains the list of services
+                      available to retry upgrade after failure
+                    items:
+                      type: string
+                    type: array
+                  triggerServiceUpdate:
+                    default: false
+                    description: TriggerServiceUpdate indicates to start a service
+                      upgrade
+                    type: boolean
+                  upgradeSchedulePool:
+                    description: UpgradeSchedulePool contains the list of services
+                      available for upgrade
+                    items:
+                      type: string
+                    type: array
+                type: object
+              silentMode:
+                default: false
+                description: 'SilentMode indicates if controller is in silent mode
+                  skipping all
+
+                  reconcile task.'
+                type: boolean
+              switchFirmwareUpgrade:
+                default:
+                  triggerUpdate: false
+                properties:
+                  maintenanceWindow:
+                    description: MaintenanceWindow indicates maintenance window for
+                      Switch Firmware Upgrade in Hrs
+                    format: int64
+                    maximum: 24
+                    type: integer
+                  triggerUpdate:
+                    default: false
+                    description: 'TriggerUpdate indicates controller should start
+                      upgrading
+
+                      components software.'
+                    type: boolean
+                type: object
+              triggerSoftwareUpdate:
+                default: false
+                description: 'TriggerSoftwareUpdate indicates controller should start
+                  upgrading
+
+                  components software.'
+                type: boolean
+              triggerStorageSoftwareUpdate:
+                default: false
+                description: 'TriggerStorageSoftwareUpdate indicates controller should
+                  start upgrading
+
+                  components software.'
+                type: boolean
+            type: object
+          status:
+            description: UpdateManagerStatus defines the observed state of UpdateManager
+            properties:
+              componentsState:
+                properties:
+                  fusionSwState:
+                    properties:
+                      availableVersion:
+                        type: string
+                      currentVersion:
+                        type: string
+                      isUpdateErrored:
+                        type: boolean
+                      lastUpdateTime:
+                        description: LastUpdateTime indicates the time fusion was
+                          upgraded last time
+                        format: date-time
+                        type: string
+                      message:
+                        type: string
+                      subscriptionName:
+                        default: isf-subscription
+                        type: string
+                      upgradeCompleted:
+                        default: false
+                        type: boolean
+                      upgradeInProgress:
+                        type: boolean
+                    type: object
+                  nodeState:
+                    properties:
+                      availableFirmwareVersion:
+                        type: string
+                      nodes:
+                        items:
+                          properties:
+                            NLSMessages:
+                              description: NLSMessages gives detailed info on the
+                                current stage of the compute firmware upgrade
+                              items:
+                                description: NLSMessage represents a translateable
+                                  message, containing message key, and message Args
+                                properties:
+                                  message:
+                                    description: the english message for use in CR,
+                                      command line.
+                                    type: string
+                                  messageArgs:
+                                    description: the nls message dynamic arguments.
+                                    items:
+                                      type: string
+                                    type: array
+                                  messageCode:
+                                    description: the nls message key to be looked
+                                      up.
+                                    type: string
+                                  messageType:
+                                    default: INFO
+                                    description: the type of message, INFO, ERROR
+                                      or WARNING. Default to INFO
+                                    type: string
+                                  noRedirection:
+                                    default: false
+                                    description: NoRedirection indicates whether a
+                                      redirection link to KC will be generated for
+                                      the messageCode specified. This is not related
+                                      to the UIRedirections field
+                                    type: boolean
+                                  uiRedirections:
+                                    description: list of redirection URIs which will
+                                      generate a redirection link to either OCP or
+                                      Fusion UI
+                                    items:
+                                      properties:
+                                        base:
+                                          description: Specifies the location where
+                                            the user has to be redirected to
+                                          type: string
+                                        header:
+                                          description: Should store some information
+                                            regarding where the redirection is supposed
+                                            to happen
+                                          type: string
+                                        uri:
+                                          description: Relative url to the Base specified
+                                          type: string
+                                      type: object
+                                    type: array
+                                required:
+                                - message
+                                - messageCode
+                                - messageType
+                                type: object
+                              type: array
+                            availableFirmwareVersion:
+                              description: AvailableFirmwareVersion indicates firmware
+                                version a compute node is available to upgrade to
+                              type: string
+                            currentFirmwareVersion:
+                              description: CurrentFirmwareVersion indicates software
+                                version a compute node is currently running with
+                              type: string
+                            firmwareCRName:
+                              description: FirmwareCRName indicates the name of the
+                                firmware CR
+                              type: string
+                            firmwareUpgradeState:
+                              description: FirmwareUpgradeState indicates the status
+                                of Upgrade
+                              type: string
+                            lastUpdateTime:
+                              description: LastUpdateTime indicates the time compute
+                                node was upgraded last time
+                              format: date-time
+                              type: string
+                            message:
+                              description: Message indicates Compute Firmware Update
+                                Status Message
+                              type: string
+                            messageArg:
+                              description: MessageArg indicates Compute Firmware Update
+                                Status Message Arguments for Message
+                              items:
+                                type: string
+                              type: array
+                            messageCode:
+                              description: MessageCode indicates Compute Firmware
+                                Update Status Message Code
+                              type: string
+                            nodeName:
+                              description: NodeName indicates name of the compute
+                                node.
+                              type: string
+                            progressPercentage:
+                              description: ProgressPercentage indicates Compute Firmware
+                                Update Status in Percentage
+                              type: integer
+                            systemSerialNumber:
+                              description: SystemSerialNumber uniquely identifies
+                                the compute node component.
+                              type: string
+                            updateAvailable:
+                              description: UpdateAvailable indicates whether this
+                                compute node requires an update to its software.
+                              type: string
+                            upgradeMonitoringStatus:
+                              description: UpgradeMonitoringStatus gives detailed
+                                info about the stages that a compute firmware upgrade
+                                will go through
+                              properties:
+                                overallProgressPercentage:
+                                  description: Indicates the upgrade progress percentage
+                                    of the service or firmware
+                                  type: integer
+                                upgradeStages:
+                                  description: List of stages that a service or firmware
+                                    upgrade will go through during its upgrade lifecycle
+                                  items:
+                                    properties:
+                                      stageUpgradeDetails:
+                                        description: Holds further details about the
+                                          upgrade status of the stage.
+                                        items:
+                                          description: NLSMessage represents a translateable
+                                            message, containing message key, and message
+                                            Args
+                                          properties:
+                                            message:
+                                              description: the english message for
+                                                use in CR, command line.
+                                              type: string
+                                            messageArgs:
+                                              description: the nls message dynamic
+                                                arguments.
+                                              items:
+                                                type: string
+                                              type: array
+                                            messageCode:
+                                              description: the nls message key to
+                                                be looked up.
+                                              type: string
+                                            messageType:
+                                              default: INFO
+                                              description: the type of message, INFO,
+                                                ERROR or WARNING. Default to INFO
+                                              type: string
+                                            noRedirection:
+                                              default: false
+                                              description: NoRedirection indicates
+                                                whether a redirection link to KC will
+                                                be generated for the messageCode specified.
+                                                This is not related to the UIRedirections
+                                                field
+                                              type: boolean
+                                            uiRedirections:
+                                              description: list of redirection URIs
+                                                which will generate a redirection
+                                                link to either OCP or Fusion UI
+                                              items:
+                                                properties:
+                                                  base:
+                                                    description: Specifies the location
+                                                      where the user has to be redirected
+                                                      to
+                                                    type: string
+                                                  header:
+                                                    description: Should store some
+                                                      information regarding where
+                                                      the redirection is supposed
+                                                      to happen
+                                                    type: string
+                                                  uri:
+                                                    description: Relative url to the
+                                                      Base specified
+                                                    type: string
+                                                type: object
+                                              type: array
+                                          required:
+                                          - message
+                                          - messageCode
+                                          - messageType
+                                          type: object
+                                        type: array
+                                      upgradStagePercentage:
+                                        description: Indicates the stage's upgrade
+                                          progress percentage of the service or firmware
+                                        type: integer
+                                      upgradeDependencyDetails:
+                                        description: Holds the values of the progress
+                                          bar
+                                        items:
+                                          description: Should contain data about the
+                                            number of resources upgraded/evicted to
+                                            the total number of pending resources
+                                          properties:
+                                            completedCount:
+                                              type: integer
+                                            namespace:
+                                              description: Namespace of the resource
+                                              type: string
+                                            progressBarMessage:
+                                              description: NLSMessage represents a
+                                                translateable message, containing
+                                                message key, and message Args
+                                              properties:
+                                                message:
+                                                  description: the english message
+                                                    for use in CR, command line.
+                                                  type: string
+                                                messageArgs:
+                                                  description: the nls message dynamic
+                                                    arguments.
+                                                  items:
+                                                    type: string
+                                                  type: array
+                                                messageCode:
+                                                  description: the nls message key
+                                                    to be looked up.
+                                                  type: string
+                                                messageType:
+                                                  default: INFO
+                                                  description: the type of message,
+                                                    INFO, ERROR or WARNING. Default
+                                                    to INFO
+                                                  type: string
+                                                noRedirection:
+                                                  default: false
+                                                  description: NoRedirection indicates
+                                                    whether a redirection link to
+                                                    KC will be generated for the messageCode
+                                                    specified. This is not related
+                                                    to the UIRedirections field
+                                                  type: boolean
+                                                uiRedirections:
+                                                  description: list of redirection
+                                                    URIs which will generate a redirection
+                                                    link to either OCP or Fusion UI
+                                                  items:
+                                                    properties:
+                                                      base:
+                                                        description: Specifies the
+                                                          location where the user
+                                                          has to be redirected to
+                                                        type: string
+                                                      header:
+                                                        description: Should store
+                                                          some information regarding
+                                                          where the redirection is
+                                                          supposed to happen
+                                                        type: string
+                                                      uri:
+                                                        description: Relative url
+                                                          to the Base specified
+                                                        type: string
+                                                    type: object
+                                                  type: array
+                                              required:
+                                              - message
+                                              - messageCode
+                                              - messageType
+                                              type: object
+                                            totalCount:
+                                              type: integer
+                                            type:
+                                              description: Type of resource for which
+                                                the data is being shown
+                                              type: string
+                                          type: object
+                                        type: array
+                                      upgradeStageName:
+                                        description: Name of the upgrade stage
+                                        properties:
+                                          message:
+                                            description: the english message for use
+                                              in CR, command line.
+                                            type: string
+                                          messageArgs:
+                                            description: the nls message dynamic arguments.
+                                            items:
+                                              type: string
+                                            type: array
+                                          messageCode:
+                                            description: the nls message key to be
+                                              looked up.
+                                            type: string
+                                          messageType:
+                                            default: INFO
+                                            description: the type of message, INFO,
+                                              ERROR or WARNING. Default to INFO
+                                            type: string
+                                          noRedirection:
+                                            default: false
+                                            description: NoRedirection indicates whether
+                                              a redirection link to KC will be generated
+                                              for the messageCode specified. This
+                                              is not related to the UIRedirections
+                                              field
+                                            type: boolean
+                                          uiRedirections:
+                                            description: list of redirection URIs
+                                              which will generate a redirection link
+                                              to either OCP or Fusion UI
+                                            items:
+                                              properties:
+                                                base:
+                                                  description: Specifies the location
+                                                    where the user has to be redirected
+                                                    to
+                                                  type: string
+                                                header:
+                                                  description: Should store some information
+                                                    regarding where the redirection
+                                                    is supposed to happen
+                                                  type: string
+                                                uri:
+                                                  description: Relative url to the
+                                                    Base specified
+                                                  type: string
+                                              type: object
+                                            type: array
+                                        required:
+                                        - message
+                                        - messageCode
+                                        - messageType
+                                        type: object
+                                      upgradeStageStatus:
+                                        description: Indicates the stage's upgrade
+                                          status of the service or firmware
+                                        type: string
+                                      upgradeableComponents:
+                                        description: A stage can have multiple components
+                                          which are stored in UpgradeableComponents.
+                                          This list can be empty if there are no child
+                                          components in a stage
+                                        items:
+                                          properties:
+                                            UpgradeableComponentName:
+                                              description: Name of the component
+                                              properties:
+                                                message:
+                                                  description: the english message
+                                                    for use in CR, command line.
+                                                  type: string
+                                                messageArgs:
+                                                  description: the nls message dynamic
+                                                    arguments.
+                                                  items:
+                                                    type: string
+                                                  type: array
+                                                messageCode:
+                                                  description: the nls message key
+                                                    to be looked up.
+                                                  type: string
+                                                messageType:
+                                                  default: INFO
+                                                  description: the type of message,
+                                                    INFO, ERROR or WARNING. Default
+                                                    to INFO
+                                                  type: string
+                                                noRedirection:
+                                                  default: false
+                                                  description: NoRedirection indicates
+                                                    whether a redirection link to
+                                                    KC will be generated for the messageCode
+                                                    specified. This is not related
+                                                    to the UIRedirections field
+                                                  type: boolean
+                                                uiRedirections:
+                                                  description: list of redirection
+                                                    URIs which will generate a redirection
+                                                    link to either OCP or Fusion UI
+                                                  items:
+                                                    properties:
+                                                      base:
+                                                        description: Specifies the
+                                                          location where the user
+                                                          has to be redirected to
+                                                        type: string
+                                                      header:
+                                                        description: Should store
+                                                          some information regarding
+                                                          where the redirection is
+                                                          supposed to happen
+                                                        type: string
+                                                      uri:
+                                                        description: Relative url
+                                                          to the Base specified
+                                                        type: string
+                                                    type: object
+                                                  type: array
+                                              required:
+                                              - message
+                                              - messageCode
+                                              - messageType
+                                              type: object
+                                            componentUpgradeDetails:
+                                              description: Holds further details about
+                                                the upgrade status of the component.
+                                              items:
+                                                description: NLSMessage represents
+                                                  a translateable message, containing
+                                                  message key, and message Args
+                                                properties:
+                                                  message:
+                                                    description: the english message
+                                                      for use in CR, command line.
+                                                    type: string
+                                                  messageArgs:
+                                                    description: the nls message dynamic
+                                                      arguments.
+                                                    items:
+                                                      type: string
+                                                    type: array
+                                                  messageCode:
+                                                    description: the nls message key
+                                                      to be looked up.
+                                                    type: string
+                                                  messageType:
+                                                    default: INFO
+                                                    description: the type of message,
+                                                      INFO, ERROR or WARNING. Default
+                                                      to INFO
+                                                    type: string
+                                                  noRedirection:
+                                                    default: false
+                                                    description: NoRedirection indicates
+                                                      whether a redirection link to
+                                                      KC will be generated for the
+                                                      messageCode specified. This
+                                                      is not related to the UIRedirections
+                                                      field
+                                                    type: boolean
+                                                  uiRedirections:
+                                                    description: list of redirection
+                                                      URIs which will generate a redirection
+                                                      link to either OCP or Fusion
+                                                      UI
+                                                    items:
+                                                      properties:
+                                                        base:
+                                                          description: Specifies the
+                                                            location where the user
+                                                            has to be redirected to
+                                                          type: string
+                                                        header:
+                                                          description: Should store
+                                                            some information regarding
+                                                            where the redirection
+                                                            is supposed to happen
+                                                          type: string
+                                                        uri:
+                                                          description: Relative url
+                                                            to the Base specified
+                                                          type: string
+                                                      type: object
+                                                    type: array
+                                                required:
+                                                - message
+                                                - messageCode
+                                                - messageType
+                                                type: object
+                                              type: array
+                                            upgradeDependencyDetails:
+                                              description: Holds the values of the
+                                                progress bar
+                                              items:
+                                                description: Should contain data about
+                                                  the number of resources upgraded/evicted
+                                                  to the total number of pending resources
+                                                properties:
+                                                  completedCount:
+                                                    type: integer
+                                                  namespace:
+                                                    description: Namespace of the
+                                                      resource
+                                                    type: string
+                                                  progressBarMessage:
+                                                    description: NLSMessage represents
+                                                      a translateable message, containing
+                                                      message key, and message Args
+                                                    properties:
+                                                      message:
+                                                        description: the english message
+                                                          for use in CR, command line.
+                                                        type: string
+                                                      messageArgs:
+                                                        description: the nls message
+                                                          dynamic arguments.
+                                                        items:
+                                                          type: string
+                                                        type: array
+                                                      messageCode:
+                                                        description: the nls message
+                                                          key to be looked up.
+                                                        type: string
+                                                      messageType:
+                                                        default: INFO
+                                                        description: the type of message,
+                                                          INFO, ERROR or WARNING.
+                                                          Default to INFO
+                                                        type: string
+                                                      noRedirection:
+                                                        default: false
+                                                        description: NoRedirection
+                                                          indicates whether a redirection
+                                                          link to KC will be generated
+                                                          for the messageCode specified.
+                                                          This is not related to the
+                                                          UIRedirections field
+                                                        type: boolean
+                                                      uiRedirections:
+                                                        description: list of redirection
+                                                          URIs which will generate
+                                                          a redirection link to either
+                                                          OCP or Fusion UI
+                                                        items:
+                                                          properties:
+                                                            base:
+                                                              description: Specifies
+                                                                the location where
+                                                                the user has to be
+                                                                redirected to
+                                                              type: string
+                                                            header:
+                                                              description: Should
+                                                                store some information
+                                                                regarding where the
+                                                                redirection is supposed
+                                                                to happen
+                                                              type: string
+                                                            uri:
+                                                              description: Relative
+                                                                url to the Base specified
+                                                              type: string
+                                                          type: object
+                                                        type: array
+                                                    required:
+                                                    - message
+                                                    - messageCode
+                                                    - messageType
+                                                    type: object
+                                                  totalCount:
+                                                    type: integer
+                                                  type:
+                                                    description: Type of resource
+                                                      for which the data is being
+                                                      shown
+                                                    type: string
+                                                type: object
+                                              type: array
+                                            upgradeableComponentStatus:
+                                              description: Indicates the component's
+                                                upgrade status of the service or firmware
+                                              type: string
+                                          type: object
+                                        type: array
+                                    type: object
+                                  type: array
+                                upgradeStatus:
+                                  description: Indicates the overall upgrade status
+                                    of the service or firmware
+                                  type: string
+                              type: object
+                          type: object
+                        type: array
+                      singleNodeUpgradeTime:
+                        default: 60
+                        description: SingleNodeUpgradeTime indicates time required
+                          in minutes to upgrade Single Compute Firmware Node
+                        format: int64
+                        maximum: 300
+                        minimum: 60
+                        type: integer
+                      updateAvailable:
+                        type: string
+                      upgradeInProgress:
+                        type: boolean
+                    type: object
+                  openshiftState:
+                    description: OpenshiftState indicates state of the openshift cluster.
+                    properties:
+                      currentVersion:
+                        description: Version indicates version of the running Openshift
+                          Cluster.
+                        type: string
+                      message:
+                        type: string
+                      supportedUpgradeableVersions:
+                        items:
+                          type: string
+                        type: array
+                      updateAvailable:
+                        type: string
+                      upgradeInProgress:
+                        type: boolean
+                    type: object
+                  serviceNodeState:
+                    description: Status of the service node upgrade
+                    properties:
+                      attempt:
+                        default: 0
+                        description: Attempt indicatres the number of retries for
+                          the upgrade. It is incremented by one when retry is requested
+                        type: integer
+                      certificateOperationsCompleted:
+                        default: false
+                        description: 'CertificateOperationsCompleted indicates whether
+                          certificate operations (cert.sh execution,
+
+                          OCP secret sync, and service restart) have been completed
+                          for the current upgrade cycle.
+
+                          Set to true after successful completion, cleared when upgrade
+                          completes/fails or is retriggered.
+
+                          This prevents repeated execution of certificate operations
+                          on every reconcile loop.'
+                        type: boolean
+                      certsSynced:
+                        default: false
+                        description: 'CertsSynced indicates whether registry CA certificates
+                          from the OpenShift
+
+                          Image.config.openshift.io/v1 cluster resource''s additionalTrustedCA
+                          ConfigMap have been
+
+                          synced to the service node at /etc/containers/certs.d/.
+                          Set to true after successful sync
+
+                          during upgrade trigger, cleared when upgrade completes/fails
+                          to ensure fresh sync on retry.'
+                        type: boolean
+                      currentVersion:
+                        description: CurrentVersion indicates version of the running
+                          service node software
+                        type: string
+                      downloadUnitName:
+                        description: 'Name of the systemd util that is downloading
+                          the image on service node
+
+                          This is set by the controller when starting to download
+                          image on service node, this should not be updated manually'
+                        type: string
+                      failCount:
+                        default: 0
+                        description: 'A failure count to maintain intermittent failures,
+                          it is reset after a successful reconcile for upgrade.
+
+                          If this count reaches 20 then we mark the upgrade as failed
+                          and user has to retrigger the upgrade'
+                        type: integer
+                      isUpdateErrored:
+                        default: false
+                        description: IsUpdateErrored indicates whether a service upgrade
+                          has errored
+                        type: boolean
+                      observedTrigger:
+                        description: Trigger for observed user action
+                        type: boolean
+                      resolvedUpgradeImage:
+                        description: 'ResolvedUpgradeImage is the validated image
+                          URL resolved from IDMS/ICSP mirror configuration.
+
+                          It is set once when spec.serviceNodeUpgrade.triggerUpdate
+                          is first set to true, by querying
+
+                          IDMS/ICSP resources on the OCP cluster and validating each
+                          mirror candidate with skopeo on
+
+                          the service node. Subsequent reconciles read this value
+                          directly from the CR status without
+
+                          re-resolving. Cleared when spec.serviceNodeUpgrade.triggerUpdate
+                          is set back to false.'
+                        type: string
+                      sshConnected:
+                        default: false
+                        description: 'SSHConnected indicates whether SSH connection
+                          to the service node is currently active.
+
+                          Set to true when connection is successfully established,
+                          false when connection fails.
+
+                          This helps track connectivity issues during upgrade monitoring.'
+                        type: boolean
+                      updateAvailable:
+                        description: Is service node upgrade available
+                        type: string
+                      upgradeInProgress:
+                        default: false
+                        description: UpgradeInProgress indicates whether a service
+                          upgrade is in progress
+                        type: boolean
+                      upgradeMonitoringStatus:
+                        description: UpgradeMonitoringStatus gives detailed info about
+                          the stages that a service node upgrade will go through
+                        properties:
+                          overallProgressPercentage:
+                            description: Indicates the upgrade progress percentage
+                              of the service or firmware
+                            type: integer
+                          upgradeStages:
+                            description: List of stages that a service or firmware
+                              upgrade will go through during its upgrade lifecycle
+                            items:
+                              properties:
+                                stageUpgradeDetails:
+                                  description: Holds further details about the upgrade
+                                    status of the stage.
+                                  items:
+                                    description: NLSMessage represents a translateable
+                                      message, containing message key, and message
+                                      Args
+                                    properties:
+                                      message:
+                                        description: the english message for use in
+                                          CR, command line.
+                                        type: string
+                                      messageArgs:
+                                        description: the nls message dynamic arguments.
+                                        items:
+                                          type: string
+                                        type: array
+                                      messageCode:
+                                        description: the nls message key to be looked
+                                          up.
+                                        type: string
+                                      messageType:
+                                        default: INFO
+                                        description: the type of message, INFO, ERROR
+                                          or WARNING. Default to INFO
+                                        type: string
+                                      noRedirection:
+                                        default: false
+                                        description: NoRedirection indicates whether
+                                          a redirection link to KC will be generated
+                                          for the messageCode specified. This is not
+                                          related to the UIRedirections field
+                                        type: boolean
+                                      uiRedirections:
+                                        description: list of redirection URIs which
+                                          will generate a redirection link to either
+                                          OCP or Fusion UI
+                                        items:
+                                          properties:
+                                            base:
+                                              description: Specifies the location
+                                                where the user has to be redirected
+                                                to
+                                              type: string
+                                            header:
+                                              description: Should store some information
+                                                regarding where the redirection is
+                                                supposed to happen
+                                              type: string
+                                            uri:
+                                              description: Relative url to the Base
+                                                specified
+                                              type: string
+                                          type: object
+                                        type: array
+                                    required:
+                                    - message
+                                    - messageCode
+                                    - messageType
+                                    type: object
+                                  type: array
+                                upgradStagePercentage:
+                                  description: Indicates the stage's upgrade progress
+                                    percentage of the service or firmware
+                                  type: integer
+                                upgradeDependencyDetails:
+                                  description: Holds the values of the progress bar
+                                  items:
+                                    description: Should contain data about the number
+                                      of resources upgraded/evicted to the total number
+                                      of pending resources
+                                    properties:
+                                      completedCount:
+                                        type: integer
+                                      namespace:
+                                        description: Namespace of the resource
+                                        type: string
+                                      progressBarMessage:
+                                        description: NLSMessage represents a translateable
+                                          message, containing message key, and message
+                                          Args
+                                        properties:
+                                          message:
+                                            description: the english message for use
+                                              in CR, command line.
+                                            type: string
+                                          messageArgs:
+                                            description: the nls message dynamic arguments.
+                                            items:
+                                              type: string
+                                            type: array
+                                          messageCode:
+                                            description: the nls message key to be
+                                              looked up.
+                                            type: string
+                                          messageType:
+                                            default: INFO
+                                            description: the type of message, INFO,
+                                              ERROR or WARNING. Default to INFO
+                                            type: string
+                                          noRedirection:
+                                            default: false
+                                            description: NoRedirection indicates whether
+                                              a redirection link to KC will be generated
+                                              for the messageCode specified. This
+                                              is not related to the UIRedirections
+                                              field
+                                            type: boolean
+                                          uiRedirections:
+                                            description: list of redirection URIs
+                                              which will generate a redirection link
+                                              to either OCP or Fusion UI
+                                            items:
+                                              properties:
+                                                base:
+                                                  description: Specifies the location
+                                                    where the user has to be redirected
+                                                    to
+                                                  type: string
+                                                header:
+                                                  description: Should store some information
+                                                    regarding where the redirection
+                                                    is supposed to happen
+                                                  type: string
+                                                uri:
+                                                  description: Relative url to the
+                                                    Base specified
+                                                  type: string
+                                              type: object
+                                            type: array
+                                        required:
+                                        - message
+                                        - messageCode
+                                        - messageType
+                                        type: object
+                                      totalCount:
+                                        type: integer
+                                      type:
+                                        description: Type of resource for which the
+                                          data is being shown
+                                        type: string
+                                    type: object
+                                  type: array
+                                upgradeStageName:
+                                  description: Name of the upgrade stage
+                                  properties:
+                                    message:
+                                      description: the english message for use in
+                                        CR, command line.
+                                      type: string
+                                    messageArgs:
+                                      description: the nls message dynamic arguments.
+                                      items:
+                                        type: string
+                                      type: array
+                                    messageCode:
+                                      description: the nls message key to be looked
+                                        up.
+                                      type: string
+                                    messageType:
+                                      default: INFO
+                                      description: the type of message, INFO, ERROR
+                                        or WARNING. Default to INFO
+                                      type: string
+                                    noRedirection:
+                                      default: false
+                                      description: NoRedirection indicates whether
+                                        a redirection link to KC will be generated
+                                        for the messageCode specified. This is not
+                                        related to the UIRedirections field
+                                      type: boolean
+                                    uiRedirections:
+                                      description: list of redirection URIs which
+                                        will generate a redirection link to either
+                                        OCP or Fusion UI
+                                      items:
+                                        properties:
+                                          base:
+                                            description: Specifies the location where
+                                              the user has to be redirected to
+                                            type: string
+                                          header:
+                                            description: Should store some information
+                                              regarding where the redirection is supposed
+                                              to happen
+                                            type: string
+                                          uri:
+                                            description: Relative url to the Base
+                                              specified
+                                            type: string
+                                        type: object
+                                      type: array
+                                  required:
+                                  - message
+                                  - messageCode
+                                  - messageType
+                                  type: object
+                                upgradeStageStatus:
+                                  description: Indicates the stage's upgrade status
+                                    of the service or firmware
+                                  type: string
+                                upgradeableComponents:
+                                  description: A stage can have multiple components
+                                    which are stored in UpgradeableComponents. This
+                                    list can be empty if there are no child components
+                                    in a stage
+                                  items:
+                                    properties:
+                                      UpgradeableComponentName:
+                                        description: Name of the component
+                                        properties:
+                                          message:
+                                            description: the english message for use
+                                              in CR, command line.
+                                            type: string
+                                          messageArgs:
+                                            description: the nls message dynamic arguments.
+                                            items:
+                                              type: string
+                                            type: array
+                                          messageCode:
+                                            description: the nls message key to be
+                                              looked up.
+                                            type: string
+                                          messageType:
+                                            default: INFO
+                                            description: the type of message, INFO,
+                                              ERROR or WARNING. Default to INFO
+                                            type: string
+                                          noRedirection:
+                                            default: false
+                                            description: NoRedirection indicates whether
+                                              a redirection link to KC will be generated
+                                              for the messageCode specified. This
+                                              is not related to the UIRedirections
+                                              field
+                                            type: boolean
+                                          uiRedirections:
+                                            description: list of redirection URIs
+                                              which will generate a redirection link
+                                              to either OCP or Fusion UI
+                                            items:
+                                              properties:
+                                                base:
+                                                  description: Specifies the location
+                                                    where the user has to be redirected
+                                                    to
+                                                  type: string
+                                                header:
+                                                  description: Should store some information
+                                                    regarding where the redirection
+                                                    is supposed to happen
+                                                  type: string
+                                                uri:
+                                                  description: Relative url to the
+                                                    Base specified
+                                                  type: string
+                                              type: object
+                                            type: array
+                                        required:
+                                        - message
+                                        - messageCode
+                                        - messageType
+                                        type: object
+                                      componentUpgradeDetails:
+                                        description: Holds further details about the
+                                          upgrade status of the component.
+                                        items:
+                                          description: NLSMessage represents a translateable
+                                            message, containing message key, and message
+                                            Args
+                                          properties:
+                                            message:
+                                              description: the english message for
+                                                use in CR, command line.
+                                              type: string
+                                            messageArgs:
+                                              description: the nls message dynamic
+                                                arguments.
+                                              items:
+                                                type: string
+                                              type: array
+                                            messageCode:
+                                              description: the nls message key to
+                                                be looked up.
+                                              type: string
+                                            messageType:
+                                              default: INFO
+                                              description: the type of message, INFO,
+                                                ERROR or WARNING. Default to INFO
+                                              type: string
+                                            noRedirection:
+                                              default: false
+                                              description: NoRedirection indicates
+                                                whether a redirection link to KC will
+                                                be generated for the messageCode specified.
+                                                This is not related to the UIRedirections
+                                                field
+                                              type: boolean
+                                            uiRedirections:
+                                              description: list of redirection URIs
+                                                which will generate a redirection
+                                                link to either OCP or Fusion UI
+                                              items:
+                                                properties:
+                                                  base:
+                                                    description: Specifies the location
+                                                      where the user has to be redirected
+                                                      to
+                                                    type: string
+                                                  header:
+                                                    description: Should store some
+                                                      information regarding where
+                                                      the redirection is supposed
+                                                      to happen
+                                                    type: string
+                                                  uri:
+                                                    description: Relative url to the
+                                                      Base specified
+                                                    type: string
+                                                type: object
+                                              type: array
+                                          required:
+                                          - message
+                                          - messageCode
+                                          - messageType
+                                          type: object
+                                        type: array
+                                      upgradeDependencyDetails:
+                                        description: Holds the values of the progress
+                                          bar
+                                        items:
+                                          description: Should contain data about the
+                                            number of resources upgraded/evicted to
+                                            the total number of pending resources
+                                          properties:
+                                            completedCount:
+                                              type: integer
+                                            namespace:
+                                              description: Namespace of the resource
+                                              type: string
+                                            progressBarMessage:
+                                              description: NLSMessage represents a
+                                                translateable message, containing
+                                                message key, and message Args
+                                              properties:
+                                                message:
+                                                  description: the english message
+                                                    for use in CR, command line.
+                                                  type: string
+                                                messageArgs:
+                                                  description: the nls message dynamic
+                                                    arguments.
+                                                  items:
+                                                    type: string
+                                                  type: array
+                                                messageCode:
+                                                  description: the nls message key
+                                                    to be looked up.
+                                                  type: string
+                                                messageType:
+                                                  default: INFO
+                                                  description: the type of message,
+                                                    INFO, ERROR or WARNING. Default
+                                                    to INFO
+                                                  type: string
+                                                noRedirection:
+                                                  default: false
+                                                  description: NoRedirection indicates
+                                                    whether a redirection link to
+                                                    KC will be generated for the messageCode
+                                                    specified. This is not related
+                                                    to the UIRedirections field
+                                                  type: boolean
+                                                uiRedirections:
+                                                  description: list of redirection
+                                                    URIs which will generate a redirection
+                                                    link to either OCP or Fusion UI
+                                                  items:
+                                                    properties:
+                                                      base:
+                                                        description: Specifies the
+                                                          location where the user
+                                                          has to be redirected to
+                                                        type: string
+                                                      header:
+                                                        description: Should store
+                                                          some information regarding
+                                                          where the redirection is
+                                                          supposed to happen
+                                                        type: string
+                                                      uri:
+                                                        description: Relative url
+                                                          to the Base specified
+                                                        type: string
+                                                    type: object
+                                                  type: array
+                                              required:
+                                              - message
+                                              - messageCode
+                                              - messageType
+                                              type: object
+                                            totalCount:
+                                              type: integer
+                                            type:
+                                              description: Type of resource for which
+                                                the data is being shown
+                                              type: string
+                                          type: object
+                                        type: array
+                                      upgradeableComponentStatus:
+                                        description: Indicates the component's upgrade
+                                          status of the service or firmware
+                                        type: string
+                                    type: object
+                                  type: array
+                              type: object
+                            type: array
+                          upgradeStatus:
+                            description: Indicates the overall upgrade status of the
+                              service or firmware
+                            type: string
+                        type: object
+                    type: object
+                  serviceState:
+                    description: ServiceState indicates state of service upgrade
+                    properties:
+                      services:
+                        description: Services holds list of services upgrade status
+                        items:
+                          properties:
+                            availableUpgradeVersion:
+                              description: AvailableUpgradeVersion indicates version
+                                availble for the service software
+                              type: string
+                            currentVersion:
+                              description: CurrentVersion indicates version of the
+                                running service software
+                              type: string
+                            lastUpdateTime:
+                              description: LastUpdateTime indicates the time when
+                                service was upgraded last time
+                              format: date-time
+                              type: string
+                            messages:
+                              description: Messages indicates upgrade messages
+                              items:
+                                properties:
+                                  message:
+                                    description: Message in English used in CR representation.
+                                    type: string
+                                  messageArgs:
+                                    description: List of dynamic argument of within
+                                      the message if any.
+                                    items:
+                                      type: string
+                                    type: array
+                                  messageCode:
+                                    description: 'A key represeting the message definition.
+
+                                      Used to findout translated message.'
+                                    type: string
+                                  messageType:
+                                    description: Type of the message. Values are INFO,
+                                      ERROR, WARNING etc.
+                                    type: string
+                                type: object
+                              type: array
+                            progressPercentage:
+                              default: 0
+                              description: ProgressPercentage indicates service upgrade
+                                status in Percentage
+                              type: integer
+                            serviceName:
+                              description: ServiceName indicates name of the service
+                              type: string
+                            serviceUpgradeState:
+                              description: ServiceUpgradeState indicates service upgrade
+                                state e.g "Upgrade Available" or "Upgrade Scheduled"
+                              type: string
+                            updateAvailable:
+                              description: UpdateAvailable indicates whether service
+                                upgrade is availabe or not
+                              type: string
+                          required:
+                          - currentVersion
+                          - serviceName
+                          - serviceUpgradeState
+                          type: object
+                        type: array
+                      updateAvailable:
+                        description: 'UpdateAvailable indicates whethere a services
+                          upgrade is available or not
+
+                          is available as per the services list'
+                        type: string
+                      upgradeInProgress:
+                        default: false
+                        description: UpgradeInProgress indicates whether a service
+                          upgrade is going on or not
+                        type: boolean
+                    type: object
+                  sncScaleState:
+                    properties:
+                      availableUpgradeVersion:
+                        type: string
+                      currentUpdateStartTime:
+                        description: CurrentUpdateStartTime indicates the time in
+                          unix when sncscale upgrade was started
+                        format: int64
+                        type: integer
+                      currentVersion:
+                        description: CurrentVersion indicates version of the running
+                          sncscale software.
+                        type: string
+                      isUpdateErrored:
+                        type: boolean
+                      lastUpdateTime:
+                        description: LastUpdateTime indicates the time sncscale was
+                          upgraded last time
+                        format: date-time
+                        type: string
+                      message:
+                        description: Message consists of the progress/issues about
+                          sncscale upgrade
+                        type: string
+                      messageArg:
+                        description: MessageArg indicates sncscale status message
+                          arguments for message
+                        items:
+                          type: string
+                        type: array
+                      messageCode:
+                        description: MessageCode indicates sncscale status message
+                          code
+                        type: string
+                      progressPercentage:
+                        default: 0
+                        type: integer
+                      updateAvailable:
+                        type: string
+                      upgradeCompleted:
+                        default: false
+                        type: boolean
+                      upgradeInProgress:
+                        type: boolean
+                      upgradeMonitoringStatus:
+                        properties:
+                          overallProgressPercentage:
+                            description: Indicates the upgrade progress percentage
+                              of the service or firmware
+                            type: integer
+                          upgradeStages:
+                            description: List of stages that a service or firmware
+                              upgrade will go through during its upgrade lifecycle
+                            items:
+                              properties:
+                                stageUpgradeDetails:
+                                  description: Holds further details about the upgrade
+                                    status of the stage.
+                                  items:
+                                    description: NLSMessage represents a translateable
+                                      message, containing message key, and message
+                                      Args
+                                    properties:
+                                      message:
+                                        description: the english message for use in
+                                          CR, command line.
+                                        type: string
+                                      messageArgs:
+                                        description: the nls message dynamic arguments.
+                                        items:
+                                          type: string
+                                        type: array
+                                      messageCode:
+                                        description: the nls message key to be looked
+                                          up.
+                                        type: string
+                                      messageType:
+                                        default: INFO
+                                        description: the type of message, INFO, ERROR
+                                          or WARNING. Default to INFO
+                                        type: string
+                                      noRedirection:
+                                        default: false
+                                        description: NoRedirection indicates whether
+                                          a redirection link to KC will be generated
+                                          for the messageCode specified. This is not
+                                          related to the UIRedirections field
+                                        type: boolean
+                                      uiRedirections:
+                                        description: list of redirection URIs which
+                                          will generate a redirection link to either
+                                          OCP or Fusion UI
+                                        items:
+                                          properties:
+                                            base:
+                                              description: Specifies the location
+                                                where the user has to be redirected
+                                                to
+                                              type: string
+                                            header:
+                                              description: Should store some information
+                                                regarding where the redirection is
+                                                supposed to happen
+                                              type: string
+                                            uri:
+                                              description: Relative url to the Base
+                                                specified
+                                              type: string
+                                          type: object
+                                        type: array
+                                    required:
+                                    - message
+                                    - messageCode
+                                    - messageType
+                                    type: object
+                                  type: array
+                                upgradStagePercentage:
+                                  description: Indicates the stage's upgrade progress
+                                    percentage of the service or firmware
+                                  type: integer
+                                upgradeDependencyDetails:
+                                  description: Holds the values of the progress bar
+                                  items:
+                                    description: Should contain data about the number
+                                      of resources upgraded/evicted to the total number
+                                      of pending resources
+                                    properties:
+                                      completedCount:
+                                        type: integer
+                                      namespace:
+                                        description: Namespace of the resource
+                                        type: string
+                                      progressBarMessage:
+                                        description: NLSMessage represents a translateable
+                                          message, containing message key, and message
+                                          Args
+                                        properties:
+                                          message:
+                                            description: the english message for use
+                                              in CR, command line.
+                                            type: string
+                                          messageArgs:
+                                            description: the nls message dynamic arguments.
+                                            items:
+                                              type: string
+                                            type: array
+                                          messageCode:
+                                            description: the nls message key to be
+                                              looked up.
+                                            type: string
+                                          messageType:
+                                            default: INFO
+                                            description: the type of message, INFO,
+                                              ERROR or WARNING. Default to INFO
+                                            type: string
+                                          noRedirection:
+                                            default: false
+                                            description: NoRedirection indicates whether
+                                              a redirection link to KC will be generated
+                                              for the messageCode specified. This
+                                              is not related to the UIRedirections
+                                              field
+                                            type: boolean
+                                          uiRedirections:
+                                            description: list of redirection URIs
+                                              which will generate a redirection link
+                                              to either OCP or Fusion UI
+                                            items:
+                                              properties:
+                                                base:
+                                                  description: Specifies the location
+                                                    where the user has to be redirected
+                                                    to
+                                                  type: string
+                                                header:
+                                                  description: Should store some information
+                                                    regarding where the redirection
+                                                    is supposed to happen
+                                                  type: string
+                                                uri:
+                                                  description: Relative url to the
+                                                    Base specified
+                                                  type: string
+                                              type: object
+                                            type: array
+                                        required:
+                                        - message
+                                        - messageCode
+                                        - messageType
+                                        type: object
+                                      totalCount:
+                                        type: integer
+                                      type:
+                                        description: Type of resource for which the
+                                          data is being shown
+                                        type: string
+                                    type: object
+                                  type: array
+                                upgradeStageName:
+                                  description: Name of the upgrade stage
+                                  properties:
+                                    message:
+                                      description: the english message for use in
+                                        CR, command line.
+                                      type: string
+                                    messageArgs:
+                                      description: the nls message dynamic arguments.
+                                      items:
+                                        type: string
+                                      type: array
+                                    messageCode:
+                                      description: the nls message key to be looked
+                                        up.
+                                      type: string
+                                    messageType:
+                                      default: INFO
+                                      description: the type of message, INFO, ERROR
+                                        or WARNING. Default to INFO
+                                      type: string
+                                    noRedirection:
+                                      default: false
+                                      description: NoRedirection indicates whether
+                                        a redirection link to KC will be generated
+                                        for the messageCode specified. This is not
+                                        related to the UIRedirections field
+                                      type: boolean
+                                    uiRedirections:
+                                      description: list of redirection URIs which
+                                        will generate a redirection link to either
+                                        OCP or Fusion UI
+                                      items:
+                                        properties:
+                                          base:
+                                            description: Specifies the location where
+                                              the user has to be redirected to
+                                            type: string
+                                          header:
+                                            description: Should store some information
+                                              regarding where the redirection is supposed
+                                              to happen
+                                            type: string
+                                          uri:
+                                            description: Relative url to the Base
+                                              specified
+                                            type: string
+                                        type: object
+                                      type: array
+                                  required:
+                                  - message
+                                  - messageCode
+                                  - messageType
+                                  type: object
+                                upgradeStageStatus:
+                                  description: Indicates the stage's upgrade status
+                                    of the service or firmware
+                                  type: string
+                                upgradeableComponents:
+                                  description: A stage can have multiple components
+                                    which are stored in UpgradeableComponents. This
+                                    list can be empty if there are no child components
+                                    in a stage
+                                  items:
+                                    properties:
+                                      UpgradeableComponentName:
+                                        description: Name of the component
+                                        properties:
+                                          message:
+                                            description: the english message for use
+                                              in CR, command line.
+                                            type: string
+                                          messageArgs:
+                                            description: the nls message dynamic arguments.
+                                            items:
+                                              type: string
+                                            type: array
+                                          messageCode:
+                                            description: the nls message key to be
+                                              looked up.
+                                            type: string
+                                          messageType:
+                                            default: INFO
+                                            description: the type of message, INFO,
+                                              ERROR or WARNING. Default to INFO
+                                            type: string
+                                          noRedirection:
+                                            default: false
+                                            description: NoRedirection indicates whether
+                                              a redirection link to KC will be generated
+                                              for the messageCode specified. This
+                                              is not related to the UIRedirections
+                                              field
+                                            type: boolean
+                                          uiRedirections:
+                                            description: list of redirection URIs
+                                              which will generate a redirection link
+                                              to either OCP or Fusion UI
+                                            items:
+                                              properties:
+                                                base:
+                                                  description: Specifies the location
+                                                    where the user has to be redirected
+                                                    to
+                                                  type: string
+                                                header:
+                                                  description: Should store some information
+                                                    regarding where the redirection
+                                                    is supposed to happen
+                                                  type: string
+                                                uri:
+                                                  description: Relative url to the
+                                                    Base specified
+                                                  type: string
+                                              type: object
+                                            type: array
+                                        required:
+                                        - message
+                                        - messageCode
+                                        - messageType
+                                        type: object
+                                      componentUpgradeDetails:
+                                        description: Holds further details about the
+                                          upgrade status of the component.
+                                        items:
+                                          description: NLSMessage represents a translateable
+                                            message, containing message key, and message
+                                            Args
+                                          properties:
+                                            message:
+                                              description: the english message for
+                                                use in CR, command line.
+                                              type: string
+                                            messageArgs:
+                                              description: the nls message dynamic
+                                                arguments.
+                                              items:
+                                                type: string
+                                              type: array
+                                            messageCode:
+                                              description: the nls message key to
+                                                be looked up.
+                                              type: string
+                                            messageType:
+                                              default: INFO
+                                              description: the type of message, INFO,
+                                                ERROR or WARNING. Default to INFO
+                                              type: string
+                                            noRedirection:
+                                              default: false
+                                              description: NoRedirection indicates
+                                                whether a redirection link to KC will
+                                                be generated for the messageCode specified.
+                                                This is not related to the UIRedirections
+                                                field
+                                              type: boolean
+                                            uiRedirections:
+                                              description: list of redirection URIs
+                                                which will generate a redirection
+                                                link to either OCP or Fusion UI
+                                              items:
+                                                properties:
+                                                  base:
+                                                    description: Specifies the location
+                                                      where the user has to be redirected
+                                                      to
+                                                    type: string
+                                                  header:
+                                                    description: Should store some
+                                                      information regarding where
+                                                      the redirection is supposed
+                                                      to happen
+                                                    type: string
+                                                  uri:
+                                                    description: Relative url to the
+                                                      Base specified
+                                                    type: string
+                                                type: object
+                                              type: array
+                                          required:
+                                          - message
+                                          - messageCode
+                                          - messageType
+                                          type: object
+                                        type: array
+                                      upgradeDependencyDetails:
+                                        description: Holds the values of the progress
+                                          bar
+                                        items:
+                                          description: Should contain data about the
+                                            number of resources upgraded/evicted to
+                                            the total number of pending resources
+                                          properties:
+                                            completedCount:
+                                              type: integer
+                                            namespace:
+                                              description: Namespace of the resource
+                                              type: string
+                                            progressBarMessage:
+                                              description: NLSMessage represents a
+                                                translateable message, containing
+                                                message key, and message Args
+                                              properties:
+                                                message:
+                                                  description: the english message
+                                                    for use in CR, command line.
+                                                  type: string
+                                                messageArgs:
+                                                  description: the nls message dynamic
+                                                    arguments.
+                                                  items:
+                                                    type: string
+                                                  type: array
+                                                messageCode:
+                                                  description: the nls message key
+                                                    to be looked up.
+                                                  type: string
+                                                messageType:
+                                                  default: INFO
+                                                  description: the type of message,
+                                                    INFO, ERROR or WARNING. Default
+                                                    to INFO
+                                                  type: string
+                                                noRedirection:
+                                                  default: false
+                                                  description: NoRedirection indicates
+                                                    whether a redirection link to
+                                                    KC will be generated for the messageCode
+                                                    specified. This is not related
+                                                    to the UIRedirections field
+                                                  type: boolean
+                                                uiRedirections:
+                                                  description: list of redirection
+                                                    URIs which will generate a redirection
+                                                    link to either OCP or Fusion UI
+                                                  items:
+                                                    properties:
+                                                      base:
+                                                        description: Specifies the
+                                                          location where the user
+                                                          has to be redirected to
+                                                        type: string
+                                                      header:
+                                                        description: Should store
+                                                          some information regarding
+                                                          where the redirection is
+                                                          supposed to happen
+                                                        type: string
+                                                      uri:
+                                                        description: Relative url
+                                                          to the Base specified
+                                                        type: string
+                                                    type: object
+                                                  type: array
+                                              required:
+                                              - message
+                                              - messageCode
+                                              - messageType
+                                              type: object
+                                            totalCount:
+                                              type: integer
+                                            type:
+                                              description: Type of resource for which
+                                                the data is being shown
+                                              type: string
+                                          type: object
+                                        type: array
+                                      upgradeableComponentStatus:
+                                        description: Indicates the component's upgrade
+                                          status of the service or firmware
+                                        type: string
+                                    type: object
+                                  type: array
+                              type: object
+                            type: array
+                          upgradeStatus:
+                            description: Indicates the overall upgrade status of the
+                              service or firmware
+                            type: string
+                        type: object
+                    type: object
+                  switchState:
+                    properties:
+                      hSpeedAvailableFirmwareVersion:
+                        type: string
+                      mgmtAvailableFirmwareVersion:
+                        type: string
+                      singleSwitchUpgradeTime:
+                        default: 60
+                        description: SingleSwitchUpgradeTime indicates time required
+                          in minutes to upgrade Single Switch
+                        format: int64
+                        maximum: 300
+                        minimum: 60
+                        type: integer
+                      spineAvailableFirmwareVersion:
+                        type: string
+                      startUpgradeTime:
+                        format: date-time
+                        type: string
+                      switches:
+                        items:
+                          properties:
+                            NLSMessages:
+                              description: NLSMessages gives detailed info on the
+                                current stage of the switch upgrade
+                              items:
+                                description: NLSMessage represents a translateable
+                                  message, containing message key, and message Args
+                                properties:
+                                  message:
+                                    description: the english message for use in CR,
+                                      command line.
+                                    type: string
+                                  messageArgs:
+                                    description: the nls message dynamic arguments.
+                                    items:
+                                      type: string
+                                    type: array
+                                  messageCode:
+                                    description: the nls message key to be looked
+                                      up.
+                                    type: string
+                                  messageType:
+                                    default: INFO
+                                    description: the type of message, INFO, ERROR
+                                      or WARNING. Default to INFO
+                                    type: string
+                                  noRedirection:
+                                    default: false
+                                    description: NoRedirection indicates whether a
+                                      redirection link to KC will be generated for
+                                      the messageCode specified. This is not related
+                                      to the UIRedirections field
+                                    type: boolean
+                                  uiRedirections:
+                                    description: list of redirection URIs which will
+                                      generate a redirection link to either OCP or
+                                      Fusion UI
+                                    items:
+                                      properties:
+                                        base:
+                                          description: Specifies the location where
+                                            the user has to be redirected to
+                                          type: string
+                                        header:
+                                          description: Should store some information
+                                            regarding where the redirection is supposed
+                                            to happen
+                                          type: string
+                                        uri:
+                                          description: Relative url to the Base specified
+                                          type: string
+                                      type: object
+                                    type: array
+                                required:
+                                - message
+                                - messageCode
+                                - messageType
+                                type: object
+                              type: array
+                            availableFirmwareVersion:
+                              description: AvailableFirmwareVersion indicates available
+                                Firmware version for this switch
+                              type: string
+                            currentFirmwareVersion:
+                              description: CurrentFirmwareVersion indicates current
+                                Firmware version switch is currently running with
+                              type: string
+                            firmwareUpgradeState:
+                              description: FirmwareUpgradeState indicates the status
+                                of Upgrade
+                              type: string
+                            lastUpdateTime:
+                              description: LastUpdateTime indicates the time switch
+                                was upgraded last time
+                              format: date-time
+                              type: string
+                            message:
+                              description: Message indicates the message to user about
+                                upgrade process
+                              type: string
+                            messageArg:
+                              description: MessageArg indicates Switch Firmware Update
+                                Status Message Arguments for Message
+                              items:
+                                type: string
+                              type: array
+                            messageCode:
+                              description: MessageCode indicates Switch Firmware Update
+                                Status Message Code
+                              type: string
+                            progressPercentage:
+                              description: ProgressPercentage indicates Switch Firmware
+                                Update Status in Percentage
+                              type: integer
+                            rackIbmSerialNumber:
+                              description: RackIbmSerialNumber indicates Switch's
+                                Rack IBM Serial Number
+                              type: string
+                            switchName:
+                              description: SwitchName indicates name of the switch
+                                component.
+                              type: string
+                            switchRole:
+                              description: SwitchRole indicates whether current switch
+                                is acting as Primry / Secondary
+                              type: string
+                            switchSerialNumber:
+                              description: SwitchSerialNumber uniquely identifies
+                                the switch component.
+                              type: string
+                            switchType:
+                              description: SwitchType indicates whether it is a TOR
+                                or Mgmt or Spine category
+                              type: string
+                            updateAvailable:
+                              description: UpdateAvailable indicates whether this
+                                Switch requires an update to its software.
+                              type: string
+                            upgradeMonitoringStatus:
+                              description: UpgradeMonitoringStatus gives detailed
+                                info about the stages that a switch firmware upgrade
+                                will go through
+                              properties:
+                                overallProgressPercentage:
+                                  description: Indicates the upgrade progress percentage
+                                    of the service or firmware
+                                  type: integer
+                                upgradeStages:
+                                  description: List of stages that a service or firmware
+                                    upgrade will go through during its upgrade lifecycle
+                                  items:
+                                    properties:
+                                      stageUpgradeDetails:
+                                        description: Holds further details about the
+                                          upgrade status of the stage.
+                                        items:
+                                          description: NLSMessage represents a translateable
+                                            message, containing message key, and message
+                                            Args
+                                          properties:
+                                            message:
+                                              description: the english message for
+                                                use in CR, command line.
+                                              type: string
+                                            messageArgs:
+                                              description: the nls message dynamic
+                                                arguments.
+                                              items:
+                                                type: string
+                                              type: array
+                                            messageCode:
+                                              description: the nls message key to
+                                                be looked up.
+                                              type: string
+                                            messageType:
+                                              default: INFO
+                                              description: the type of message, INFO,
+                                                ERROR or WARNING. Default to INFO
+                                              type: string
+                                            noRedirection:
+                                              default: false
+                                              description: NoRedirection indicates
+                                                whether a redirection link to KC will
+                                                be generated for the messageCode specified.
+                                                This is not related to the UIRedirections
+                                                field
+                                              type: boolean
+                                            uiRedirections:
+                                              description: list of redirection URIs
+                                                which will generate a redirection
+                                                link to either OCP or Fusion UI
+                                              items:
+                                                properties:
+                                                  base:
+                                                    description: Specifies the location
+                                                      where the user has to be redirected
+                                                      to
+                                                    type: string
+                                                  header:
+                                                    description: Should store some
+                                                      information regarding where
+                                                      the redirection is supposed
+                                                      to happen
+                                                    type: string
+                                                  uri:
+                                                    description: Relative url to the
+                                                      Base specified
+                                                    type: string
+                                                type: object
+                                              type: array
+                                          required:
+                                          - message
+                                          - messageCode
+                                          - messageType
+                                          type: object
+                                        type: array
+                                      upgradStagePercentage:
+                                        description: Indicates the stage's upgrade
+                                          progress percentage of the service or firmware
+                                        type: integer
+                                      upgradeDependencyDetails:
+                                        description: Holds the values of the progress
+                                          bar
+                                        items:
+                                          description: Should contain data about the
+                                            number of resources upgraded/evicted to
+                                            the total number of pending resources
+                                          properties:
+                                            completedCount:
+                                              type: integer
+                                            namespace:
+                                              description: Namespace of the resource
+                                              type: string
+                                            progressBarMessage:
+                                              description: NLSMessage represents a
+                                                translateable message, containing
+                                                message key, and message Args
+                                              properties:
+                                                message:
+                                                  description: the english message
+                                                    for use in CR, command line.
+                                                  type: string
+                                                messageArgs:
+                                                  description: the nls message dynamic
+                                                    arguments.
+                                                  items:
+                                                    type: string
+                                                  type: array
+                                                messageCode:
+                                                  description: the nls message key
+                                                    to be looked up.
+                                                  type: string
+                                                messageType:
+                                                  default: INFO
+                                                  description: the type of message,
+                                                    INFO, ERROR or WARNING. Default
+                                                    to INFO
+                                                  type: string
+                                                noRedirection:
+                                                  default: false
+                                                  description: NoRedirection indicates
+                                                    whether a redirection link to
+                                                    KC will be generated for the messageCode
+                                                    specified. This is not related
+                                                    to the UIRedirections field
+                                                  type: boolean
+                                                uiRedirections:
+                                                  description: list of redirection
+                                                    URIs which will generate a redirection
+                                                    link to either OCP or Fusion UI
+                                                  items:
+                                                    properties:
+                                                      base:
+                                                        description: Specifies the
+                                                          location where the user
+                                                          has to be redirected to
+                                                        type: string
+                                                      header:
+                                                        description: Should store
+                                                          some information regarding
+                                                          where the redirection is
+                                                          supposed to happen
+                                                        type: string
+                                                      uri:
+                                                        description: Relative url
+                                                          to the Base specified
+                                                        type: string
+                                                    type: object
+                                                  type: array
+                                              required:
+                                              - message
+                                              - messageCode
+                                              - messageType
+                                              type: object
+                                            totalCount:
+                                              type: integer
+                                            type:
+                                              description: Type of resource for which
+                                                the data is being shown
+                                              type: string
+                                          type: object
+                                        type: array
+                                      upgradeStageName:
+                                        description: Name of the upgrade stage
+                                        properties:
+                                          message:
+                                            description: the english message for use
+                                              in CR, command line.
+                                            type: string
+                                          messageArgs:
+                                            description: the nls message dynamic arguments.
+                                            items:
+                                              type: string
+                                            type: array
+                                          messageCode:
+                                            description: the nls message key to be
+                                              looked up.
+                                            type: string
+                                          messageType:
+                                            default: INFO
+                                            description: the type of message, INFO,
+                                              ERROR or WARNING. Default to INFO
+                                            type: string
+                                          noRedirection:
+                                            default: false
+                                            description: NoRedirection indicates whether
+                                              a redirection link to KC will be generated
+                                              for the messageCode specified. This
+                                              is not related to the UIRedirections
+                                              field
+                                            type: boolean
+                                          uiRedirections:
+                                            description: list of redirection URIs
+                                              which will generate a redirection link
+                                              to either OCP or Fusion UI
+                                            items:
+                                              properties:
+                                                base:
+                                                  description: Specifies the location
+                                                    where the user has to be redirected
+                                                    to
+                                                  type: string
+                                                header:
+                                                  description: Should store some information
+                                                    regarding where the redirection
+                                                    is supposed to happen
+                                                  type: string
+                                                uri:
+                                                  description: Relative url to the
+                                                    Base specified
+                                                  type: string
+                                              type: object
+                                            type: array
+                                        required:
+                                        - message
+                                        - messageCode
+                                        - messageType
+                                        type: object
+                                      upgradeStageStatus:
+                                        description: Indicates the stage's upgrade
+                                          status of the service or firmware
+                                        type: string
+                                      upgradeableComponents:
+                                        description: A stage can have multiple components
+                                          which are stored in UpgradeableComponents.
+                                          This list can be empty if there are no child
+                                          components in a stage
+                                        items:
+                                          properties:
+                                            UpgradeableComponentName:
+                                              description: Name of the component
+                                              properties:
+                                                message:
+                                                  description: the english message
+                                                    for use in CR, command line.
+                                                  type: string
+                                                messageArgs:
+                                                  description: the nls message dynamic
+                                                    arguments.
+                                                  items:
+                                                    type: string
+                                                  type: array
+                                                messageCode:
+                                                  description: the nls message key
+                                                    to be looked up.
+                                                  type: string
+                                                messageType:
+                                                  default: INFO
+                                                  description: the type of message,
+                                                    INFO, ERROR or WARNING. Default
+                                                    to INFO
+                                                  type: string
+                                                noRedirection:
+                                                  default: false
+                                                  description: NoRedirection indicates
+                                                    whether a redirection link to
+                                                    KC will be generated for the messageCode
+                                                    specified. This is not related
+                                                    to the UIRedirections field
+                                                  type: boolean
+                                                uiRedirections:
+                                                  description: list of redirection
+                                                    URIs which will generate a redirection
+                                                    link to either OCP or Fusion UI
+                                                  items:
+                                                    properties:
+                                                      base:
+                                                        description: Specifies the
+                                                          location where the user
+                                                          has to be redirected to
+                                                        type: string
+                                                      header:
+                                                        description: Should store
+                                                          some information regarding
+                                                          where the redirection is
+                                                          supposed to happen
+                                                        type: string
+                                                      uri:
+                                                        description: Relative url
+                                                          to the Base specified
+                                                        type: string
+                                                    type: object
+                                                  type: array
+                                              required:
+                                              - message
+                                              - messageCode
+                                              - messageType
+                                              type: object
+                                            componentUpgradeDetails:
+                                              description: Holds further details about
+                                                the upgrade status of the component.
+                                              items:
+                                                description: NLSMessage represents
+                                                  a translateable message, containing
+                                                  message key, and message Args
+                                                properties:
+                                                  message:
+                                                    description: the english message
+                                                      for use in CR, command line.
+                                                    type: string
+                                                  messageArgs:
+                                                    description: the nls message dynamic
+                                                      arguments.
+                                                    items:
+                                                      type: string
+                                                    type: array
+                                                  messageCode:
+                                                    description: the nls message key
+                                                      to be looked up.
+                                                    type: string
+                                                  messageType:
+                                                    default: INFO
+                                                    description: the type of message,
+                                                      INFO, ERROR or WARNING. Default
+                                                      to INFO
+                                                    type: string
+                                                  noRedirection:
+                                                    default: false
+                                                    description: NoRedirection indicates
+                                                      whether a redirection link to
+                                                      KC will be generated for the
+                                                      messageCode specified. This
+                                                      is not related to the UIRedirections
+                                                      field
+                                                    type: boolean
+                                                  uiRedirections:
+                                                    description: list of redirection
+                                                      URIs which will generate a redirection
+                                                      link to either OCP or Fusion
+                                                      UI
+                                                    items:
+                                                      properties:
+                                                        base:
+                                                          description: Specifies the
+                                                            location where the user
+                                                            has to be redirected to
+                                                          type: string
+                                                        header:
+                                                          description: Should store
+                                                            some information regarding
+                                                            where the redirection
+                                                            is supposed to happen
+                                                          type: string
+                                                        uri:
+                                                          description: Relative url
+                                                            to the Base specified
+                                                          type: string
+                                                      type: object
+                                                    type: array
+                                                required:
+                                                - message
+                                                - messageCode
+                                                - messageType
+                                                type: object
+                                              type: array
+                                            upgradeDependencyDetails:
+                                              description: Holds the values of the
+                                                progress bar
+                                              items:
+                                                description: Should contain data about
+                                                  the number of resources upgraded/evicted
+                                                  to the total number of pending resources
+                                                properties:
+                                                  completedCount:
+                                                    type: integer
+                                                  namespace:
+                                                    description: Namespace of the
+                                                      resource
+                                                    type: string
+                                                  progressBarMessage:
+                                                    description: NLSMessage represents
+                                                      a translateable message, containing
+                                                      message key, and message Args
+                                                    properties:
+                                                      message:
+                                                        description: the english message
+                                                          for use in CR, command line.
+                                                        type: string
+                                                      messageArgs:
+                                                        description: the nls message
+                                                          dynamic arguments.
+                                                        items:
+                                                          type: string
+                                                        type: array
+                                                      messageCode:
+                                                        description: the nls message
+                                                          key to be looked up.
+                                                        type: string
+                                                      messageType:
+                                                        default: INFO
+                                                        description: the type of message,
+                                                          INFO, ERROR or WARNING.
+                                                          Default to INFO
+                                                        type: string
+                                                      noRedirection:
+                                                        default: false
+                                                        description: NoRedirection
+                                                          indicates whether a redirection
+                                                          link to KC will be generated
+                                                          for the messageCode specified.
+                                                          This is not related to the
+                                                          UIRedirections field
+                                                        type: boolean
+                                                      uiRedirections:
+                                                        description: list of redirection
+                                                          URIs which will generate
+                                                          a redirection link to either
+                                                          OCP or Fusion UI
+                                                        items:
+                                                          properties:
+                                                            base:
+                                                              description: Specifies
+                                                                the location where
+                                                                the user has to be
+                                                                redirected to
+                                                              type: string
+                                                            header:
+                                                              description: Should
+                                                                store some information
+                                                                regarding where the
+                                                                redirection is supposed
+                                                                to happen
+                                                              type: string
+                                                            uri:
+                                                              description: Relative
+                                                                url to the Base specified
+                                                              type: string
+                                                          type: object
+                                                        type: array
+                                                    required:
+                                                    - message
+                                                    - messageCode
+                                                    - messageType
+                                                    type: object
+                                                  totalCount:
+                                                    type: integer
+                                                  type:
+                                                    description: Type of resource
+                                                      for which the data is being
+                                                      shown
+                                                    type: string
+                                                type: object
+                                              type: array
+                                            upgradeableComponentStatus:
+                                              description: Indicates the component's
+                                                upgrade status of the service or firmware
+                                              type: string
+                                          type: object
+                                        type: array
+                                    type: object
+                                  type: array
+                                upgradeStatus:
+                                  description: Indicates the overall upgrade status
+                                    of the service or firmware
+                                  type: string
+                              type: object
+                          type: object
+                        type: array
+                      updateAvailable:
+                        type: string
+                      upgradeInProgress:
+                        type: boolean
+                    type: object
+                type: object
+              conditions:
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: 'lastTransitionTime is the last time the condition
+                        transitioned from one status to another.
+
+                        This should be when the underlying condition changed.  If
+                        that is not known, then using the time when the API field
+                        changed is acceptable.'
+                      format: date-time
+                      type: string
+                    message:
+                      description: 'message is a human readable message indicating
+                        details about the transition.
+
+                        This may be an empty string.'
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: 'observedGeneration represents the .metadata.generation
+                        that the condition was set based upon.
+
+                        For instance, if .metadata.generation is currently 12, but
+                        the .status.conditions[x].observedGeneration is 9, the condition
+                        is out of date
+
+                        with respect to the current state of the instance.'
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: 'reason contains a programmatic identifier indicating
+                        the reason for the condition''s last transition.
+
+                        Producers of specific condition types may define expected
+                        values and meanings for this field,
+
+                        and whether the values are considered a guaranteed API.
+
+                        The value should be a CamelCase string.
+
+                        This field may not be empty.'
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - 'True'
+                      - 'False'
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              fusionUpgradeHistory:
+                description: FusionUpgradeHistory keeps track of all Fusion upgrades
+                  performed
+                items:
+                  description: FusionUpgradeHistory defines the details of each upgrade
+                    performed on Fusion.
+                  properties:
+                    completionTime:
+                      type: string
+                    image:
+                      type: string
+                    startedTime:
+                      type: string
+                    state:
+                      type: string
+                    version:
+                      type: string
+                  type: object
+                type: array
+              upgradeInProgress:
+                default: false
+                description: UpgradeInProgress indicates whether component upgrade
+                  is progressing
+                type: boolean
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+status:
+  acceptedNames:
+    kind: ''
+    plural: ''
+  conditions: null
+  storedVersions: null

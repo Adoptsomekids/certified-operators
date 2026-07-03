@@ -1,0 +1,283 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.18.0
+  creationTimestamp: null
+  name: clusters.application.isf.ibm.com
+spec:
+  group: application.isf.ibm.com
+  names:
+    kind: Cluster
+    listKind: ClusterList
+    plural: clusters
+    singular: cluster
+  scope: Namespaced
+  versions:
+  - name: v1
+    schema:
+      openAPIV3Schema:
+        description: 'Cluster is the Schema for the clusters API. Documentation for
+          deploying IBM Spectrum Fusion: https://ibm.biz/~p7ZJLwhXc. License information:
+          https://ibm.biz/~SUZLYM6ul. This product is not deployable standalone and
+          it is part of the LICCR already accepted.'
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object.
+
+              Servers should convert recognized schemas to the latest internal value,
+              and
+
+              may reject unrecognized values.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents.
+
+              Servers may infer this from the endpoint the client submits requests
+              to.
+
+              Cannot be updated.
+
+              In CamelCase.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: ClusterSpec defines the desired state of Cluster
+            properties:
+              apiendpoint:
+                description: Apiendpoint of the OCP Cluster
+                type: string
+              clusterID:
+                description: OCP Cluster ID
+                type: string
+              clusterName:
+                description: OCP Cluster Name
+                type: string
+              clusterVersion:
+                description: OCP Cluster Version
+                type: string
+              fusionURL:
+                description: URL of Fusion
+                type: string
+            required:
+            - clusterID
+            - clusterName
+            type: object
+          status:
+            description: ClusterStatus defines the observed state of Cluster
+            properties:
+              connectionsStatus:
+                additionalProperties:
+                  properties:
+                    connectionFromRemoteClusterHealth:
+                      description: Connection health status from remote cluster
+                      properties:
+                        message:
+                          description: the english message for use in CR, command
+                            line.
+                          type: string
+                        messageArgs:
+                          description: the nls message dynamic arguments.
+                          items:
+                            type: string
+                          type: array
+                        messageCode:
+                          description: the nls message key to be looked up.
+                          type: string
+                        messageType:
+                          default: INFO
+                          description: the type of message, INFO, ERROR or WARNING.
+                            Default to INFO
+                          type: string
+                        noRedirection:
+                          default: false
+                          description: NoRedirection indicates whether a redirection
+                            link to KC will be generated for the messageCode specified.
+                            This is not related to the UIRedirections field
+                          type: boolean
+                        status:
+                          type: string
+                        uiRedirections:
+                          description: list of redirection URIs which will generate
+                            a redirection link to either OCP or Fusion UI
+                          items:
+                            properties:
+                              base:
+                                description: Specifies the location where the user
+                                  has to be redirected to
+                                type: string
+                              header:
+                                description: Should store some information regarding
+                                  where the redirection is supposed to happen
+                                type: string
+                              uri:
+                                description: Relative url to the Base specified
+                                type: string
+                            type: object
+                          type: array
+                      required:
+                      - message
+                      - messageCode
+                      - messageType
+                      type: object
+                    connectionName:
+                      description: Connection CR Name
+                      type: string
+                    connectionToRemoteClusterHealth:
+                      description: Connection health status to remote cluster
+                      properties:
+                        message:
+                          description: the english message for use in CR, command
+                            line.
+                          type: string
+                        messageArgs:
+                          description: the nls message dynamic arguments.
+                          items:
+                            type: string
+                          type: array
+                        messageCode:
+                          description: the nls message key to be looked up.
+                          type: string
+                        messageType:
+                          default: INFO
+                          description: the type of message, INFO, ERROR or WARNING.
+                            Default to INFO
+                          type: string
+                        noRedirection:
+                          default: false
+                          description: NoRedirection indicates whether a redirection
+                            link to KC will be generated for the messageCode specified.
+                            This is not related to the UIRedirections field
+                          type: boolean
+                        status:
+                          type: string
+                        uiRedirections:
+                          description: list of redirection URIs which will generate
+                            a redirection link to either OCP or Fusion UI
+                          items:
+                            properties:
+                              base:
+                                description: Specifies the location where the user
+                                  has to be redirected to
+                                type: string
+                              header:
+                                description: Should store some information regarding
+                                  where the redirection is supposed to happen
+                                type: string
+                              uri:
+                                description: Relative url to the Base specified
+                                type: string
+                            type: object
+                          type: array
+                      required:
+                      - message
+                      - messageCode
+                      - messageType
+                      type: object
+                  required:
+                  - connectionName
+                  type: object
+                description: 'Connections is a map to show which clusters the cluster
+                  is connected to and the connection status.
+
+                  the key is the cluster name of connected cluster, the value shows
+                  the connection CR name, status to/from the remote cluster.'
+                type: object
+              lastSyncTime:
+                description: LastSyncTime is the time that cluster CR synced from
+                  remote cluster. only cluster CR of remote cluster has this field
+                format: date-time
+                type: string
+              services:
+                additionalProperties:
+                  properties:
+                    health:
+                      description: Service Health Status
+                      properties:
+                        message:
+                          description: the english message for use in CR, command
+                            line.
+                          type: string
+                        messageArgs:
+                          description: the nls message dynamic arguments.
+                          items:
+                            type: string
+                          type: array
+                        messageCode:
+                          description: the nls message key to be looked up.
+                          type: string
+                        messageType:
+                          default: INFO
+                          description: the type of message, INFO, ERROR or WARNING.
+                            Default to INFO
+                          type: string
+                        noRedirection:
+                          default: false
+                          description: NoRedirection indicates whether a redirection
+                            link to KC will be generated for the messageCode specified.
+                            This is not related to the UIRedirections field
+                          type: boolean
+                        status:
+                          type: string
+                        uiRedirections:
+                          description: list of redirection URIs which will generate
+                            a redirection link to either OCP or Fusion UI
+                          items:
+                            properties:
+                              base:
+                                description: Specifies the location where the user
+                                  has to be redirected to
+                                type: string
+                              header:
+                                description: Should store some information regarding
+                                  where the redirection is supposed to happen
+                                type: string
+                              uri:
+                                description: Relative url to the Base specified
+                                type: string
+                            type: object
+                          type: array
+                      required:
+                      - message
+                      - messageCode
+                      - messageType
+                      - status
+                      type: object
+                    params:
+                      additionalProperties:
+                        type: string
+                      description: Customized params of the service
+                      type: object
+                    type:
+                      description: Service Type
+                      type: string
+                    version:
+                      description: Service Version
+                      type: string
+                  type: object
+                description: 'Services is a map contains all the services status in
+                  this cluster.
+
+                  the key is each service name, and value is each service status,
+                  including service status, service type(Hub or Spoke in BackupRestore
+                  service), version and additional customized params.'
+                type: object
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+status:
+  acceptedNames:
+    kind: ''
+    plural: ''
+  conditions: null
+  storedVersions: null

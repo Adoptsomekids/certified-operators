@@ -1,0 +1,538 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.18.0
+  creationTimestamp: null
+  name: backups.data-protection.isf.ibm.com
+spec:
+  group: data-protection.isf.ibm.com
+  names:
+    categories:
+    - isf
+    kind: Backup
+    listKind: BackupList
+    plural: backups
+    shortNames:
+    - fbackup
+    singular: backup
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .spec.appCluster
+      name: Cluster
+      type: string
+    - jsonPath: .spec.application
+      name: Application
+      type: string
+    - jsonPath: .status.phase
+      name: phase
+      type: string
+    - jsonPath: .status.startTimestamp
+      name: StartTime
+      type: string
+    - jsonPath: .status.endTimestamp
+      name: EndTime
+      type: string
+    - jsonPath: .status.expiration
+      name: Expiration
+      type: string
+    - jsonPath: .status.objects.num
+      name: ObjectsNum
+      type: string
+    - jsonPath: .status.objects.numProcessed
+      name: ObjectsProcessed
+      type: string
+    - jsonPath: .status.backupCapacity
+      name: Size(Bytes)
+      type: integer
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: 'Backup protects application resources in a Kubernetes cluster
+          against data loss. Documentation for deploying IBM Spectrum Fusion: https://ibm.biz/~p7ZJLwhXc.
+          License information: https://ibm.biz/~SUZLYM6ul. This product is not deployable
+          standalone and it is part of the LICCR already accepted'
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object.
+
+              Servers should convert recognized schemas to the latest internal value,
+              and
+
+              may reject unrecognized values.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents.
+
+              Servers may infer this from the endpoint the client submits requests
+              to.
+
+              Cannot be updated.
+
+              In CamelCase.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: BackupSpec defines the desired state of Backup
+            properties:
+              appCluster:
+                description: Cluster CR name where Application CR resides, applicable
+                  only for spoke applications, do not specify for Hub applications
+                type: string
+              application:
+                description: Name of Application CR
+                type: string
+              backupPolicy:
+                description: 'Name of BackupPolicy CR. By default, the current namespace
+                  is assumed.
+
+                  If policy CR is in another namespace, add the namespace as a prefix
+                  in
+
+                  the "<namespace>/<BackupPolicy CR>" format.'
+                type: string
+              jobControl:
+                description: To cancel the running job.
+                enum:
+                - cancel
+                type: string
+              recipe:
+                description: Full Namespaced and Group Version Kind Reference to Recipe
+                  CR.
+                properties:
+                  apiVersion:
+                    description: 'APIVersion defines the versioned schema of this
+                      representation of an object.
+
+                      Servers should convert recognized schemas to the latest internal
+                      value, and
+
+                      may reject unrecognized values.
+
+                      More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+                    type: string
+                  kind:
+                    description: 'Kind is a string value representing the REST resource
+                      this object represents.
+
+                      Servers may infer this from the endpoint the client submits
+                      requests to.
+
+                      Cannot be updated.
+
+                      In CamelCase.
+
+                      More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+                    type: string
+                  name:
+                    description: Name of Recipe Custom Resource
+                    type: string
+                  namespace:
+                    description: Namespace of Recipe Custom Resource. if not specified,
+                      it is assumed in the same namespace as the PA CR
+                    type: string
+                required:
+                - name
+                type: object
+              workflow:
+                description: Name of workflow to be used within recipe. Defaults to
+                  "backup"
+                type: string
+            required:
+            - backupPolicy
+            type: object
+          status:
+            description: BackupStatus defines the observed state of Backup
+            properties:
+              backupCapacity:
+                description: Size of the current backup in bytes
+                format: int64
+                nullable: true
+                type: integer
+              capacity:
+                description: 'Amount of backed up data in bytes
+
+                  Deprecated: Capacity is deprecated'
+                format: int64
+                nullable: true
+                type: integer
+              conditions:
+                description: Conditions of backup
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: 'lastTransitionTime is the last time the condition
+                        transitioned from one status to another.
+
+                        This should be when the underlying condition changed.  If
+                        that is not known, then using the time when the API field
+                        changed is acceptable.'
+                      format: date-time
+                      type: string
+                    message:
+                      description: 'message is a human readable message indicating
+                        details about the transition.
+
+                        This may be an empty string.'
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: 'observedGeneration represents the .metadata.generation
+                        that the condition was set based upon.
+
+                        For instance, if .metadata.generation is currently 12, but
+                        the .status.conditions[x].observedGeneration is 9, the condition
+                        is out of date
+
+                        with respect to the current state of the instance.'
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: 'reason contains a programmatic identifier indicating
+                        the reason for the condition''s last transition.
+
+                        Producers of specific condition types may define expected
+                        values and meanings for this field,
+
+                        and whether the values are considered a guaranteed API.
+
+                        The value should be a CamelCase string.
+
+                        This field may not be empty.'
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - 'True'
+                      - 'False'
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                nullable: true
+                type: array
+              endTimestamp:
+                description: 'EndTimestamp records the time a backup was completed.
+
+                  End time is recorded even on failed backups.
+
+                  End time is recorded before uploading the backup object.
+
+                  The server''s time, in UTC, is used for EndTimestamps'
+                format: date-time
+                nullable: true
+                type: string
+              expiration:
+                description: Expiration is when this Backup is eligible for garbage-collection.
+                format: date-time
+                nullable: true
+                type: string
+              logURL:
+                description: 'The URL containing the backup service endpoint that
+                  may be used to retrieve the logs for a backup, using either OCP
+                  or a script. For more information see: https://ibm.biz/~p7ZJLwhXc'
+                nullable: true
+                type: string
+              messages:
+                description: Messages of produced by the restore process
+                items:
+                  description: NLSMessage represents a translateable message, containing
+                    message key, and message Args
+                  properties:
+                    message:
+                      description: the english message for use in CR, command line.
+                      type: string
+                    messageArgs:
+                      description: the nls message dynamic arguments.
+                      items:
+                        type: string
+                      type: array
+                    messageCode:
+                      description: the nls message key to be looked up.
+                      type: string
+                    messageType:
+                      default: INFO
+                      description: the type of message, INFO, ERROR or WARNING. Default
+                        to INFO
+                      type: string
+                    noRedirection:
+                      default: false
+                      description: NoRedirection indicates whether a redirection link
+                        to KC will be generated for the messageCode specified. This
+                        is not related to the UIRedirections field
+                      type: boolean
+                    uiRedirections:
+                      description: list of redirection URIs which will generate a
+                        redirection link to either OCP or Fusion UI
+                      items:
+                        properties:
+                          base:
+                            description: Specifies the location where the user has
+                              to be redirected to
+                            type: string
+                          header:
+                            description: Should store some information regarding where
+                              the redirection is supposed to happen
+                            type: string
+                          uri:
+                            description: Relative url to the Base specified
+                            type: string
+                        type: object
+                      type: array
+                  required:
+                  - message
+                  - messageCode
+                  - messageType
+                  type: object
+                nullable: true
+                type: array
+              objects:
+                description: the object list included in this backup.
+                nullable: true
+                properties:
+                  details:
+                    additionalProperties:
+                      items:
+                        type: string
+                      type: array
+                    description: '{GVK, []Namespace/Name}, part of them will be listed
+                      here if too much.'
+                    nullable: true
+                    type: object
+                  num:
+                    description: total number of objects
+                    type: integer
+                  numProcessed:
+                    description: NumProcessed is the number of items that have actually
+                      been processed.
+                    type: integer
+                type: object
+              phase:
+                enum:
+                - New
+                - Queued
+                - Cancelled
+                - Completed
+                - InventoryInProgress
+                - InventoryFailed
+                - SnapshotInProgress
+                - SnapshotFailed
+                - BackupEtcdInProgress
+                - BackupEtcdFailed
+                - DataTransferInProgress
+                - DataTransferFailed
+                - FailedCreating
+                - FailedValidation
+                - InProgress
+                - PartiallyFailed
+                - Failed
+                - RecipeInProgress
+                - RecipeFailed
+                - VirtualMachineSnapshotsPending
+                - VirtualMachineSnapshotsInProgress
+                - VirtualMachineSnapshotsFinished
+                - VirtualMachineSnapshotsFailed
+                - Redundant
+                - CancelPending
+                - CancelInProgress
+                - PartiallyDeleted
+                type: string
+              resourcesURL:
+                description: 'The URL containing the backup service endpoint that
+                  may be used to retrieve the resource details that were backed up,
+                  using either OCP or a script. For more information see: https://ibm.biz/~p7ZJLwhXc'
+                nullable: true
+                type: string
+              startTimestamp:
+                description: 'StartTimestamp records the time a backup was started.
+
+                  The server''s time, in UTC, is used for StartTimestamps'
+                format: date-time
+                nullable: true
+                type: string
+              summary:
+                description: Summary of the backup process
+                nullable: true
+                properties:
+                  dataTransfer:
+                    description: DataTransfer is a representation of a data transfer
+                    properties:
+                      status:
+                        enum:
+                        - NotStarted
+                        - InProgress
+                        - Completed
+                        - Cancelled
+                        - PartiallyFailed
+                        - Failed
+                        - Skipped
+                        type: string
+                      totalPayloads:
+                        type: integer
+                      transferPercentage:
+                        type: integer
+                      transferSpeed:
+                        description: TransferSpeed is the rate at which data is uploaded/transferred
+                          to the backup storage location
+                        properties:
+                          unit:
+                            enum:
+                            - Bps
+                            type: string
+                          value:
+                            type: integer
+                        type: object
+                      transferredCapacity:
+                        description: TransferredCapacity is the amount of a resource
+                          that has been transferred
+                        properties:
+                          unit:
+                            enum:
+                            - byte
+                            - KB
+                            - KiB
+                            - MB
+                            - MiB
+                            - GB
+                            - GiB
+                            - TB
+                            - TiB
+                            - PB
+                            - PiB
+                            - EB
+                            - EiB
+                            type: string
+                          value:
+                            type: integer
+                        type: object
+                      transferredPayloads:
+                        type: integer
+                    type: object
+                  inventory:
+                    description: Inventory is a summary resources included in the
+                      backup/restore
+                    properties:
+                      resources:
+                        items:
+                          description: ResourceCount provides the count of resource
+                            type
+                          properties:
+                            count:
+                              type: integer
+                            type:
+                              enum:
+                              - Deployment
+                              - DeploymentConfig
+                              - StatefulSet
+                              - Pod
+                              - PVC
+                              - Route
+                              - Secret
+                              - Service
+                              - ConfigMap
+                              - VirtualMachine
+                              type: string
+                          type: object
+                        type: array
+                      status:
+                        enum:
+                        - NotStarted
+                        - InProgress
+                        - Completed
+                        - Cancelled
+                        - PartiallyFailed
+                        - Failed
+                        - Skipped
+                        type: string
+                    type: object
+                  sequence:
+                    items:
+                      description: BackupStep provides the status of a step in the
+                        sequence to complete a backup
+                      properties:
+                        name:
+                          type: string
+                        status:
+                          enum:
+                          - NotStarted
+                          - InProgress
+                          - Completed
+                          - Cancelled
+                          - PartiallyFailed
+                          - Failed
+                          - Skipped
+                          type: string
+                        step:
+                          enum:
+                          - SnapshotPvcs
+                          - BackupEtcd
+                          - PreHook
+                          - PostHook
+                          - Hook
+                          - VolumeGroup
+                          - ResourceGroup
+                          type: string
+                      type: object
+                    type: array
+                type: object
+              totalBackupsCapacity:
+                description: Cumulative size of backups for the application for the
+                  associated policy
+                format: int64
+                nullable: true
+                type: integer
+              totalPvcCapacity:
+                description: Capacity of all PVCs
+                format: int64
+                nullable: true
+                type: integer
+              transferTime:
+                description: Duration of actual data movement (to primary BackupStorageLocation,
+                  i.e. to ObjectStore)
+                format: int32
+                nullable: true
+                type: integer
+              updateTimestamp:
+                description: 'UpdateTimestamp records the time of the last update
+                  for a backup job.
+
+                  The server''s time, in UTC, is used for UpdateTimestamp'
+                format: date-time
+                nullable: true
+                type: string
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+status:
+  acceptedNames:
+    kind: ''
+    plural: ''
+  conditions: null
+  storedVersions: null

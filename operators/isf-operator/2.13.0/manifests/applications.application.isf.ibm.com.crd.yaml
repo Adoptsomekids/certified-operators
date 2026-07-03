@@ -1,0 +1,685 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.18.0
+  creationTimestamp: null
+  name: applications.application.isf.ibm.com
+spec:
+  group: application.isf.ibm.com
+  names:
+    categories:
+    - isf
+    kind: Application
+    listKind: ApplicationList
+    plural: applications
+    shortNames:
+    - fapp
+    singular: application
+  scope: Namespaced
+  versions:
+  - name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: 'Application is the Schema for the applications API. Documentation
+          for deploying IBM Spectrum Fusion: https://ibm.biz/~p7ZJLwhXc. License information:
+          https://ibm.biz/~SUZLYM6ul. This product is not deployable standalone and
+          it is part of the LICCR already accepted'
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object.
+
+              Servers should convert recognized schemas to the latest internal value,
+              and
+
+              may reject unrecognized values.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents.
+
+              Servers may infer this from the endpoint the client submits requests
+              to.
+
+              Cannot be updated.
+
+              In CamelCase.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: ApplicationSpec defines the desired state of Application
+            properties:
+              disasterRecovery:
+                description: Async DR fields
+                nullable: true
+                properties:
+                  async:
+                    description: Async DR fields
+                    nullable: true
+                    properties:
+                      failover:
+                        description: 'Failover mode: waitForPendingDataTransfer/immediate'
+                        nullable: true
+                        type: string
+                      recoveryPointObjective:
+                        description: RPO value for Async DR
+                        nullable: true
+                        type: integer
+                      replicationRole:
+                        description: Replication Role value for Async DR
+                        nullable: true
+                        type: string
+                    type: object
+                  desiredSite:
+                    description: the cluster name where the application needs to be
+                      excuted. This parameter invokes relocation/failover
+                    nullable: true
+                    type: string
+                  homeCluster:
+                    description: the cluster name where the application was backed
+                      up originally. e.g. within console-openshift-console.apps.ocp-a.cpst-lab.ibm.com,
+                      cluster name would be apps.ocp-a.cpst-lab.ibm.com
+                    nullable: true
+                    type: string
+                  sync:
+                    description: Sync DR fields
+                    nullable: true
+                    type: object
+                type: object
+              enableDR:
+                description: whether Disaster recovery is requested on the application
+                  or not.
+                nullable: true
+                type: boolean
+              homeCluster:
+                description: the cluster name where the application was backed up
+                  originally. e.g. within console-openshift-console.apps.ocp-a.cpst-lab.ibm.com,
+                  cluster name would be apps.ocp-a.cpst-lab.ibm.com
+                nullable: true
+                type: string
+              includeClusterResources:
+                description: 'specifies whether cluster-scoped resources
+
+                  should be included for consideration in the backup.
+
+                  unspecified or nil: auto-mode (include only cluster-scoped resources
+                  that are associated with the namespace-scoped resources included)
+
+                  true: include all cluster-scoped resources
+
+                  false: do not include any cluster-scoped resources'
+                nullable: true
+                type: boolean
+              includedNamespaces:
+                description: 'a slice of namespace names to include objects from.
+
+                  If empty, all namespaces are included.'
+                items:
+                  type: string
+                nullable: true
+                type: array
+              labelSelector:
+                description: 'metav1.LabelSelector to filter with when adding individual
+                  objects to the backup.
+
+                  If empty or nil, all objects are included. Optional.'
+                nullable: true
+                properties:
+                  matchExpressions:
+                    description: matchExpressions is a list of label selector requirements.
+                      The requirements are ANDed.
+                    items:
+                      description: 'A label selector requirement is a selector that
+                        contains values, a key, and an operator that
+
+                        relates the key and values.'
+                      properties:
+                        key:
+                          description: key is the label key that the selector applies
+                            to.
+                          type: string
+                        operator:
+                          description: 'operator represents a key''s relationship
+                            to a set of values.
+
+                            Valid operators are In, NotIn, Exists and DoesNotExist.'
+                          type: string
+                        values:
+                          description: 'values is an array of string values. If the
+                            operator is In or NotIn,
+
+                            the values array must be non-empty. If the operator is
+                            Exists or DoesNotExist,
+
+                            the values array must be empty. This array is replaced
+                            during a strategic
+
+                            merge patch.'
+                          items:
+                            type: string
+                          type: array
+                          x-kubernetes-list-type: atomic
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
+                    x-kubernetes-list-type: atomic
+                  matchLabels:
+                    additionalProperties:
+                      type: string
+                    description: 'matchLabels is a map of {key,value} pairs. A single
+                      {key,value} in the matchLabels
+
+                      map is equivalent to an element of matchExpressions, whose key
+                      field is "key", the
+
+                      operator is "In", and the values array contains only "value".
+                      The requirements are ANDed.'
+                    type: object
+                type: object
+                x-kubernetes-map-type: atomic
+              labels:
+                description: labels to be associated with the application
+                items:
+                  type: string
+                type: array
+              variables:
+                description: a list of application variables that can be references
+                  in other CRs, e.g. Recipe
+                items:
+                  properties:
+                    name:
+                      description: variable name
+                      type: string
+                    value:
+                      description: variable value
+                      type: string
+                  required:
+                  - name
+                  - value
+                  type: object
+                nullable: true
+                type: array
+            type: object
+          status:
+            description: ApplicationStatus defines the observed state of Application
+            properties:
+              activeBackups:
+                items:
+                  properties:
+                    backup:
+                      type: string
+                    backupPolicy:
+                      type: string
+                    status:
+                      type: string
+                  required:
+                  - backup
+                  - backupPolicy
+                  - status
+                  type: object
+                type: array
+              activeRestore:
+                properties:
+                  backup:
+                    type: string
+                  restore:
+                    type: string
+                  status:
+                    type: string
+                type: object
+              availableBackups:
+                type: integer
+              backupPolicies:
+                items:
+                  type: string
+                type: array
+              backupStatus:
+                items:
+                  type: string
+                type: array
+              disasterRecovery:
+                description: DisasterRecovery status of the application. Maintained
+                  by metro dr operator.
+                nullable: true
+                properties:
+                  aggregateStatus:
+                    description: Aggregate Status of application
+                    nullable: true
+                    type: string
+                  asyncStatus:
+                    description: Async DR status fields
+                    nullable: true
+                    properties:
+                      aggregateStatus:
+                        description: Represents the DR protection/relocation aggregate
+                          status, to be displayed in the Fusion UI.
+                        type: string
+                      conditions:
+                        description: Represents condition statuses
+                        items:
+                          description: Condition contains details for one aspect of
+                            the current state of this API Resource.
+                          properties:
+                            lastTransitionTime:
+                              description: 'lastTransitionTime is the last time the
+                                condition transitioned from one status to another.
+
+                                This should be when the underlying condition changed.  If
+                                that is not known, then using the time when the API
+                                field changed is acceptable.'
+                              format: date-time
+                              type: string
+                            message:
+                              description: 'message is a human readable message indicating
+                                details about the transition.
+
+                                This may be an empty string.'
+                              maxLength: 32768
+                              type: string
+                            observedGeneration:
+                              description: 'observedGeneration represents the .metadata.generation
+                                that the condition was set based upon.
+
+                                For instance, if .metadata.generation is currently
+                                12, but the .status.conditions[x].observedGeneration
+                                is 9, the condition is out of date
+
+                                with respect to the current state of the instance.'
+                              format: int64
+                              minimum: 0
+                              type: integer
+                            reason:
+                              description: 'reason contains a programmatic identifier
+                                indicating the reason for the condition''s last transition.
+
+                                Producers of specific condition types may define expected
+                                values and meanings for this field,
+
+                                and whether the values are considered a guaranteed
+                                API.
+
+                                The value should be a CamelCase string.
+
+                                This field may not be empty.'
+                              maxLength: 1024
+                              minLength: 1
+                              pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                              type: string
+                            status:
+                              description: status of the condition, one of True, False,
+                                Unknown.
+                              enum:
+                              - 'True'
+                              - 'False'
+                              - Unknown
+                              type: string
+                            type:
+                              description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                              maxLength: 316
+                              pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                              type: string
+                          required:
+                          - lastTransitionTime
+                          - message
+                          - reason
+                          - status
+                          - type
+                          type: object
+                        type: array
+                        x-kubernetes-list-map-keys:
+                        - type
+                        x-kubernetes-list-type: map
+                      initialSyncComplete:
+                        description: 'Applicable for only regional DR
+
+                          Indicates whether first copy made or not on secondary'
+                        nullable: true
+                        type: boolean
+                      observedGeneration:
+                        description: The generation observed by the metro DR application
+                          controller.
+                        format: int64
+                        type: integer
+                      protectionStatus:
+                        description: Represents the DR protection status, whether
+                          protected or not-protected as an application
+                        type: string
+                      relocationStatus:
+                        description: Represents the DR relocation status, whether
+                          relocated, not-relocated, relocation-in-progress as an application
+                        type: string
+                    type: object
+                  currentSite:
+                    description: Current Site of application
+                    nullable: true
+                    type: string
+                  syncStatus:
+                    description: Sync DR status fields
+                    nullable: true
+                    properties:
+                      aggregateStatus:
+                        description: Represents the DR protection/relocation aggregate
+                          status, to be displayed in the Fusion UI.
+                        type: string
+                      conditions:
+                        description: Represents condition statuses
+                        items:
+                          description: Condition contains details for one aspect of
+                            the current state of this API Resource.
+                          properties:
+                            lastTransitionTime:
+                              description: 'lastTransitionTime is the last time the
+                                condition transitioned from one status to another.
+
+                                This should be when the underlying condition changed.  If
+                                that is not known, then using the time when the API
+                                field changed is acceptable.'
+                              format: date-time
+                              type: string
+                            message:
+                              description: 'message is a human readable message indicating
+                                details about the transition.
+
+                                This may be an empty string.'
+                              maxLength: 32768
+                              type: string
+                            observedGeneration:
+                              description: 'observedGeneration represents the .metadata.generation
+                                that the condition was set based upon.
+
+                                For instance, if .metadata.generation is currently
+                                12, but the .status.conditions[x].observedGeneration
+                                is 9, the condition is out of date
+
+                                with respect to the current state of the instance.'
+                              format: int64
+                              minimum: 0
+                              type: integer
+                            reason:
+                              description: 'reason contains a programmatic identifier
+                                indicating the reason for the condition''s last transition.
+
+                                Producers of specific condition types may define expected
+                                values and meanings for this field,
+
+                                and whether the values are considered a guaranteed
+                                API.
+
+                                The value should be a CamelCase string.
+
+                                This field may not be empty.'
+                              maxLength: 1024
+                              minLength: 1
+                              pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                              type: string
+                            status:
+                              description: status of the condition, one of True, False,
+                                Unknown.
+                              enum:
+                              - 'True'
+                              - 'False'
+                              - Unknown
+                              type: string
+                            type:
+                              description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                              maxLength: 316
+                              pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                              type: string
+                          required:
+                          - lastTransitionTime
+                          - message
+                          - reason
+                          - status
+                          - type
+                          type: object
+                        type: array
+                        x-kubernetes-list-map-keys:
+                        - type
+                        x-kubernetes-list-type: map
+                      initialSyncComplete:
+                        description: 'Applicable for only regional DR
+
+                          Indicates whether first copy made or not on secondary'
+                        nullable: true
+                        type: boolean
+                      observedGeneration:
+                        description: The generation observed by the metro DR application
+                          controller.
+                        format: int64
+                        type: integer
+                      protectionStatus:
+                        description: Represents the DR protection status, whether
+                          protected or not-protected as an application
+                        type: string
+                      relocationStatus:
+                        description: Represents the DR relocation status, whether
+                          relocated, not-relocated, relocation-in-progress as an application
+                        type: string
+                    type: object
+                type: object
+              drStatus:
+                description: overall DR protection status of the application. Maintained
+                  by metro dr operator.
+                nullable: true
+                properties:
+                  aggregateStatus:
+                    description: Represents the DR protection/relocation aggregate
+                      status, to be displayed in the Fusion UI.
+                    type: string
+                  conditions:
+                    description: Represents condition statuses
+                    items:
+                      description: Condition contains details for one aspect of the
+                        current state of this API Resource.
+                      properties:
+                        lastTransitionTime:
+                          description: 'lastTransitionTime is the last time the condition
+                            transitioned from one status to another.
+
+                            This should be when the underlying condition changed.  If
+                            that is not known, then using the time when the API field
+                            changed is acceptable.'
+                          format: date-time
+                          type: string
+                        message:
+                          description: 'message is a human readable message indicating
+                            details about the transition.
+
+                            This may be an empty string.'
+                          maxLength: 32768
+                          type: string
+                        observedGeneration:
+                          description: 'observedGeneration represents the .metadata.generation
+                            that the condition was set based upon.
+
+                            For instance, if .metadata.generation is currently 12,
+                            but the .status.conditions[x].observedGeneration is 9,
+                            the condition is out of date
+
+                            with respect to the current state of the instance.'
+                          format: int64
+                          minimum: 0
+                          type: integer
+                        reason:
+                          description: 'reason contains a programmatic identifier
+                            indicating the reason for the condition''s last transition.
+
+                            Producers of specific condition types may define expected
+                            values and meanings for this field,
+
+                            and whether the values are considered a guaranteed API.
+
+                            The value should be a CamelCase string.
+
+                            This field may not be empty.'
+                          maxLength: 1024
+                          minLength: 1
+                          pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                          type: string
+                        status:
+                          description: status of the condition, one of True, False,
+                            Unknown.
+                          enum:
+                          - 'True'
+                          - 'False'
+                          - Unknown
+                          type: string
+                        type:
+                          description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                          maxLength: 316
+                          pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                          type: string
+                      required:
+                      - lastTransitionTime
+                      - message
+                      - reason
+                      - status
+                      - type
+                      type: object
+                    type: array
+                    x-kubernetes-list-map-keys:
+                    - type
+                    x-kubernetes-list-type: map
+                  initialSyncComplete:
+                    description: 'Applicable for only regional DR
+
+                      Indicates whether first copy made or not on secondary'
+                    nullable: true
+                    type: boolean
+                  observedGeneration:
+                    description: The generation observed by the metro DR application
+                      controller.
+                    format: int64
+                    type: integer
+                  protectionStatus:
+                    description: Represents the DR protection status, whether protected
+                      or not-protected as an application
+                    type: string
+                  relocationStatus:
+                    description: Represents the DR relocation status, whether relocated,
+                      not-relocated, relocation-in-progress as an application
+                    type: string
+                type: object
+              lastSuccessfulBackupTime:
+                description: in milliseconds since the epoch
+                format: int64
+                type: integer
+              matchingResources:
+                description: TBD
+                items:
+                  properties:
+                    resourceType:
+                      type: string
+                    resources:
+                      items:
+                        properties:
+                          labels:
+                            items:
+                              type: string
+                            type: array
+                          namespace:
+                            type: string
+                          resourceName:
+                            type: string
+                        required:
+                        - resourceName
+                        type: object
+                      type: array
+                  required:
+                  - resourceType
+                  - resources
+                  type: object
+                type: array
+              observedGeneration:
+                description: The generation observed by the application controller
+                  in isf-application-operator.
+                format: int64
+                type: integer
+              pvcStatuses:
+                description: map of pvc names to their statuses
+                items:
+                  properties:
+                    namespace:
+                      type: string
+                    pvcName:
+                      type: string
+                    pvcStatus:
+                      type: string
+                  required:
+                  - namespace
+                  - pvcName
+                  - pvcStatus
+                  type: object
+                nullable: true
+                type: array
+              storageClassCapacities:
+                additionalProperties:
+                  properties:
+                    numPVCs:
+                      format: int64
+                      type: integer
+                    totalCapacity:
+                      format: int64
+                      type: integer
+                    usedCapacity:
+                      format: int64
+                      type: integer
+                  required:
+                  - numPVCs
+                  - totalCapacity
+                  - usedCapacity
+                  type: object
+                description: map of storage class names to their capacities
+                type: object
+              totalBackups:
+                type: integer
+              totalCapacity:
+                description: Total capacity of an application, currently the same
+                  as TotalPVCCapacity
+                format: int64
+                nullable: true
+                type: integer
+              totalPVCCapacity:
+                description: The total provisioned capacity (in bytes) of backed up
+                  PVC.
+                format: int64
+                nullable: true
+                type: integer
+              usedCapacity:
+                description: Total capacity of an application, currently the same
+                  as TotalUsedCapacity
+                format: int64
+                nullable: true
+                type: integer
+              usedPVCCapacity:
+                description: The total used capacity (in bytes) of backed up PVC.
+                  Not feasible for all volume
+                format: int64
+                nullable: true
+                type: integer
+            required:
+            - availableBackups
+            - backupStatus
+            - lastSuccessfulBackupTime
+            - storageClassCapacities
+            - totalBackups
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+status:
+  acceptedNames:
+    kind: ''
+    plural: ''
+  conditions: null
+  storedVersions: null
