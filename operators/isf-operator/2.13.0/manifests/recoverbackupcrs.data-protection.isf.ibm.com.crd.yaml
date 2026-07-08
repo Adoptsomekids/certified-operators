@@ -1,0 +1,198 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.18.0
+  creationTimestamp: null
+  name: recoverbackupcrs.data-protection.isf.ibm.com
+spec:
+  group: data-protection.isf.ibm.com
+  names:
+    categories:
+    - isf
+    kind: RecoverBackupCRs
+    listKind: RecoverBackupCRsList
+    plural: recoverbackupcrs
+    shortNames:
+    - frbkpcrs
+    singular: recoverbackupcrs
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .spec.application
+      name: Application
+      type: string
+    - jsonPath: .spec.reassignPolicies
+      name: ReassignPolicies
+      type: string
+    - jsonPath: .spec.recreateRestoreCRs
+      name: RecoverRestoreCrs
+      type: string
+    - jsonPath: .spec.recreateDeleteBackupRequestCRs
+      name: RecoverDeleteBackupRequest
+      type: string
+    - jsonPath: .status.crObjects.numProcessed
+      name: ObjectsProcessed
+      type: string
+    - jsonPath: .status.phase
+      name: Status
+      type: string
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: 'RecoverBackupCRs Creates the CRs from mongodb for a particular
+          namespace. Documentation for deploying IBM Spectrum Fusion: https://ibm.biz/~p7ZJLwhXc.
+          License information: https://ibm.biz/~SUZLYM6ul. This product is not deployable
+          standalone and it is part of the LICCR already accepted'
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object.
+
+              Servers should convert recognized schemas to the latest internal value,
+              and
+
+              may reject unrecognized values.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents.
+
+              Servers may infer this from the endpoint the client submits requests
+              to.
+
+              Cannot be updated.
+
+              In CamelCase.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: CreateCrSpec defines the desired state of CreateCr Request
+            properties:
+              application:
+                type: string
+              overwrite:
+                type: boolean
+              reassignPolicies:
+                type: boolean
+              recreateDeleteBackupRequestCRs:
+                type: boolean
+              recreateRestoreCRs:
+                type: boolean
+            type: object
+          status:
+            description: CreateCrStatus defines the observed state of CreateCr request
+            properties:
+              crObjects:
+                description: the object list included in this create CR request.
+                nullable: true
+                properties:
+                  details:
+                    additionalProperties:
+                      items:
+                        type: string
+                      type: array
+                    description: '{GVK, []Namespace/Name}, part of them will be listed
+                      here if too much.'
+                    nullable: true
+                    type: object
+                  num:
+                    description: total number of objects
+                    type: integer
+                  numProcessed:
+                    description: NumProcessed is the number of items that have actually
+                      been processed.
+                    type: integer
+                type: object
+              messages:
+                description: Messages of produced by the create CR process
+                items:
+                  description: NLSMessage represents a translateable message, containing
+                    message key, and message Args
+                  properties:
+                    message:
+                      description: the english message for use in CR, command line.
+                      type: string
+                    messageArgs:
+                      description: the nls message dynamic arguments.
+                      items:
+                        type: string
+                      type: array
+                    messageCode:
+                      description: the nls message key to be looked up.
+                      type: string
+                    messageType:
+                      default: INFO
+                      description: the type of message, INFO, ERROR or WARNING. Default
+                        to INFO
+                      type: string
+                    noRedirection:
+                      default: false
+                      description: NoRedirection indicates whether a redirection link
+                        to KC will be generated for the messageCode specified. This
+                        is not related to the UIRedirections field
+                      type: boolean
+                    uiRedirections:
+                      description: list of redirection URIs which will generate a
+                        redirection link to either OCP or Fusion UI
+                      items:
+                        properties:
+                          base:
+                            description: Specifies the location where the user has
+                              to be redirected to
+                            type: string
+                          header:
+                            description: Should store some information regarding where
+                              the redirection is supposed to happen
+                            type: string
+                          uri:
+                            description: Relative url to the Base specified
+                            type: string
+                        type: object
+                      type: array
+                  required:
+                  - message
+                  - messageCode
+                  - messageType
+                  type: object
+                nullable: true
+                type: array
+              phase:
+                enum:
+                - New
+                - Queued
+                - Cancelled
+                - Completed
+                - InProgress
+                - CancelPending
+                - CancelInProgress
+                - Failed
+                type: string
+              summary:
+                description: Summary of the create cr request
+                nullable: true
+                properties:
+                  details:
+                    additionalProperties:
+                      items:
+                        type: string
+                      type: array
+                    type: object
+                type: object
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+status:
+  acceptedNames:
+    kind: ''
+    plural: ''
+  conditions: null
+  storedVersions: null

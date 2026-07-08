@@ -1,0 +1,585 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    cert-manager.io/inject-ca-from: isf-platform-operator-system/isf-platform-operator-serving-cert
+    controller-gen.kubebuilder.io/version: v0.16.5
+  creationTimestamp: null
+  name: fusionservicedefinitions.service.isf.ibm.com
+spec:
+  group: service.isf.ibm.com
+  names:
+    kind: FusionServiceDefinition
+    listKind: FusionServiceDefinitionList
+    plural: fusionservicedefinitions
+    shortNames:
+    - fsd
+    singular: fusionservicedefinition
+  scope: Namespaced
+  versions:
+  - name: v1
+    schema:
+      openAPIV3Schema:
+        description: 'FusionServiceDefinition is the Schema for the fusionservicedefinitions
+          API. Documentation for deploying IBM Spectrum Fusion: https://ibm.biz/~p7ZJLwhXc.
+          License information:https://ibm.biz/~SUZLYM6ul. This product is not deployable
+          standalone and it is part of the LICCR already accepted.'
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object.
+
+              Servers should convert recognized schemas to the latest internal value,
+              and
+
+              may reject unrecognized values.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents.
+
+              Servers may infer this from the endpoint the client submits requests
+              to.
+
+              Cannot be updated.
+
+              In CamelCase.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: FusionServiceDefinitionSpec defines the desired state of
+              FusionServiceDefinition
+            properties:
+              autoDeploy:
+                default: false
+                type: boolean
+              autoDeployPrerequisite:
+                properties:
+                  config:
+                    properties:
+                      configName:
+                        type: string
+                      dataJson:
+                        type: string
+                      key:
+                        type: string
+                      namespace:
+                        type: string
+                      onlyExistence:
+                        type: boolean
+                      type:
+                        type: string
+                      value:
+                        type: string
+                    type: object
+                  crd:
+                    items:
+                      type: string
+                    type: array
+                  kubeobject:
+                    items:
+                      type: string
+                    type: array
+                  ocpVersionMaxReq:
+                    type: string
+                  ocpVersionMinReq:
+                    type: string
+                type: object
+              createResourceConfigMap:
+                default: false
+                type: boolean
+              disableFIPSSupport:
+                default: false
+                description: 'DisableFIPSSupport indicates whether this service does
+                  NOT support FIPS-enabled clusters
+
+                  When set to false (default), the service supports FIPS and can be
+                  deployed on FIPS-enabled clusters
+
+                  When set to true, the service does not support FIPS and will be
+                  blocked on FIPS-enabled clusters'
+                type: boolean
+              enableCriteriaBasedOnDefinition:
+                properties:
+                  definitionName:
+                    type: string
+                  deployable:
+                    type: boolean
+                type: object
+              fusionPlugin:
+                description: FusionPluginSpec defines the desired state of FusionPlugin
+                properties:
+                  apiPath:
+                    description: Entry point to the plugin api
+                    type: string
+                  image:
+                    description: Image in artifactory that contains the ui/api for
+                      the plugin
+                    type: string
+                  name:
+                    type: string
+                  navItems:
+                    description: List of navigation items and components to load in
+                      the fusion ui
+                    items:
+                      description: Defines details of a UI Navigation items
+                      properties:
+                        component:
+                          description: 'Optional: Path to the component we want to
+                            load from the pod. ex: ''./Overview'''
+                          type: string
+                        label:
+                          description: This is a key from the plugin's tranlations
+                          type: string
+                        priority:
+                          description: 'Optional: Prority of the item in the nav.
+                            1 is the highest priority'
+                          type: integer
+                        subNavItem:
+                          description: 'Optional: If this nav item has sub items,
+                            these can be listed here'
+                          items:
+                            description: Defines details of a UI Navigation items
+                            properties:
+                              component:
+                                description: 'Optional: Path to the component we want
+                                  to load from the pod. ex: ''./Overview'''
+                                type: string
+                              label:
+                                description: 'This is a key from the plugin''s tranlations
+
+                                  required'
+                                type: string
+                              priority:
+                                description: 'Optional: Prority of the item in the
+                                  nav. 1 is the highest priority'
+                                type: integer
+                              to:
+                                description: 'Optional: Url to navigate to when clicking
+                                  the item in the navigation'
+                                type: string
+                            required:
+                            - label
+                            type: object
+                          type: array
+                        to:
+                          description: 'Optional: Url to navigate to when clicking
+                            the item in the navigation'
+                          type: string
+                      required:
+                      - label
+                      type: object
+                    type: array
+                  size:
+                    description: size is the size of the deployment
+                    format: int32
+                    type: integer
+                  sourcePath:
+                    description: 'Path to the code hosted on the plugin docker image.
+                      ex: ''/static''.'
+                    type: string
+                required:
+                - apiPath
+                - image
+                - name
+                - size
+                - sourcePath
+                type: object
+              hasRelatedDefinition:
+                default: false
+                type: boolean
+              ocpServiceRelationCriteria:
+                items:
+                  properties:
+                    maxOCPVersion:
+                      description: Maximum OCP version allowed (inclusive)
+                      type: string
+                    minOCPVersion:
+                      description: Minimum OCP version required (inclusive)
+                      type: string
+                    relatedService:
+                      description: Related service name to check for existence
+                      type: string
+                    rule:
+                      description: Rule to apply when conditions are met (disable
+                        or prerequisite)
+                      type: string
+                  type: object
+                type: array
+              onboarding:
+                properties:
+                  catSrcCriteria:
+                    type: string
+                  groupName:
+                    type: string
+                  isSingleton:
+                    default: false
+                    type: boolean
+                  multiVersionService:
+                    default: false
+                    type: boolean
+                  parameters:
+                    items:
+                      properties:
+                        dataType:
+                          description: Definition of Parameter field in Fusion Service
+                            Definition
+                          type: string
+                        dataTypeOptions:
+                          type: string
+                        defaultValue:
+                          type: string
+                        descriptionCode:
+                          type: string
+                        displayNameCode:
+                          type: string
+                        name:
+                          type: string
+                        required:
+                          type: boolean
+                        userInterface:
+                          default: false
+                          type: boolean
+                      required:
+                      - dataType
+                      - defaultValue
+                      - name
+                      - required
+                      type: object
+                    type: array
+                  resourceKind:
+                    type: string
+                  resourcePluralName:
+                    type: string
+                  serviceInstanceName:
+                    type: string
+                  serviceOperatorSubscription:
+                    properties:
+                      catalogSourceDetails:
+                        properties:
+                          displayName:
+                            type: string
+                          imageDigest:
+                            type: string
+                          imageName:
+                            type: string
+                          imageTag:
+                            type: string
+                          publisher:
+                            type: string
+                          registryPath:
+                            type: string
+                          skipCatSrcCreation:
+                            default: false
+                            type: boolean
+                        type: object
+                      catalogSourceName:
+                        type: string
+                      channel:
+                        type: string
+                      createCatalogSource:
+                        default: false
+                        type: boolean
+                      globalCatalogSource:
+                        default: false
+                        type: boolean
+                      isClusterWide:
+                        default: false
+                        type: boolean
+                      multiVersionCatSrcDetails:
+                        additionalProperties:
+                          properties:
+                            displayName:
+                              type: string
+                            imageDigest:
+                              type: string
+                            imageName:
+                              type: string
+                            imageTag:
+                              type: string
+                            publisher:
+                              type: string
+                            registryPath:
+                              type: string
+                            skipCatSrcCreation:
+                              default: false
+                              type: boolean
+                          type: object
+                        description: Map for holding catalog source details for different
+                          platforms/OpenShift versions
+                        type: object
+                      operatorName:
+                        type: string
+                      readImageFromFSI:
+                        default: false
+                        type: boolean
+                      skipDeployOperator:
+                        default: false
+                        type: boolean
+                      triggerCatSrcCreate:
+                        default: false
+                        type: boolean
+                    type: object
+                  syncServiceCRSpec:
+                    default: false
+                    description: Sync service CR spec in the FusionServiceInstance
+                      params
+                    type: boolean
+                  version:
+                    type: string
+                required:
+                - groupName
+                - parameters
+                - resourcePluralName
+                - version
+                type: object
+              preferredStorageClassList:
+                items:
+                  type: string
+                type: array
+              relatedDefinitionSpec:
+                properties:
+                  relationWith:
+                    type: string
+                  rule:
+                    type: string
+                type: object
+              serviceInformation:
+                properties:
+                  category:
+                    type: string
+                  deployOutsideDocumentation:
+                    type: string
+                  deployOutsideUserInterfaces:
+                    items:
+                      properties:
+                        documentation:
+                          type: string
+                        platform:
+                          type: string
+                      type: object
+                    type: array
+                  description:
+                    type: string
+                  dialogDescription:
+                    type: string
+                  documentationUrl:
+                    type: string
+                  features:
+                    items:
+                      properties:
+                        heading:
+                          type: string
+                        text:
+                          type: string
+                      type: object
+                    type: array
+                  icon:
+                    type: string
+                  lastUpdated:
+                    format: int64
+                    type: integer
+                  name:
+                    type: string
+                  prerequisites:
+                    items:
+                      properties:
+                        items:
+                          items:
+                            type: string
+                          type: array
+                        text:
+                          type: string
+                      type: object
+                    type: array
+                  vendor:
+                    type: string
+                  version:
+                    type: string
+                  viewUrl:
+                    type: string
+                type: object
+              serviceInstallPrerequisite:
+                properties:
+                  config:
+                    properties:
+                      configName:
+                        type: string
+                      dataJson:
+                        type: string
+                      key:
+                        type: string
+                      namespace:
+                        type: string
+                      onlyExistence:
+                        type: boolean
+                      type:
+                        type: string
+                      value:
+                        type: string
+                    type: object
+                  crd:
+                    items:
+                      type: string
+                    type: array
+                  kubeobject:
+                    items:
+                      type: string
+                    type: array
+                  ocpVersionMaxReq:
+                    type: string
+                  ocpVersionMinReq:
+                    type: string
+                type: object
+              serviceability:
+                properties:
+                  callHome:
+                    properties:
+                      allowTickets:
+                        items:
+                          type: string
+                        type: array
+                    type: object
+                  logcollector:
+                    properties:
+                      namespaces:
+                        items:
+                          type: string
+                        type: array
+                      types:
+                        items:
+                          type: string
+                        type: array
+                    type: object
+                  serviceName:
+                    type: string
+                type: object
+              skipServiceDiscovery:
+                default: false
+                description: 'SkipServiceDiscovery when set to true, prevents automatic
+                  discovery and FSI creation
+
+                  for services installed outside of Fusion UI. This is useful for
+                  services that are
+
+                  installed as dependencies of other services but should not appear
+                  as standalone
+
+                  installed services in the Fusion UI.'
+                type: boolean
+              subService:
+                default: false
+                type: boolean
+              supportedPlatforms:
+                items:
+                  type: string
+                type: array
+              upgradeConfiguration:
+                items:
+                  properties:
+                    action:
+                      description: The action to be taken if there is a version mismatch
+                        between FSD CR and the installed version of the operator.
+                      type: string
+                    minCsvLevel:
+                      description: The ClusterServiceVersion level where the operator
+                        should be at.
+                      type: string
+                    subName:
+                      description: The name of the operator's subscription for which
+                        the CSV version is to be checked.
+                      type: string
+                  type: object
+                type: array
+            type: object
+          status:
+            description: FusionServiceDefinitionStatus defines the observed state
+              of FusionServiceDefinition
+            properties:
+              autoDeployed:
+                default: false
+                type: boolean
+              catSrcAvailable:
+                default: false
+                type: boolean
+              isDeployable:
+                default: false
+                type: boolean
+              isSupported:
+                default: false
+                type: boolean
+              message:
+                type: string
+              ocpVersion:
+                type: string
+              platform:
+                type: string
+              servicePreReqConditions:
+                description: ServicePreReqConditions message
+                items:
+                  description: NLSMessage represents a translateable message, containing
+                    message key, and message Args
+                  properties:
+                    message:
+                      description: the english message for use in CR, command line.
+                      type: string
+                    messageArgs:
+                      description: the nls message dynamic arguments.
+                      items:
+                        type: string
+                      type: array
+                    messageCode:
+                      description: the nls message key to be looked up.
+                      type: string
+                    messageType:
+                      default: INFO
+                      description: the type of message, INFO, ERROR or WARNING. Default
+                        to INFO
+                      type: string
+                    noRedirection:
+                      default: false
+                      description: NoRedirection indicates whether a redirection link
+                        to KC will be generated for the messageCode specified. This
+                        is not related to the UIRedirections field
+                      type: boolean
+                    uiRedirections:
+                      description: list of redirection URIs which will generate a
+                        redirection link to either OCP or Fusion UI
+                      items:
+                        properties:
+                          base:
+                            description: Specifies the location where the user has
+                              to be redirected to
+                            type: string
+                          header:
+                            description: Should store some information regarding where
+                              the redirection is supposed to happen
+                            type: string
+                          uri:
+                            description: Relative url to the Base specified
+                            type: string
+                        type: object
+                      type: array
+                  required:
+                  - message
+                  - messageCode
+                  - messageType
+                  type: object
+                type: array
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+status:
+  acceptedNames:
+    kind: ''
+    plural: ''
+  conditions: null
+  storedVersions: null

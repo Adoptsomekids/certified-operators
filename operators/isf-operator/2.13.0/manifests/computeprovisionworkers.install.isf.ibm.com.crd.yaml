@@ -1,0 +1,404 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.16.5
+  creationTimestamp: null
+  name: computeprovisionworkers.install.isf.ibm.com
+spec:
+  group: install.isf.ibm.com
+  names:
+    kind: ComputeProvisionWorker
+    listKind: ComputeProvisionWorkerList
+    plural: computeprovisionworkers
+    shortNames:
+    - cpw
+    singular: computeprovisionworker
+  scope: Namespaced
+  versions:
+  - name: v1
+    schema:
+      openAPIV3Schema:
+        description: 'ComputeProvisionWorker is the Schema for the computeprovisionworkers
+          API. Documentation for deploying IBM Spectrum Fusion: https://ibm.biz/~p7ZJLwhXc.
+          License information: https://ibm.biz/~SUZLYM6ul. This product is not deployable
+          standalone and it is part of the LICCR already accepted'
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object.
+
+              Servers should convert recognized schemas to the latest internal value,
+              and
+
+              may reject unrecognized values.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents.
+
+              Servers may infer this from the endpoint the client submits requests
+              to.
+
+              Cannot be updated.
+
+              In CamelCase.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: ComputeProvisionWorkerSpec defines the desired state of ComputeProvisionWorker
+            properties:
+              failureRetryThreshold:
+                default: 20
+                type: integer
+              location:
+                type: string
+              provisioningInterfaceLabel:
+                type: string
+              rackSerial:
+                type: string
+            type: object
+          status:
+            description: ComputeProvisionWorkerStatus defines the observed state of
+              ComputeProvisionWorker
+            properties:
+              approveCsrStartTime:
+                description: ApproveCsrStartTime indicates the time in unix when the
+                  approve CSR was started
+                format: int64
+                type: integer
+              completionTimeStamp:
+                format: date-time
+                type: string
+              hostname:
+                type: string
+              installStatus:
+                type: string
+              ipAddress:
+                type: string
+              location:
+                type: string
+              macAddress:
+                type: string
+              machineSetScaled:
+                default: false
+                type: boolean
+              message:
+                type: string
+              messageCode:
+                type: string
+              metal3PodsDeleted:
+                default: false
+                type: boolean
+              name:
+                description: Name is needed to identify whoch cppwcr each status belongs
+                  to when collated in stroagesetup status as list of cpwcr status
+                type: string
+              nodeAdditionMonitoringStatus:
+                description: NodeAdditionMonitoringStatus indicates the node addition
+                  monitoring status
+                properties:
+                  nodeAdditionStages:
+                    description: NodeAdditionStages indicates list of stages that
+                      node will go through during its node addition lifecycle
+                    items:
+                      description: NodeAdditionStage indicates list of stages that
+                        node will go through during its node addition lifecycle
+                      properties:
+                        failureRetryCount:
+                          description: FailureRetryCount Indicates the node addition
+                            stage failure retry count
+                          type: integer
+                        nodeAdditionSubStages:
+                          description: NodeAdditionSubStages indicates list of sub
+                            stages in a stage. This list can be empty if there are
+                            no child sub stages in a stage
+                          items:
+                            description: NodeAdditionSubStage indicates list of step's
+                              sub stages that node will go through during its node
+                              addition lifecycle
+                            properties:
+                              failureRetryCount:
+                                description: FailureRetryCount Indicates the node
+                                  addition sub stage failure retry count
+                                type: integer
+                              subStageMessageDetails:
+                                description: SubStageDetails contains message details
+                                  of the current node addition step's sub step
+                                items:
+                                  description: NLSMessage represents a translateable
+                                    message, containing message key, and message Args
+                                  properties:
+                                    message:
+                                      description: the english message for use in
+                                        CR, command line.
+                                      type: string
+                                    messageArgs:
+                                      description: the nls message dynamic arguments.
+                                      items:
+                                        type: string
+                                      type: array
+                                    messageCode:
+                                      description: the nls message key to be looked
+                                        up.
+                                      type: string
+                                    messageType:
+                                      default: INFO
+                                      description: the type of message, INFO, ERROR
+                                        or WARNING. Default to INFO
+                                      type: string
+                                    noRedirection:
+                                      default: false
+                                      description: NoRedirection indicates whether
+                                        a redirection link to KC will be generated
+                                        for the messageCode specified. This is not
+                                        related to the UIRedirections field
+                                      type: boolean
+                                    uiRedirections:
+                                      description: list of redirection URIs which
+                                        will generate a redirection link to either
+                                        OCP or Fusion UI
+                                      items:
+                                        properties:
+                                          base:
+                                            description: Specifies the location where
+                                              the user has to be redirected to
+                                            type: string
+                                          header:
+                                            description: Should store some information
+                                              regarding where the redirection is supposed
+                                              to happen
+                                            type: string
+                                          uri:
+                                            description: Relative url to the Base
+                                              specified
+                                            type: string
+                                        type: object
+                                      type: array
+                                  required:
+                                  - message
+                                  - messageCode
+                                  - messageType
+                                  type: object
+                                type: array
+                              subStageName:
+                                description: SubStageName indicates name of the current
+                                  node addition step's sub step name
+                                properties:
+                                  message:
+                                    description: the english message for use in CR,
+                                      command line.
+                                    type: string
+                                  messageArgs:
+                                    description: the nls message dynamic arguments.
+                                    items:
+                                      type: string
+                                    type: array
+                                  messageCode:
+                                    description: the nls message key to be looked
+                                      up.
+                                    type: string
+                                  messageType:
+                                    default: INFO
+                                    description: the type of message, INFO, ERROR
+                                      or WARNING. Default to INFO
+                                    type: string
+                                  noRedirection:
+                                    default: false
+                                    description: NoRedirection indicates whether a
+                                      redirection link to KC will be generated for
+                                      the messageCode specified. This is not related
+                                      to the UIRedirections field
+                                    type: boolean
+                                  uiRedirections:
+                                    description: list of redirection URIs which will
+                                      generate a redirection link to either OCP or
+                                      Fusion UI
+                                    items:
+                                      properties:
+                                        base:
+                                          description: Specifies the location where
+                                            the user has to be redirected to
+                                          type: string
+                                        header:
+                                          description: Should store some information
+                                            regarding where the redirection is supposed
+                                            to happen
+                                          type: string
+                                        uri:
+                                          description: Relative url to the Base specified
+                                          type: string
+                                      type: object
+                                    type: array
+                                required:
+                                - message
+                                - messageCode
+                                - messageType
+                                type: object
+                              subStagePercentage:
+                                description: SubStagePercentage indicates the add
+                                  node stage's sub stage progress percentage
+                                type: integer
+                              subStageStatus:
+                                description: SubStageStatus indicates the node addition
+                                  stage's sub stage status
+                                type: string
+                            type: object
+                          type: array
+                        stageMessageDetails:
+                          description: StageMessageDetails contains message details
+                            of current node addition stage
+                          items:
+                            description: NLSMessage represents a translateable message,
+                              containing message key, and message Args
+                            properties:
+                              message:
+                                description: the english message for use in CR, command
+                                  line.
+                                type: string
+                              messageArgs:
+                                description: the nls message dynamic arguments.
+                                items:
+                                  type: string
+                                type: array
+                              messageCode:
+                                description: the nls message key to be looked up.
+                                type: string
+                              messageType:
+                                default: INFO
+                                description: the type of message, INFO, ERROR or WARNING.
+                                  Default to INFO
+                                type: string
+                              noRedirection:
+                                default: false
+                                description: NoRedirection indicates whether a redirection
+                                  link to KC will be generated for the messageCode
+                                  specified. This is not related to the UIRedirections
+                                  field
+                                type: boolean
+                              uiRedirections:
+                                description: list of redirection URIs which will generate
+                                  a redirection link to either OCP or Fusion UI
+                                items:
+                                  properties:
+                                    base:
+                                      description: Specifies the location where the
+                                        user has to be redirected to
+                                      type: string
+                                    header:
+                                      description: Should store some information regarding
+                                        where the redirection is supposed to happen
+                                      type: string
+                                    uri:
+                                      description: Relative url to the Base specified
+                                      type: string
+                                  type: object
+                                type: array
+                            required:
+                            - message
+                            - messageCode
+                            - messageType
+                            type: object
+                          type: array
+                        stageName:
+                          description: StageName indicates name of the current node
+                            addition stage
+                          properties:
+                            message:
+                              description: the english message for use in CR, command
+                                line.
+                              type: string
+                            messageArgs:
+                              description: the nls message dynamic arguments.
+                              items:
+                                type: string
+                              type: array
+                            messageCode:
+                              description: the nls message key to be looked up.
+                              type: string
+                            messageType:
+                              default: INFO
+                              description: the type of message, INFO, ERROR or WARNING.
+                                Default to INFO
+                              type: string
+                            noRedirection:
+                              default: false
+                              description: NoRedirection indicates whether a redirection
+                                link to KC will be generated for the messageCode specified.
+                                This is not related to the UIRedirections field
+                              type: boolean
+                            uiRedirections:
+                              description: list of redirection URIs which will generate
+                                a redirection link to either OCP or Fusion UI
+                              items:
+                                properties:
+                                  base:
+                                    description: Specifies the location where the
+                                      user has to be redirected to
+                                    type: string
+                                  header:
+                                    description: Should store some information regarding
+                                      where the redirection is supposed to happen
+                                    type: string
+                                  uri:
+                                    description: Relative url to the Base specified
+                                    type: string
+                                type: object
+                              type: array
+                          required:
+                          - message
+                          - messageCode
+                          - messageType
+                          type: object
+                        stagePercentage:
+                          description: StagePercentage indicates the add node stage's
+                            progress percentage
+                          type: integer
+                        stageStatus:
+                          description: StageStatus Indicates the node addition stage's
+                            status
+                          type: string
+                      type: object
+                    type: array
+                  nodeAdditionStatus:
+                    default: NotStarted
+                    description: NodeAdditionStatus indicates the overall node addition
+                      status
+                    type: string
+                  overallProgressPercentage:
+                    description: OverallProgressPercentage Indicates the add node
+                      progress percentage
+                    type: integer
+                type: object
+              nodeTaintStatus:
+                description: NodeTaintStatus indicates if Node has been tainted once
+                type: string
+              nodeType:
+                description: NodeType indicates type of node (compute/storage/gpu/afm)
+                type: string
+              ocpRole:
+                type: string
+              oneTimeNetworkBoot:
+                type: string
+              rackName:
+                type: string
+              startTimeStamp:
+                format: date-time
+                type: string
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+status:
+  acceptedNames:
+    kind: ''
+    plural: ''
+  conditions: null
+  storedVersions: null

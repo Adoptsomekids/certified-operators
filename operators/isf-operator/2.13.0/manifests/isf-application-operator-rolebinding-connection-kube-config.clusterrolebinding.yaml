@@ -1,0 +1,13 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  creationTimestamp: null
+  name: isf-application-operator-rolebinding-connection-kube-config
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: isf-application-operator-role-connection-kube-config
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: isf:connection:cluster

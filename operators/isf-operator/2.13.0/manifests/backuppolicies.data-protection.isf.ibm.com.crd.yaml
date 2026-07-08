@@ -1,0 +1,213 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.18.0
+  creationTimestamp: null
+  name: backuppolicies.data-protection.isf.ibm.com
+spec:
+  group: data-protection.isf.ibm.com
+  names:
+    categories:
+    - isf
+    kind: BackupPolicy
+    listKind: BackupPolicyList
+    plural: backuppolicies
+    shortNames:
+    - fbp
+    singular: backuppolicy
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .spec.backupStorageLocation
+      name: BackupStorageLocation
+      type: string
+    - jsonPath: .spec.schedule.cron
+      name: Schedule
+      type: string
+    - jsonPath: .spec.retention.number
+      name: Retention
+      type: string
+    - jsonPath: .spec.retention.unit
+      name: RetentionUnit
+      type: string
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: 'The IBM Spectrum Fusion backup policy defines the storage location
+          and schedule of the backup jobs. Documentation for deploying IBM Spectrum
+          Fusion: https://ibm.biz/~p7ZJLwhXc. License information: https://ibm.biz/~SUZLYM6ul.
+          This product is not deployable standalone and it is part of the LICCR already
+          accepted'
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object.
+
+              Servers should convert recognized schemas to the latest internal value,
+              and
+
+              may reject unrecognized values.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents.
+
+              Servers may infer this from the endpoint the client submits requests
+              to.
+
+              Cannot be updated.
+
+              In CamelCase.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: BackupPolicySpec defines the desired state of BackupPolicy
+            properties:
+              backupStorageLocation:
+                description: 'Name of the BackupStorageLocation CR. By default, the
+                  current namespace is assumed.
+
+                  If BSL CR is in another namespace, add the namespace as a prefix
+                  in
+
+                  the "<namespace>/<BSL CR>" format.'
+                type: string
+              provider:
+                description: provider is used to identify who will handle related
+                  CRs
+                type: string
+              retention:
+                description: How long to retain the backup
+                properties:
+                  number:
+                    minimum: 1
+                    type: integer
+                  unit:
+                    enum:
+                    - year
+                    - month
+                    - week
+                    - day
+                    - hour
+                    - years
+                    - months
+                    - weeks
+                    - days
+                    - hours
+                    type: string
+                required:
+                - number
+                - unit
+                type: object
+              schedule:
+                properties:
+                  cron:
+                    description: Cron schedule expression in either the standard format
+                      or "@every <n>m" or "@every <n>h" where m is minutes and h is
+                      hours. Day of week should be specified as 0-6 or SUN-SAT.
+                    type: string
+                  time:
+                    description: Time to run cron schedules when the @every <n>h syntax
+                      is used.
+                    pattern: ^[0-2]?[0-9]?:[0-5][0-9]$
+                    type: string
+                  timezone:
+                    description: The timezone for the backup
+                    type: string
+                  windowEndTime:
+                    description: Latest time the job is allowed to run in 24 hour
+                      hh:mm format.
+                    pattern: ^([01]?[0-9]|2[0-3]):[0-5][0-9]$
+                    type: string
+                required:
+                - cron
+                type: object
+            required:
+            - backupStorageLocation
+            - provider
+            - retention
+            type: object
+          status:
+            properties:
+              applications:
+                description: List of Applications utilizing BackupStorageLocation.
+                  Fusion UI will just show a count if multiple
+                items:
+                  type: string
+                nullable: true
+                type: array
+              capacity:
+                description: Capacity in bytes
+                format: int64
+                nullable: true
+                type: integer
+              message:
+                description: NLSMessage represents a translateable message, containing
+                  message key, and message Args
+                properties:
+                  message:
+                    description: the english message for use in CR, command line.
+                    type: string
+                  messageArgs:
+                    description: the nls message dynamic arguments.
+                    items:
+                      type: string
+                    type: array
+                  messageCode:
+                    description: the nls message key to be looked up.
+                    type: string
+                  messageType:
+                    default: INFO
+                    description: the type of message, INFO, ERROR or WARNING. Default
+                      to INFO
+                    type: string
+                  noRedirection:
+                    default: false
+                    description: NoRedirection indicates whether a redirection link
+                      to KC will be generated for the messageCode specified. This
+                      is not related to the UIRedirections field
+                    type: boolean
+                  uiRedirections:
+                    description: list of redirection URIs which will generate a redirection
+                      link to either OCP or Fusion UI
+                    items:
+                      properties:
+                        base:
+                          description: Specifies the location where the user has to
+                            be redirected to
+                          type: string
+                        header:
+                          description: Should store some information regarding where
+                            the redirection is supposed to happen
+                          type: string
+                        uri:
+                          description: Relative url to the Base specified
+                          type: string
+                      type: object
+                    type: array
+                required:
+                - message
+                - messageCode
+                - messageType
+                type: object
+              phase:
+                description: Status of the BackupPolicy
+                type: string
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+status:
+  acceptedNames:
+    kind: ''
+    plural: ''
+  conditions: null
+  storedVersions: null

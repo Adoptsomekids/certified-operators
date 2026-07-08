@@ -1,0 +1,313 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.18.0
+  creationTimestamp: null
+  name: connections.application.isf.ibm.com
+spec:
+  group: application.isf.ibm.com
+  names:
+    kind: Connection
+    listKind: ConnectionList
+    plural: connections
+    singular: connection
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .spec.remoteCluster.apiEndpoint
+      name: api_endpoint
+      type: string
+    - jsonPath: .status.connectionPhase.state
+      name: phase
+      type: string
+    - jsonPath: .status.connectionToRemoteClusterHealth.status
+      name: healthy_to
+      type: string
+    - jsonPath: .status.connectionFromRemoteClusterHealth.status
+      name: healthy_from
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    name: v1
+    schema:
+      openAPIV3Schema:
+        description: 'Connection is the Schema for the connections API. Documentation
+          for deploying IBM Spectrum Fusion: https://ibm.biz/~p7ZJLwhXc. License information:
+          https://ibm.biz/~SUZLYM6ul. This product is not deployable standalone and
+          it is part of the LICCR already accepted.'
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object.
+
+              Servers should convert recognized schemas to the latest internal value,
+              and
+
+              may reject unrecognized values.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents.
+
+              Servers may infer this from the endpoint the client submits requests
+              to.
+
+              Cannot be updated.
+
+              In CamelCase.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: ConnectionSpec defines the desired state of Connection
+            properties:
+              remoteCluster:
+                description: Info of the RemoteCluster
+                properties:
+                  apiEndpoint:
+                    description: APIEndpoint of the remote cluster
+                    type: string
+                  bootstrapSecretName:
+                    description: BootstrapSecretName of the remote cluster, it contains
+                      the apiendpoint, the token and the root CA
+                    type: string
+                  clientCertExpirationSeconds:
+                    description: 'The requested duration in seconds of validity of
+                      the issued client certificate. It must greater or equal to 3600
+
+                      If this is 0 or not set, the value of --cluster-signing-duration
+                      command-line flag of the kube-controller-manager will be used.'
+                    format: int32
+                    type: integer
+                  connectionOperatorNamespace:
+                    description: 'Namespace of connection operator in remote cluster,
+                      default is: ibm-spectrum-fusion-ns'
+                    type: string
+                  heartBeatInterval:
+                    description: 'Interval to sent heartbeat to remote cluster: “s”,
+                      “m”, “h”. Default is 2m'
+                    type: string
+                  initSecretName:
+                    description: InitSecretName of the remote cluster, it only contains
+                      the apiendpoint and the token
+                    type: string
+                required:
+                - apiEndpoint
+                type: object
+            required:
+            - remoteCluster
+            type: object
+          status:
+            description: ConnectionStatus defines the observed state of Connection
+            properties:
+              conditions:
+                description: Conditions of connection to the remote cluster
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: 'lastTransitionTime is the last time the condition
+                        transitioned from one status to another.
+
+                        This should be when the underlying condition changed.  If
+                        that is not known, then using the time when the API field
+                        changed is acceptable.'
+                      format: date-time
+                      type: string
+                    message:
+                      description: 'message is a human readable message indicating
+                        details about the transition.
+
+                        This may be an empty string.'
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: 'observedGeneration represents the .metadata.generation
+                        that the condition was set based upon.
+
+                        For instance, if .metadata.generation is currently 12, but
+                        the .status.conditions[x].observedGeneration is 9, the condition
+                        is out of date
+
+                        with respect to the current state of the instance.'
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: 'reason contains a programmatic identifier indicating
+                        the reason for the condition''s last transition.
+
+                        Producers of specific condition types may define expected
+                        values and meanings for this field,
+
+                        and whether the values are considered a guaranteed API.
+
+                        The value should be a CamelCase string.
+
+                        This field may not be empty.'
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - 'True'
+                      - 'False'
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              connectionFromRemoteClusterHealth:
+                description: Health status from remote cluster to connect to local
+                  cluster
+                properties:
+                  message:
+                    description: the english message for use in CR, command line.
+                    type: string
+                  messageArgs:
+                    description: the nls message dynamic arguments.
+                    items:
+                      type: string
+                    type: array
+                  messageCode:
+                    description: the nls message key to be looked up.
+                    type: string
+                  messageType:
+                    default: INFO
+                    description: the type of message, INFO, ERROR or WARNING. Default
+                      to INFO
+                    type: string
+                  noRedirection:
+                    default: false
+                    description: NoRedirection indicates whether a redirection link
+                      to KC will be generated for the messageCode specified. This
+                      is not related to the UIRedirections field
+                    type: boolean
+                  status:
+                    type: string
+                  uiRedirections:
+                    description: list of redirection URIs which will generate a redirection
+                      link to either OCP or Fusion UI
+                    items:
+                      properties:
+                        base:
+                          description: Specifies the location where the user has to
+                            be redirected to
+                          type: string
+                        header:
+                          description: Should store some information regarding where
+                            the redirection is supposed to happen
+                          type: string
+                        uri:
+                          description: Relative url to the Base specified
+                          type: string
+                      type: object
+                    type: array
+                required:
+                - message
+                - messageCode
+                - messageType
+                type: object
+              connectionPhase:
+                description: State of connection
+                properties:
+                  errorCode:
+                    description: ErrorCode is the state is Failed.
+                    type: string
+                  messageArgs:
+                    description: MessageArgs is the args that UI used to show message
+                    items:
+                      type: string
+                    type: array
+                  state:
+                    description: 'State of connection: InProgress, Failed, Completed'
+                    type: string
+                type: object
+              connectionToRemoteClusterHealth:
+                description: Health status to connect remote cluster
+                properties:
+                  message:
+                    description: the english message for use in CR, command line.
+                    type: string
+                  messageArgs:
+                    description: the nls message dynamic arguments.
+                    items:
+                      type: string
+                    type: array
+                  messageCode:
+                    description: the nls message key to be looked up.
+                    type: string
+                  messageType:
+                    default: INFO
+                    description: the type of message, INFO, ERROR or WARNING. Default
+                      to INFO
+                    type: string
+                  noRedirection:
+                    default: false
+                    description: NoRedirection indicates whether a redirection link
+                      to KC will be generated for the messageCode specified. This
+                      is not related to the UIRedirections field
+                    type: boolean
+                  status:
+                    type: string
+                  uiRedirections:
+                    description: list of redirection URIs which will generate a redirection
+                      link to either OCP or Fusion UI
+                    items:
+                      properties:
+                        base:
+                          description: Specifies the location where the user has to
+                            be redirected to
+                          type: string
+                        header:
+                          description: Should store some information regarding where
+                            the redirection is supposed to happen
+                          type: string
+                        uri:
+                          description: Relative url to the Base specified
+                          type: string
+                      type: object
+                    type: array
+                required:
+                - message
+                - messageCode
+                - messageType
+                type: object
+              kubeconfigSecretName:
+                description: Generated kubeconfig secret to connect to the remote
+                  cluster
+                type: string
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+status:
+  acceptedNames:
+    kind: ''
+    plural: ''
+  conditions: null
+  storedVersions: null
