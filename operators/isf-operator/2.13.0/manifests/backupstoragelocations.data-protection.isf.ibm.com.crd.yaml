@@ -1,0 +1,205 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.18.0
+  creationTimestamp: null
+  name: backupstoragelocations.data-protection.isf.ibm.com
+spec:
+  group: data-protection.isf.ibm.com
+  names:
+    categories:
+    - isf
+    kind: BackupStorageLocation
+    listKind: BackupStorageLocationList
+    plural: backupstoragelocations
+    shortNames:
+    - fbsl
+    singular: backupstoragelocation
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - description: Backup storage status such as Available/Unavailable
+      jsonPath: .status.phase
+      name: Phase
+      type: string
+    - jsonPath: .spec.type
+      name: StorageType
+      type: string
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: 'Location to store your backed-up data. Documentation for deploying
+          IBM Spectrum Fusion: https://ibm.biz/~p7ZJLwhXc. License information: https://ibm.biz/~SUZLYM6ul.
+          This product is not deployable standalone and it is part of the LICCR already
+          accepted'
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object.
+
+              Servers should convert recognized schemas to the latest internal value,
+              and
+
+              may reject unrecognized values.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents.
+
+              Servers may infer this from the endpoint the client submits requests
+              to.
+
+              Cannot be updated.
+
+              In CamelCase.
+
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: BackupStorageLocationSpec defines the desired state of BackupStorageLocation
+            properties:
+              credentialName:
+                description: 'CredentialName includes the Secret name in same namespace
+                  to access the backup storage. Will be name + "-secret" ie "awsLocation-secret"
+
+                  Keys in the newly created Secret may differ based off Type
+
+                  type "aws"/"s3"/"ibm"/"storageprotect"/"noobaa": [accessKey: "access-key-id",
+                  secretKey: "secret-access-key"]
+
+                  type "azure": [storage-account-name: "storage-account-name", storage-account-access-key:
+                  "storage-account-access-key"]'
+                type: string
+              params:
+                additionalProperties:
+                  type: string
+                description: 'Params contain provider-specific parameters
+
+                  type "local": TODO, may be created in Fusion by user. TBD params
+
+                  type "aws": [region:"region", bucket:"bucket", endpoint:"endpoint"]
+
+                  type "ibm"/"s3"/"azure"/"storageprotect"/"noobaa": [bucket:"bucket",
+                  endpoint:"endpoint"]'
+                type: object
+              privateCertificateName:
+                description: PrivateCertificateName includes the Secret name in same
+                  namespace which contains a private root certificate if needed to
+                  access storage
+                type: string
+              provider:
+                description: provider is used to identify who will handle related
+                  CRs
+                type: string
+              type:
+                description: type is used to explain how to parse Params map below
+                enum:
+                - local
+                - aws
+                - ibm
+                - azure
+                - s3
+                - storageprotect
+                - noobaa
+                type: string
+            required:
+            - type
+            type: object
+          status:
+            description: BackupStorageLocationStatus defines the observed state of
+              BackupStorageLocation
+            properties:
+              applications:
+                description: List of Applications utilizing BackupStorageLocation.
+                  Fusion UI will just show a count if multiple
+                items:
+                  type: string
+                nullable: true
+                type: array
+              backupPolicies:
+                description: List of BackupPolicies utilizing BackupStorageLocation.
+                  Fusion UI will just show a count if multiple
+                items:
+                  type: string
+                nullable: true
+                type: array
+              message:
+                description: Message for BackupStorageLocation connectivity status
+                nullable: true
+                properties:
+                  message:
+                    description: the english message for use in CR, command line.
+                    type: string
+                  messageArgs:
+                    description: the nls message dynamic arguments.
+                    items:
+                      type: string
+                    type: array
+                  messageCode:
+                    description: the nls message key to be looked up.
+                    type: string
+                  messageType:
+                    default: INFO
+                    description: the type of message, INFO, ERROR or WARNING. Default
+                      to INFO
+                    type: string
+                  noRedirection:
+                    default: false
+                    description: NoRedirection indicates whether a redirection link
+                      to KC will be generated for the messageCode specified. This
+                      is not related to the UIRedirections field
+                    type: boolean
+                  uiRedirections:
+                    description: list of redirection URIs which will generate a redirection
+                      link to either OCP or Fusion UI
+                    items:
+                      properties:
+                        base:
+                          description: Specifies the location where the user has to
+                            be redirected to
+                          type: string
+                        header:
+                          description: Should store some information regarding where
+                            the redirection is supposed to happen
+                          type: string
+                        uri:
+                          description: Relative url to the Base specified
+                          type: string
+                      type: object
+                    type: array
+                required:
+                - message
+                - messageCode
+                - messageType
+                type: object
+              phase:
+                description: Phase is the current state of the BackupStorageLocation
+                type: string
+              totalCapacity:
+                description: Total capacity in bytes. Calculated from the size of
+                  the bucket
+                format: int64
+                nullable: true
+                type: integer
+              usedCapacityByProvider:
+                description: Total amount of Used Capacity in bytes
+                format: int64
+                nullable: true
+                type: integer
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+status:
+  acceptedNames:
+    kind: ''
+    plural: ''
+  conditions: null
+  storedVersions: null

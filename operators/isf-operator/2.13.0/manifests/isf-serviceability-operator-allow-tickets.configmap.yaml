@@ -1,0 +1,90 @@
+apiVersion: v1
+data:
+  allow-tickets.yaml: "##############################################################\n\
+    # start_Copyright_Notice\n# Licensed Materials - Property of IBM\n\n# IBM Fusion\
+    \ HCI  5771-PP7\n# IBM Fusion      5900-AOY\n# (C) Copyright IBM Corp. 2022, 2025\
+    \ All Rights Reserved.\n\n# US Government Users Restricted Rights - Use, duplication\
+    \ or\n# disclosure restricted by GSA ADP Schedule Contract with\n# IBM Corp.\n\
+    # end_Copyright_Notice\n##############################################################\n\
+    \nallowed: true\nallowlogs: true\ncomponents:\n  logcollector:\n    allowed: true\n\
+    \    defaultlogs:\n      logk8s00: apps:v1:deployments:ibm-spectrum-fusion-ns:logcollector\n\
+    \    messages:\n      BMYLC1000:\n        allowed: true\n        defaultlogs:\n\
+    \          logk8s00: route.openshift.io:v1:routes:ibm-spectrum-fusion-ns\n  eventmanager:\n\
+    \    allowed: true\n    messages:\n      BMYEM1000:\n        allowed: true\n \
+    \ callhomeclient:\n    allowed: true\n    messages:\n      BMYCH1000:\n      \
+    \  allowed: true\n      BMYCH1001:\n        allowed: false\n  spectrum-scale:\n\
+    \    allowed: true\n    defaultlogs:\n      loglel01: isf-collection-sets:storage\n\
+    \    messages:\n      bootdrive_mirror_degraded:\n        allowed: true\n    \
+    \  bootdrive_mirror_failed:\n        allowed: true\n      bootdrive_missing:\n\
+    \        allowed: true\n      bootdrive_smart_failed:\n        allowed: true\n\
+    \      can_fan_failed:\n        allowed: true\n      can_temp_bus_failed:\n  \
+    \      allowed: true\n      can_temp_sensor_failed:\n        allowed: true\n \
+    \     coin_battery_low:\n        allowed: true\n      coin_battery_missing:\n\
+    \        allowed: true\n      fan_failed:\n        allowed: true\n      fserrallocblock:\n\
+    \        allowed: true\n      fserrbadaclref:\n        allowed: true\n      fserrbaddirblock:\n\
+    \        allowed: true\n      fserrbaddiskaddrindex:\n        allowed: true\n\
+    \      fserrbaddiskaddrsector:\n        allowed: true\n      fserrbaddittoaddr:\n\
+    \        allowed: true\n      fserrbadinodeorgen:\n        allowed: true\n   \
+    \   fserrbadinodestatus:\n        allowed: true\n      fserrbadreplicationcounts:\n\
+    \        allowed: true\n      fserrbadxattrblock:\n        allowed: true\n   \
+    \   fserrcheckheaderfailed:\n        allowed: true\n      fserrclonetree:\n  \
+    \      allowed: true\n      fserrdeallocblock:\n        allowed: true\n      fserrdotdotnotfound:\n\
+    \        allowed: true\n      fserrgennummismatch:\n        allowed: true\n  \
+    \    fserrinconsistentfilesetrootdir:\n        allowed: true\n      fserrinconsistentfilesetsnapshot:\n\
+    \        allowed: true\n      fserrinconsistentinode:\n        allowed: true\n\
+    \      fserrindirectblock:\n        allowed: true\n      fserrindirectionlevel:\n\
+    \        allowed: true\n      fserrinodecorrupted:\n        allowed: true\n  \
+    \    fserrinodenummismatch:\n        allowed: true\n      fserrinvalid:\n    \
+    \    allowed: true\n      fserrinvalidfilesetmetadatarecord:\n        allowed:\
+    \ true\n      fserrinvalidsnapshotstates:\n        allowed: true\n      fserrsnapinodemodified:\n\
+    \        allowed: true\n      fserrvalidate:\n        allowed: true\n      gnr_pdisk_needanalysis:\n\
+    \        allowed: true\n      gnr_pdisk_replaceable:\n        allowed: true\n\
+    \      gnr_pdisk_vwce:\n        allowed: true\n      power_high_current:\n   \
+    \     allowed: true\n      power_high_voltage:\n        allowed: true\n      power_supply_failed:\n\
+    \        allowed: true\n      ssd_endurance_warn:\n        allowed: true\n   \
+    \   temp_bus_failed:\n        allowed: true\n      temp_sensor_failed:\n     \
+    \   allowed: true\n      voltage_bus_failed:\n        allowed: true\n      voltage_sensor_failed:\n\
+    \        allowed: true\n  lenovoxcc:\n    allowed: true\n    defaultlogs:\n  \
+    \    loglel01: isf-collection-sets:compute\n    messages:\n      BMYXC0000:\n\
+    \        allowed: true\n      BMYXC0001:\n        allowed: true\n      BMYXC0004:\n\
+    \        allowed: true\n      BMYXC0005:\n        allowed: true\n      BMYXC0009:\n\
+    \        allowed: true\n      BMYXC0010:\n        allowed: true\n      BMYXC0011:\n\
+    \        allowed: true\n      BMYXC0012:\n        allowed: true\n      BMYXC0013:\n\
+    \        allowed: true\n      BMYXC0036:\n        allowed: true\n      BMYXC0040:\n\
+    \        allowed: true\n      BMYXC0041:\n        allowed: true\n      BMYXC0042:\n\
+    \        allowed: true\n      BMYXC0043:\n        allowed: true\n      BMYXC0050:\n\
+    \        allowed: true\n  cumulus:\n    allowed: true\n    defaultlogs:\n    \
+    \  loglel01: isf-collection-sets:network\n  isf-installer-operator-controller-manager:\n\
+    \    allowed: true\n    defaultlogs:\n      loglel01: isf-logs:ibm-spectrum-fusion-namespace\n\
+    \      logk8s01: metal3.io:v1alpha1:baremetalhosts:openshift-machine-api\n   \
+    \   logk8s02: machine.openshift.io:v1beta1:machinesets:openshift-machine-api\n\
+    \      logk8s03: machine.openshift.io:v1beta1:machines:openshift-machine-api\n\
+    \      logk8s04: nmstate.io:v1beta1:nodenetworkconfigurationpolicies\n    messages:\n\
+    \      BMYIN3108:\n        allowed: true\n      BMYIN3113:\n        allowed: true\n\
+    \      BMYIN3114:\n        allowed: true\n      BMYIN3115:\n        allowed: true\n\
+    \  isf-compute-operator-controller-manager:\n    allowed: true\n    defaultlogs:\n\
+    \      loglel01: isf-collection-sets:compute\n    messages:\n      BMYCO0003:\n\
+    \        allowed: true\n        singleCallHome: true\n      BMYCO0006:\n     \
+    \   allowed: true\n        singleCallHome: true\n      BMYCO0013:\n        allowed:\
+    \ true\n      BMYCO0023:\n        allowed: true\n      BMYCO0009:\n        allowed:\
+    \ true\n        singleCallHome: true\n  isf-storage-service-dep:\n    allowed:\
+    \ true\n    defaultlogs:\n      loglel01: isf-collection-sets:backupandrestore\n\
+    \    messages:\n      BMYBR3364:\n        allowed: true\n      BMYBY3201:\n  \
+    \      allowed: true\n      BMYBY3202:\n        allowed: true\n  isf-network-operator-controller-manager:\n\
+    \    allowed: true\n    defaultlogs:\n      loglel01: isf-collection-sets:network\n\
+    \    messages:\n      BMYNW0101:\n        allowed: true\n      BMYNW0102:\n  \
+    \      allowed: true\n      BMYNW0201:\n        allowed: true\n      BMYNW0301:\n\
+    \        allowed: true\n      BMYNW0401:\n        allowed: true\n      BMYNW0118:\n\
+    \        allowed: true\n      BMYNW0009:\n        allowed: true\n      BMYUP2107:\n\
+    \        allowed: true\n  isf-metrodr-operator-controller-manager:\n    allowed:\
+    \ true\n    defaultlogs:\n      loglel01: isf-collection-sets:storage\n    messages:\n\
+    \      BMYDR6302:\n        allowed: true\n  dell-idrac:\n    allowed: true\n \
+    \   defaultlogs:\n      loglel01: isf-collection-sets:compute\n    messages:\n\
+    \      BMYDL2185:\n        allowed: true\n      BMYDL2225:\n        allowed: true\n\
+    \      BMYDL2153:\n        allowed: true\n      BMYDL2265:\n        allowed: true\n\
+    \      BMYDL2417:\n        allowed: true\n      BMYDL2297:\n        allowed: true\n\
+    \      BMYDL2241:\n        allowed: true\n      BMYDL2161:\n        allowed: true\n\
+    \      BMYDL2497:\n        allowed: true\n      BMYDL3249:\n        allowed: true\n"
+kind: ConfigMap
+metadata:
+  name: isf-serviceability-operator-allow-tickets
