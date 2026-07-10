@@ -1,0 +1,455 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: ClusterServiceVersion
+metadata:
+  annotations:
+    alm-examples: "[\n  {\n    \"apiVersion\": \"redis.fusion.guardian.ibm.com/v1alpha1\"\
+      ,\n    \"kind\": \"Redis\",\n    \"metadata\": {\n      \"name\": \"redis\"\n\
+      \    },\n    \"spec\": {\n      \"architecture\": \"replication\",\n      \"\
+      auth\": {\n        \"enabled\": true,\n        \"existingSecret\": \"redis\"\
+      ,\n        \"existingSecretPasswordKey\": \"redis-password\",\n        \"sentinel\"\
+      : true,\n        \"usePasswordFiles\": false\n      },\n      \"clusterDomain\"\
+      : \"cluster.local\",\n      \"common\": {\n        \"exampleValue\": \"common-chart\"\
+      ,\n        \"global\": {\n          \"imagePullSecrets\": [],\n          \"\
+      imageRegistry\": \"\",\n          \"storageClass\": \"ibmc-block-gold\"\n  \
+      \      }\n      },\n      \"commonAnnotations\": {},\n      \"commonConfiguration\"\
+      : \"# Enable AOF https://redis.io/topics/persistence#append-only-file\\nappendonly\
+      \ yes\\n# Disable RDB persistence, AOF persistence already enabled.\\nsave \\\
+      \"\\\"\",\n      \"commonLabels\": {},\n      \"diagnosticMode\": {\n      \
+      \  \"args\": [\n          \"infinity\"\n        ],\n        \"command\": [\n\
+      \          \"sleep\"\n        ],\n        \"enabled\": false\n      },\n   \
+      \   \"existingConfigmap\": \"\",\n      \"existingServiceConfigmap\": \"\",\n\
+      \      \"extraDeploy\": [],\n      \"fullnameOverride\": \"\",\n      \"global\"\
+      : {\n        \"imagePullSecrets\": [],\n        \"imageRegistry\": \"\",\n \
+      \       \"storageClass\": \"ibmc-block-gold\"\n      },\n      \"image\": {\n\
+      \        \"debug\": false,\n        \"pullPolicy\": \"IfNotPresent\",\n    \
+      \    \"pullSecrets\": [],\n        \"registry\": \"registry.marketplace.redhat.com/cpopen\",\n      \
+      \  \"repository\": \"fbr-valkey\",\n        \"tag\": \"7.2.5\"\n      },\n \
+      \     \"kubeVersion\": \"\",\n      \"master\": {\n        \"affinity\": {},\n\
+      \        \"args\": [],\n        \"command\": [],\n        \"configuration\"\
+      : \"\",\n        \"containerPorts\": {\n          \"redis\": 6379\n        },\n\
+      \        \"containerSecurityContext\": {\n          \"enabled\": true,\n   \
+      \       \"runAsUser\": 1001\n        },\n        \"count\": 1,\n        \"customLivenessProbe\"\
+      : {},\n        \"customReadinessProbe\": {},\n        \"customStartupProbe\"\
+      : {},\n        \"disableCommands\": [\n          \"FLUSHDB\",\n          \"\
+      FLUSHALL\"\n        ],\n        \"dnsConfig\": {},\n        \"dnsPolicy\": \"\
+      \",\n        \"extraEnvVars\": [],\n        \"extraEnvVarsCM\": \"\",\n    \
+      \    \"extraEnvVarsSecret\": \"\",\n        \"extraFlags\": [],\n        \"\
+      extraVolumeMounts\": [],\n        \"extraVolumes\": [],\n        \"hostAliases\"\
+      : [],\n        \"initContainers\": [],\n        \"kind\": \"StatefulSet\",\n\
+      \        \"lifecycleHooks\": {},\n        \"livenessProbe\": {\n          \"\
+      enabled\": true,\n          \"failureThreshold\": 5,\n          \"initialDelaySeconds\"\
+      : 20,\n          \"periodSeconds\": 5,\n          \"successThreshold\": 1,\n\
+      \          \"timeoutSeconds\": 5\n        },\n        \"nodeAffinityPreset\"\
+      : {\n          \"key\": \"\",\n          \"type\": \"\",\n          \"values\"\
+      : []\n        },\n        \"nodeSelector\": {},\n        \"persistence\": {\n\
+      \          \"accessModes\": [\n            \"ReadWriteOnce\"\n          ],\n\
+      \          \"annotations\": {},\n          \"dataSource\": {},\n          \"\
+      enabled\": true,\n          \"existingClaim\": \"\",\n          \"medium\":\
+      \ \"\",\n          \"path\": \"/data\",\n          \"selector\": {},\n     \
+      \     \"size\": \"256Mi\",\n          \"sizeLimit\": \"\",\n          \"storageClass\"\
+      : \"ibmc-block-gold\",\n          \"subPath\": \"\"\n        },\n        \"\
+      podAffinityPreset\": \"\",\n        \"podAnnotations\": {},\n        \"podAntiAffinityPreset\"\
+      : \"soft\",\n        \"podLabels\": {},\n        \"podSecurityContext\": {\n\
+      \          \"enabled\": true,\n          \"fsGroup\": 1001\n        },\n   \
+      \     \"preExecCmds\": [],\n        \"priorityClassName\": \"\",\n        \"\
+      readinessProbe\": {\n          \"enabled\": true,\n          \"failureThreshold\"\
+      : 5,\n          \"initialDelaySeconds\": 20,\n          \"periodSeconds\": 5,\n\
+      \          \"successThreshold\": 1,\n          \"timeoutSeconds\": 1\n     \
+      \   },\n        \"resources\": {\n          \"limits\": {\n            \"cpu\"\
+      : \"250m\",\n            \"memory\": \"256Mi\"\n          },\n          \"requests\"\
+      : {\n            \"cpu\": \"150m\",\n            \"memory\": \"128Mi\"\n   \
+      \       }\n        },\n        \"schedulerName\": \"\",\n        \"service\"\
+      : {\n          \"annotations\": {},\n          \"clusterIP\": \"\",\n      \
+      \    \"externalTrafficPolicy\": \"Cluster\",\n          \"extraPorts\": [],\n\
+      \          \"internalTrafficPolicy\": \"Cluster\",\n          \"loadBalancerIP\"\
+      : \"\",\n          \"loadBalancerSourceRanges\": [],\n          \"nodePorts\"\
+      : {\n            \"redis\": \"\"\n          },\n          \"ports\": {\n   \
+      \         \"redis\": 6379\n          },\n          \"sessionAffinity\": \"None\"\
+      ,\n          \"sessionAffinityConfig\": {},\n          \"type\": \"ClusterIP\"\
+      \n        },\n        \"shareProcessNamespace\": false,\n        \"sidecars\"\
+      : [],\n        \"startupProbe\": {\n          \"enabled\": false,\n        \
+      \  \"failureThreshold\": 5,\n          \"initialDelaySeconds\": 20,\n      \
+      \    \"periodSeconds\": 5,\n          \"successThreshold\": 1,\n          \"\
+      timeoutSeconds\": 5\n        },\n        \"terminationGracePeriodSeconds\":\
+      \ 30,\n        \"tolerations\": [],\n        \"topologySpreadConstraints\":\
+      \ [],\n        \"updateStrategy\": {\n          \"rollingUpdate\": {},\n   \
+      \       \"type\": \"RollingUpdate\"\n        }\n      },\n      \"metrics\"\
+      : {\n        \"command\": [],\n        \"containerSecurityContext\": {\n   \
+      \       \"enabled\": true,\n          \"runAsUser\": 1001\n        },\n    \
+      \    \"enabled\": false,\n        \"extraArgs\": {},\n        \"extraEnvVars\"\
+      : [],\n        \"extraVolumeMounts\": [],\n        \"extraVolumes\": [],\n \
+      \       \"image\": {\n          \"pullPolicy\": \"IfNotPresent\",\n        \
+      \  \"pullSecrets\": [],\n          \"registry\": \"docker.io\",\n          \"\
+      repository\": \"bitnami/redis-exporter\",\n          \"tag\": \"1.43.0-debian-11-r18\"\
+      \n        },\n        \"podAnnotations\": {\n          \"prometheus.io/port\"\
+      : \"9121\",\n          \"prometheus.io/scrape\": \"true\"\n        },\n    \
+      \    \"podLabels\": {},\n        \"prometheusRule\": {\n          \"additionalLabels\"\
+      : {},\n          \"enabled\": false,\n          \"namespace\": \"\",\n     \
+      \     \"rules\": []\n        },\n        \"redisTargetHost\": \"localhost\"\
+      ,\n        \"resources\": {\n          \"limits\": {},\n          \"requests\"\
+      : {}\n        },\n        \"service\": {\n          \"annotations\": {},\n \
+      \         \"externalTrafficPolicy\": \"Cluster\",\n          \"extraPorts\"\
+      : [],\n          \"loadBalancerIP\": \"\",\n          \"loadBalancerSourceRanges\"\
+      : [],\n          \"port\": 9121,\n          \"type\": \"ClusterIP\"\n      \
+      \  },\n        \"serviceMonitor\": {\n          \"additionalLabels\": {},\n\
+      \          \"enabled\": false,\n          \"honorLabels\": false,\n        \
+      \  \"interval\": \"30s\",\n          \"metricRelabelings\": [],\n          \"\
+      namespace\": \"\",\n          \"relabellings\": [],\n          \"scrapeTimeout\"\
+      : \"\"\n        }\n      },\n      \"nameOverride\": \"\",\n      \"networkPolicy\"\
+      : {\n        \"allowExternal\": true,\n        \"enabled\": false,\n       \
+      \ \"extraEgress\": [],\n        \"extraIngress\": [],\n        \"ingressNSMatchLabels\"\
+      : {},\n        \"ingressNSPodMatchLabels\": {}\n      },\n      \"pdb\": {\n\
+      \        \"create\": false,\n        \"maxUnavailable\": \"\",\n        \"minAvailable\"\
+      : 1\n      },\n      \"podSecurityPolicy\": {\n        \"create\": false,\n\
+      \        \"enabled\": false\n      },\n      \"rbac\": {\n        \"create\"\
+      : false,\n        \"rules\": []\n      },\n      \"replica\": {\n        \"\
+      affinity\": {},\n        \"args\": [],\n        \"autoscaling\": {\n       \
+      \   \"enabled\": false,\n          \"maxReplicas\": 11,\n          \"minReplicas\"\
+      : 1,\n          \"targetCPU\": \"\",\n          \"targetMemory\": \"\"\n   \
+      \     },\n        \"command\": [],\n        \"configuration\": \"\",\n     \
+      \   \"containerPorts\": {\n          \"redis\": 6379\n        },\n        \"\
+      containerSecurityContext\": {\n          \"enabled\": true,\n          \"runAsUser\"\
+      : 1001\n        },\n        \"customLivenessProbe\": {},\n        \"customReadinessProbe\"\
+      : {},\n        \"customStartupProbe\": {},\n        \"disableCommands\": [\n\
+      \          \"FLUSHDB\",\n          \"FLUSHALL\"\n        ],\n        \"dnsConfig\"\
+      : {},\n        \"dnsPolicy\": \"\",\n        \"externalMaster\": {\n       \
+      \   \"enabled\": false,\n          \"host\": \"\",\n          \"port\": 6379\n\
+      \        },\n        \"extraEnvVars\": [],\n        \"extraEnvVarsCM\": \"\"\
+      ,\n        \"extraEnvVarsSecret\": \"\",\n        \"extraFlags\": [],\n    \
+      \    \"extraVolumeMounts\": [],\n        \"extraVolumes\": [],\n        \"hostAliases\"\
+      : [],\n        \"initContainers\": [],\n        \"lifecycleHooks\": {},\n  \
+      \      \"livenessProbe\": {\n          \"enabled\": true,\n          \"failureThreshold\"\
+      : 5,\n          \"initialDelaySeconds\": 20,\n          \"periodSeconds\": 5,\n\
+      \          \"successThreshold\": 1,\n          \"timeoutSeconds\": 5\n     \
+      \   },\n        \"nodeAffinityPreset\": {\n          \"key\": \"\",\n      \
+      \    \"type\": \"\",\n          \"values\": []\n        },\n        \"nodeSelector\"\
+      : {},\n        \"persistence\": {\n          \"accessModes\": [\n          \
+      \  \"ReadWriteOnce\"\n          ],\n          \"annotations\": {},\n       \
+      \   \"dataSource\": {},\n          \"enabled\": true,\n          \"existingClaim\"\
+      : \"\",\n          \"medium\": \"\",\n          \"path\": \"/data\",\n     \
+      \     \"selector\": {},\n          \"size\": \"256Mi\",\n          \"sizeLimit\"\
+      : \"\",\n          \"storageClass\": \"ibmc-block-gold\",\n          \"subPath\"\
+      : \"\"\n        },\n        \"podAffinityPreset\": \"\",\n        \"podAnnotations\"\
+      : {},\n        \"podAntiAffinityPreset\": \"soft\",\n        \"podLabels\":\
+      \ {},\n        \"podManagementPolicy\": \"\",\n        \"podSecurityContext\"\
+      : {\n          \"enabled\": true,\n          \"fsGroup\": 1001\n        },\n\
+      \        \"preExecCmds\": [],\n        \"priorityClassName\": \"\",\n      \
+      \  \"readinessProbe\": {\n          \"enabled\": true,\n          \"failureThreshold\"\
+      : 5,\n          \"initialDelaySeconds\": 20,\n          \"periodSeconds\": 5,\n\
+      \          \"successThreshold\": 1,\n          \"timeoutSeconds\": 1\n     \
+      \   },\n        \"replicaCount\": 3,\n        \"resources\": {\n          \"\
+      limits\": {\n            \"cpu\": \"250m\",\n            \"memory\": \"256Mi\"\
+      \n          },\n          \"requests\": {\n            \"cpu\": \"150m\",\n\
+      \            \"memory\": \"128Mi\"\n          }\n        },\n        \"schedulerName\"\
+      : \"\",\n        \"service\": {\n          \"annotations\": {},\n          \"\
+      clusterIP\": \"\",\n          \"externalTrafficPolicy\": \"Cluster\",\n    \
+      \      \"extraPorts\": [],\n          \"internalTrafficPolicy\": \"Cluster\"\
+      ,\n          \"loadBalancerIP\": \"\",\n          \"loadBalancerSourceRanges\"\
+      : [],\n          \"nodePorts\": {\n            \"redis\": \"\"\n          },\n\
+      \          \"ports\": {\n            \"redis\": 6379\n          },\n       \
+      \   \"sessionAffinity\": \"None\",\n          \"sessionAffinityConfig\": {},\n\
+      \          \"type\": \"ClusterIP\"\n        },\n        \"shareProcessNamespace\"\
+      : false,\n        \"sidecars\": [],\n        \"startupProbe\": {\n         \
+      \ \"enabled\": true,\n          \"failureThreshold\": 22,\n          \"initialDelaySeconds\"\
+      : 10,\n          \"periodSeconds\": 10,\n          \"successThreshold\": 1,\n\
+      \          \"timeoutSeconds\": 5\n        },\n        \"terminationGracePeriodSeconds\"\
+      : 30,\n        \"tolerations\": [],\n        \"topologySpreadConstraints\":\
+      \ [],\n        \"updateStrategy\": {\n          \"rollingUpdate\": {},\n   \
+      \       \"type\": \"RollingUpdate\"\n        }\n      },\n      \"secretAnnotations\"\
+      : {},\n      \"sentinel\": {\n        \"args\": [],\n        \"automateClusterRecovery\"\
+      : false,\n        \"command\": [],\n        \"configuration\": \"\",\n     \
+      \   \"containerPorts\": {\n          \"sentinel\": 26379\n        },\n     \
+      \   \"containerSecurityContext\": {\n          \"enabled\": true,\n        \
+      \  \"runAsUser\": 1001\n        },\n        \"customLivenessProbe\": {},\n \
+      \       \"customReadinessProbe\": {},\n        \"customStartupProbe\": {},\n\
+      \        \"downAfterMilliseconds\": 60000,\n        \"enabled\": false,\n  \
+      \      \"externalMaster\": {\n          \"enabled\": false,\n          \"host\"\
+      : \"\",\n          \"port\": 6379\n        },\n        \"extraEnvVars\": [],\n\
+      \        \"extraEnvVarsCM\": \"\",\n        \"extraEnvVarsSecret\": \"\",\n\
+      \        \"extraVolumeMounts\": [],\n        \"extraVolumes\": [],\n       \
+      \ \"failoverTimeout\": 18000,\n        \"getMasterTimeout\": 220,\n        \"\
+      image\": {\n          \"debug\": false,\n          \"pullPolicy\": \"IfNotPresent\"\
+      ,\n          \"pullSecrets\": [],\n          \"registry\": \"docker.io\",\n\
+      \          \"repository\": \"bitnami/redis-sentinel\",\n          \"tag\": \"\
+      7.0.4-debian-11-r8\"\n        },\n        \"lifecycleHooks\": {},\n        \"\
+      livenessProbe\": {\n          \"enabled\": true,\n          \"failureThreshold\"\
+      : 5,\n          \"initialDelaySeconds\": 20,\n          \"periodSeconds\": 5,\n\
+      \          \"successThreshold\": 1,\n          \"timeoutSeconds\": 5\n     \
+      \   },\n        \"masterSet\": \"mymaster\",\n        \"parallelSyncs\": 1,\n\
+      \        \"persistence\": {\n          \"accessModes\": [\n            \"ReadWriteOnce\"\
+      \n          ],\n          \"annotations\": {},\n          \"dataSource\": {},\n\
+      \          \"enabled\": false,\n          \"medium\": \"\",\n          \"selector\"\
+      : {},\n          \"size\": \"100Mi\",\n          \"storageClass\": \"ibmc-block-gold\"\
+      \n        },\n        \"preExecCmds\": [],\n        \"quorum\": 2,\n       \
+      \ \"readinessProbe\": {\n          \"enabled\": true,\n          \"failureThreshold\"\
+      : 5,\n          \"initialDelaySeconds\": 20,\n          \"periodSeconds\": 5,\n\
+      \          \"successThreshold\": 1,\n          \"timeoutSeconds\": 1\n     \
+      \   },\n        \"resources\": {\n          \"limits\": {},\n          \"requests\"\
+      : {}\n        },\n        \"service\": {\n          \"annotations\": {},\n \
+      \         \"clusterIP\": \"\",\n          \"externalTrafficPolicy\": \"Cluster\"\
+      ,\n          \"extraPorts\": [],\n          \"loadBalancerIP\": \"\",\n    \
+      \      \"loadBalancerSourceRanges\": [],\n          \"nodePorts\": {\n     \
+      \       \"redis\": \"\",\n            \"sentinel\": \"\"\n          },\n   \
+      \       \"ports\": {\n            \"redis\": 6379,\n            \"sentinel\"\
+      : 26379\n          },\n          \"sessionAffinity\": \"None\",\n          \"\
+      sessionAffinityConfig\": {},\n          \"type\": \"ClusterIP\"\n        },\n\
+      \        \"startupProbe\": {\n          \"enabled\": true,\n          \"failureThreshold\"\
+      : 22,\n          \"initialDelaySeconds\": 10,\n          \"periodSeconds\":\
+      \ 10,\n          \"successThreshold\": 1,\n          \"timeoutSeconds\": 5\n\
+      \        },\n        \"terminationGracePeriodSeconds\": 30\n      },\n     \
+      \ \"serviceAccount\": {\n        \"annotations\": {},\n        \"automountServiceAccountToken\"\
+      : true,\n        \"create\": true,\n        \"name\": \"\"\n      },\n     \
+      \ \"sysctl\": {\n        \"command\": [],\n        \"enabled\": false,\n   \
+      \     \"image\": {\n          \"pullPolicy\": \"IfNotPresent\",\n          \"\
+      pullSecrets\": [],\n          \"registry\": \"docker.io\",\n          \"repository\"\
+      : \"bitnami/bitnami-shell\",\n          \"tag\": \"11-debian-11-r23\"\n    \
+      \    },\n        \"mountHostSys\": false,\n        \"resources\": {\n      \
+      \    \"limits\": {},\n          \"requests\": {}\n        }\n      },\n    \
+      \  \"tls\": {\n        \"authClients\": true,\n        \"autoGenerated\": true,\n\
+      \        \"certCAFilename\": \"\",\n        \"certFilename\": \"\",\n      \
+      \  \"certKeyFilename\": \"\",\n        \"certificatesSecret\": \"\",\n     \
+      \   \"dhParamsFilename\": \"\",\n        \"enabled\": true,\n        \"existingSecret\"\
+      : \"\"\n      },\n      \"useExternalDNS\": {\n        \"additionalAnnotations\"\
+      : {},\n        \"annotationKey\": \"external-dns.alpha.kubernetes.io/\",\n \
+      \       \"enabled\": false,\n        \"suffix\": \"\"\n      },\n      \"volumePermissions\"\
+      : {\n        \"containerSecurityContext\": {\n          \"runAsUser\": 0\n \
+      \       },\n        \"enabled\": false,\n        \"image\": {\n          \"\
+      pullPolicy\": \"IfNotPresent\",\n          \"pullSecrets\": [],\n          \"\
+      registry\": \"docker.io\",\n          \"repository\": \"bitnami/bitnami-shell\"\
+      ,\n          \"tag\": \"11-debian-11-r23\"\n        },\n        \"resources\"\
+      : {\n          \"limits\": {},\n          \"requests\": {}\n        }\n    \
+      \  }\n    }\n  }\n]"
+    capabilities: Basic Install
+    olm.skipRange: '>=2.5.0 <2.14.0'
+    operators.operatorframework.io/builder: operator-sdk-v1.25.0
+    operators.operatorframework.io/operator-type: non-standalone
+    operators.operatorframework.io/project_layout: helm.sdk.operatorframework.io/v1
+  labels:
+    operatorframework.io/arch.amd64: supported
+    operatorframework.io/arch.ppc64le: supported
+    operatorframework.io/arch.s390x: supported
+  name: redis-operator.v2.14.0-20260619155304
+  namespace: placeholder
+spec:
+  apiservicedefinitions: {}
+  customresourcedefinitions:
+    owned:
+    - kind: Redis
+      name: redis.redis.fusion.guardian.ibm.com
+      version: v1alpha1
+  description: Provides a Redis service
+  displayName: IBM Storage Fusion Backup and Restore Redis
+  icon:
+  - base64data: PHN2ZyBpZD0iU3BlY3RydW1GdXNpb24iIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHZpZXdCb3g9IjAgMCAzMiAzMiI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSI5ZjVmbzEweDdiIiB4MT0iNS45MjUiIHkxPSIxNi41NDkiIHgyPSIyNC4xNjUiIHkyPSI2LjAxOCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiNmZmYiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0ic2F1bmxlajA2YSIgeDE9IjIwLjQ5MyIgeTE9IjI4IiB4Mj0iMjAuNDkzIiB5Mj0iNyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjZmZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZ284Mms5Mm4zYyIgeDE9IjMuNDE5IiB5MT0iMTQuMDA3IiB4Mj0iMjEuNjA1IiB5Mj0iMjQuNTA3IiB4bGluazpocmVmPSIjc2F1bmxlajA2YSIvPjxsaW5lYXJHcmFkaWVudCBpZD0iam01MDRta2c0ZSIgeDE9Ii0yOTQ2IiB5MT0iLTQ5ODYiIHgyPSItMjkxNCIgeTI9Ii01MDE4IiBncmFkaWVudFRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIC0xIDI5NDYgLTQ5ODYpIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIuMSIgc3RvcC1jb2xvcj0iIzhhM2ZmYyIvPjxzdG9wIG9mZnNldD0iLjkiIHN0b3AtY29sb3I9IiNlZTUzOTYiLz48L2xpbmVhckdyYWRpZW50PjxtYXNrIGlkPSI5bHhiamJ0dTZkIiB4PSIwIiB5PSIwIiB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiPjxwYXRoIGQ9Ik0yNCAxNmgtMlY2LjU4bC02LTMuNDI3LTEzLjM1NiA3LjcxMy0xLTEuNzMyIDEzLjg1Ni04YTEgMSAwIDAgMSAxIDBsNyA0QTEgMSAwIDAgMSAyNCA2eiIgc3R5bGU9ImZpbGw6dXJsKCM5ZjVmbzEweDdiKSIvPjxwYXRoIGQ9Ik0yMSAyOGEuOTkyLjk5MiAwIDAgMS0uNS0uMTM0bC04LjUxMy00LjkxNSAxLTEuNzMyTDIxIDI1Ljg0N2w2LTMuNDI3VjdoMnYxNmExIDEgMCAwIDEtLjUuODY4bC03IDRBMSAxIDAgMCAxIDIxIDI4eiIgc3R5bGU9ImZpbGw6dXJsKCNzYXVubGVqMDZhKSIvPjxwYXRoIGQ9Im0xNy4zNTYgMzEuODY2LTEzLjg1Ni04QTEgMSAwIDAgMSAzIDIzdi04YTEgMSAwIDAgMSAuNS0uODY2bDguNTY3LTQuOTQ2IDEgMS43MzJMNSAxNS41Nzd2Ni44NDZsMTMuMzU2IDcuNzExeiIgc3R5bGU9ImZpbGw6dXJsKCNnbzgyazkybjNjKSIvPjwvbWFzaz48L2RlZnM+PGcgc3R5bGU9Im1hc2s6dXJsKCM5bHhiamJ0dTZkKSI+PHBhdGggdHJhbnNmb3JtPSJyb3RhdGUoLTkwIDE2IDE2KSIgc3R5bGU9ImZpbGw6dXJsKCNqbTUwNG1rZzRlKSIgZD0iTTAgMGgzMnYzMkgweiIvPjwvZz48cGF0aCBkPSJNMTYgMjAuNDY0YTEgMSAwIDAgMS0uNS0uMTM0bC0zLTEuNzMyYTEgMSAwIDAgMS0uNS0uODY2di0zLjQ2NGExIDEgMCAwIDEgLjUtLjg2NmwzLTEuNzMyYTEgMSAwIDAgMSAxIDBsMyAxLjczMmExIDEgMCAwIDEgLjUuODY2djMuNDY0YTEgMSAwIDAgMS0uNS44NjZsLTMgMS43MzJhMSAxIDAgMCAxLS41LjEzNHptLTItMy4zMDkgMiAxLjE1NCAyLTEuMTU0di0yLjMxbC0yLTEuMTU0LTIgMS4xNTR6IiBzdHlsZT0iZmlsbDojMDAxZDZjIi8+PC9zdmc+
+    mediatype: image/svg+xml
+  install:
+    spec:
+      clusterPermissions:
+      - rules:
+        - apiGroups:
+          - ''
+          resources:
+          - namespaces
+          verbs:
+          - get
+        - apiGroups:
+          - ''
+          resources:
+          - secrets
+          verbs:
+          - '*'
+        - apiGroups:
+          - ''
+          resources:
+          - events
+          verbs:
+          - create
+        - apiGroups:
+          - redis.fusion.guardian.ibm.com
+          resources:
+          - redis
+          - redis/status
+          - redis/finalizers
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - configmaps
+          - secrets
+          - serviceaccounts
+          - services
+          verbs:
+          - '*'
+        - apiGroups:
+          - apps
+          resources:
+          - statefulsets
+          verbs:
+          - '*'
+        - apiGroups:
+          - authentication.k8s.io
+          resources:
+          - tokenreviews
+          verbs:
+          - create
+        - apiGroups:
+          - authorization.k8s.io
+          resources:
+          - subjectaccessreviews
+          verbs:
+          - create
+        serviceAccountName: redis-operator-controller-manager
+      deployments:
+      - label:
+          app: bnr-redis-controller-manager
+          control-plane: controller-manager
+        name: redis-operator-controller-manager
+        spec:
+          replicas: 1
+          selector:
+            matchLabels:
+              control-plane: controller-manager
+          strategy: {}
+          template:
+            metadata:
+              annotations:
+                kubectl.kubernetes.io/default-container: manager
+              labels:
+                app: bnr-redis-controller-manager
+                control-plane: controller-manager
+            spec:
+              affinity:
+                nodeAffinity:
+                  preferredDuringSchedulingIgnoredDuringExecution:
+                  - preference:
+                      matchExpressions:
+                      - key: gpu.isf.ibm.com
+                        operator: DoesNotExist
+                    weight: 50
+              containers:
+              - args:
+                - --metrics-require-rbac
+                - --metrics-secure
+                - --metrics-bind-address=:8443
+                - --leader-elect
+                - --health-probe-bind-address=:8081
+                - --leader-election-id=redis-operator
+                env:
+                - name: WATCH_NAMESPACE
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.annotations['olm.targetNamespaces']
+                image: registry.marketplace.redhat.com/cpopen/guardian-redis-operator@sha256:1a5f081a0f4a94c1ab6f90f356bfef51ee57f5972ae7a72eebb61f83402da621
+                imagePullPolicy: IfNotPresent
+                livenessProbe:
+                  httpGet:
+                    path: /healthz
+                    port: 8081
+                  initialDelaySeconds: 15
+                  periodSeconds: 20
+                name: manager
+                readinessProbe:
+                  httpGet:
+                    path: /readyz
+                    port: 8081
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+                resources:
+                  limits:
+                    cpu: 500m
+                    memory: 512Mi
+                  requests:
+                    cpu: 10m
+                    memory: 64Mi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+                  privileged: false
+                  readOnlyRootFilesystem: true
+                volumeMounts:
+                - mountPath: /tmp
+                  name: tmp-ephemeral
+              securityContext:
+                runAsNonRoot: true
+              serviceAccountName: redis-operator-controller-manager
+              terminationGracePeriodSeconds: 10
+              topologySpreadConstraints:
+              - labelSelector:
+                  matchLabels:
+                    app: bnr-redis-controller-manager
+                maxSkew: 1
+                topologyKey: topology.kubernetes.io/zone
+                whenUnsatisfiable: ScheduleAnyway
+              volumes:
+              - emptyDir:
+                  sizeLimit: 10Mi
+                name: tmp-ephemeral
+      permissions:
+      - rules:
+        - apiGroups:
+          - ''
+          resources:
+          - configmaps
+          verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        - apiGroups:
+          - coordination.k8s.io
+          resources:
+          - leases
+          verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        - apiGroups:
+          - ''
+          resources:
+          - events
+          verbs:
+          - create
+          - patch
+        serviceAccountName: redis-operator-controller-manager
+    strategy: deployment
+  installModes:
+  - supported: true
+    type: OwnNamespace
+  - supported: false
+    type: SingleNamespace
+  - supported: false
+    type: MultiNamespace
+  - supported: false
+    type: AllNamespaces
+  keywords:
+  - storage
+  - openshift
+  links:
+  - name: IBM Spectrum Fusion Docs
+    url: https://www.ibm.com/docs/en/spectrum-fusion/2.5
+  maintainers:
+  - name: IBM
+  maturity: alpha
+  provider:
+    name: IBM
+    url: ibm.com
+  version: 2.14.0-20260619155304
+  relatedImages:
+  - name: ''
+    image: ''
