@@ -1,0 +1,349 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.18.0
+  creationTimestamp: null
+  name: guardiancopybackups.guardian.isf.ibm.com
+spec:
+  group: guardian.isf.ibm.com
+  names:
+    categories:
+      - guardian
+    kind: GuardianCopyBackup
+    listKind: GuardianCopyBackupList
+    plural: guardiancopybackups
+    shortNames:
+      - gcb
+    singular: guardiancopybackup
+  scope: Namespaced
+  versions:
+    - additionalPrinterColumns:
+        - jsonPath: .status.phase
+          name: phase
+          type: string
+        - jsonPath: .status.jobsTotal
+          name: JobsTotal
+          type: integer
+        - jsonPath: .status.jobsPending
+          name: JobsPending
+          type: integer
+        - jsonPath: .status.jobsInProgress
+          name: JobsInProgress
+          type: integer
+        - jsonPath: .status.jobsFinished
+          name: JobsFinished
+          type: integer
+        - jsonPath: .status.totalProgress
+          name: TotalProgress %
+          type: integer
+        - jsonPath: .status.startTime
+          name: StartTime
+          type: date
+        - jsonPath: .status.endTime
+          name: EndTime
+          type: date
+      name: v1alpha1
+      schema:
+        openAPIV3Schema:
+          description: |-
+            GuardianCopyBackup is the Schema for the guardiancopybackups API.
+            Documentation for deploying IBM Spectrum Fusion: https://ibm.biz/BdP22L.
+            License information: https://ibm.biz/BdP2dA. This product is not deployable standalone and it is part of the LICCR already accepted
+          properties:
+            apiVersion:
+              description: |-
+                APIVersion defines the versioned schema of this representation of an object.
+                Servers should convert recognized schemas to the latest internal value, and
+                may reject unrecognized values.
+                More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+              type: string
+            kind:
+              description: |-
+                Kind is a string value representing the REST resource this object represents.
+                Servers may infer this from the endpoint the client submits requests to.
+                Cannot be updated.
+                In CamelCase.
+                More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+              type: string
+            metadata:
+              type: object
+            spec:
+              description: GuardianCopyBackupSpec defines the desired state of GuardianCopyBackup
+              properties:
+                jobs:
+                  description: list of copy backup jobs - each resulting in a separate restic backup
+                  items:
+                    description: Details of copy backup job of pvc or resources - resulting in a separate restic backup
+                    properties:
+                      name:
+                        description: arbitrary name or id - just to map jobs between status and spec section
+                        type: string
+                      objects:
+                        description: objects (i.e. files) to be copied from another (S3) Object Storage serving as a staging area for Velero backups (nil if snapshot is specified)
+                        properties:
+                          path:
+                            description: specifies the path to the files to copy from Object Storage. All files from this path are copied.
+                            type: string
+                        required:
+                          - path
+                        type: object
+                      prevCopyId:
+                        description: ID referring to the previous backup of same entity. E.g. the snapshot ID of previous Restic backup (allows restic to speed up scanning for changes).
+                        type: string
+                      snapshot:
+                        description: PVC snapshot to be copied (nil if objects is specified)
+                        properties:
+                          pvcName:
+                            description: Name of the source pvc
+                            type: string
+                          pvcNamespace:
+                            description: Namespace of the source pvc
+                            type: string
+                          volumeMode:
+                            default: Filesystem
+                            description: Volume mode of the source PVC
+                            enum:
+                              - Filesystem
+                              - Block
+                            type: string
+                          volumeSnapshotContentName:
+                            description: volumeSnapshotContentName specifies the snapshot data to be copied.
+                            properties:
+                              apiVersion:
+                                description: API version of the referent.
+                                type: string
+                              fieldPath:
+                                description: |-
+                                  If referring to a piece of an object instead of an entire object, this string
+                                  should contain a valid JSON/Go field access statement, such as desiredState.manifest.containers[2].
+                                  For example, if the object reference is to a container within a pod, this would take on a value like:
+                                  "spec.containers{name}" (where "name" refers to the name of the container that triggered
+                                  the event) or if no container name is specified "spec.containers[2]" (container with
+                                  index 2 in this pod). This syntax is chosen only to have some well-defined way of
+                                  referencing a part of an object.
+                                type: string
+                              kind:
+                                description: |-
+                                  Kind of the referent.
+                                  More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+                                type: string
+                              name:
+                                description: |-
+                                  Name of the referent.
+                                  More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
+                                type: string
+                              namespace:
+                                description: |-
+                                  Namespace of the referent.
+                                  More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/
+                                type: string
+                              resourceVersion:
+                                description: |-
+                                  Specific resourceVersion to which this reference is made, if any.
+                                  More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#concurrency-control-and-consistency
+                                type: string
+                              uid:
+                                description: |-
+                                  UID of the referent.
+                                  More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#uids
+                                type: string
+                            type: object
+                            x-kubernetes-map-type: atomic
+                        required:
+                          - pvcName
+                          - pvcNamespace
+                          - volumeSnapshotContentName
+                        type: object
+                      tags:
+                        description: tags that shall be assigned to the (restic) backup
+                        items:
+                          type: string
+                        type: array
+                    required:
+                      - name
+                    type: object
+                  type: array
+                maxNumJobPods:
+                  default: 3
+                  description: |-
+                    maxNumJobPods specifies the maximum number of DM job pods spawned to process the list of PVC snapshot jobs (resources are processed by a single extra job pod)
+                    default of 3 applied if not specified
+                  type: integer
+                obsdSecret:
+                  description: obsdSecret includes all details needed to connect to the (S3) Object Storage for staging of objects. (nil if snapshot is specified)
+                  type: string
+                repositorySecret:
+                  description: repositorySecret includes all details needed to connect and access the backup repository (e.g. restic repo) on the remote Object Storage
+                  type: string
+              required:
+                - jobs
+                - repositorySecret
+              type: object
+            status:
+              description: GuardianCopyBackupStatus defines the observed state of GuardianCopyBackup
+              properties:
+                backupRepoSize:
+                  description: actual size of the repository (bytes) at start of backup
+                  format: int64
+                  nullable: true
+                  type: integer
+                endTime:
+                  description: Timestamp when last copy process completed, failed, or was canceled - for all jobs
+                  format: date-time
+                  nullable: true
+                  type: string
+                jobStatus:
+                  description: Individual status details for each job
+                  items:
+                    description: Progress Status for individual job
+                    properties:
+                      copyId:
+                        description: 'Unique ID representing the backup - required for later restore. Here: Restic Snapshot ID'
+                        nullable: true
+                        type: string
+                      dataAdded:
+                        description: amount of data in bytes added to repository - available when backup is completed
+                        format: int64
+                        nullable: true
+                        type: integer
+                      dataAmount:
+                        description: total amount of data to process - sum of bytes of all files (PVC) or objects
+                        format: int64
+                        nullable: true
+                        type: integer
+                      name:
+                        description: reference to jobDetails.name from spec
+                        type: string
+                      objects:
+                        description: |-
+                          list of individual files (full path) that have been copied
+                          only applies to object copy job
+                        items:
+                          type: string
+                        type: array
+                      phase:
+                        default: Pending
+                        description: Phase of the copy backup job
+                        enum:
+                          - Preparing
+                          - Pending
+                          - InProgress
+                          - Completed
+                          - Failed
+                          - Canceled
+                        type: string
+                      progress:
+                        default: 0
+                        description: percentage of completion
+                        type: integer
+                      reason:
+                        description: message explaining reason for failure - if applicable
+                        nullable: true
+                        type: string
+                      sourcePvcData:
+                        description: |-
+                          details of source volume copied by job
+                          only applies to PVC snapshot copy job
+                        properties:
+                          size:
+                            description: Size of source pvc
+                            format: int64
+                            type: integer
+                          sourcePVCName:
+                            description: Name of the source pvc
+                            type: string
+                          sourcePVCNamespace:
+                            description: Namespace of the source pvc
+                            type: string
+                          storageClassName:
+                            description: StorageClassName of source pvc
+                            type: string
+                          volumeSnapshotClassName:
+                            description: VolumeSnapshotClassName of source snapshot
+                            type: string
+                        required:
+                          - size
+                          - sourcePVCName
+                          - sourcePVCNamespace
+                          - storageClassName
+                          - volumeSnapshotClassName
+                        type: object
+                    required:
+                      - name
+                      - phase
+                      - progress
+                    type: object
+                  nullable: true
+                  type: array
+                jobsFinished:
+                  description: number of copy jobs that ended - either by successful completion, failure, or cancelation
+                  nullable: true
+                  type: integer
+                jobsInProgress:
+                  description: number of copy jobs in progress
+                  nullable: true
+                  type: integer
+                jobsPending:
+                  description: number of copy jobs in queue
+                  nullable: true
+                  type: integer
+                jobsTotal:
+                  description: number of copy jobs in total
+                  nullable: true
+                  type: integer
+                lastStatusTime:
+                  description: Time of the last status update.
+                  format: date-time
+                  type: string
+                phase:
+                  default: New
+                  description: Phase of the copy operation
+                  enum:
+                    - New
+                    - Preparing
+                    - Pending
+                    - InProgress
+                    - Completed
+                    - Failed
+                    - PartiallyFailed
+                    - Canceled
+                  type: string
+                queueTime:
+                  description: Timestamp first job was queued, i.e. Phase "Pending" was entered
+                  format: date-time
+                  nullable: true
+                  type: string
+                startTime:
+                  description: Timestamp when copy process of first job started
+                  format: date-time
+                  nullable: true
+                  type: string
+                totalDataAdded:
+                  description: total amount of data added to repository (bytes)
+                  format: int64
+                  nullable: true
+                  type: integer
+                totalDataUsed:
+                  description: total amount of data to process across all jobs (bytes)
+                  format: int64
+                  nullable: true
+                  type: integer
+                totalProgress:
+                  description: percentage of completion across all jobs
+                  nullable: true
+                  type: integer
+              required:
+                - phase
+              type: object
+          type: object
+      served: true
+      storage: true
+      subresources:
+        status: {}
+status:
+  acceptedNames:
+    kind: ""
+    plural: ""
+  conditions: null
+  storedVersions: null

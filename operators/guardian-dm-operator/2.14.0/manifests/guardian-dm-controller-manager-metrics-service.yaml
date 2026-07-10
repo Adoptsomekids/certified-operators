@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Service
+metadata:
+  creationTimestamp: null
+  labels:
+    control-plane: controller-manager
+    metric-monitoring: enabled
+  name: guardian-dm-controller-manager-metrics-service
+spec:
+  ports:
+    - name: https
+      port: 8443
+      protocol: TCP
+      targetPort: https
+    - name: metrics
+      port: 8001
+      protocol: TCP
+      targetPort: 8001
+  selector:
+    control-plane: controller-manager
+status:
+  loadBalancer: {}
