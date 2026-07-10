@@ -1,0 +1,742 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: ClusterServiceVersion
+metadata:
+  annotations:
+    alm-examples: "[\n  {\n    \"apiVersion\": \"dataprotectionserver.idp.ibm.com/v1\"\
+      ,\n    \"kind\": \"DataProtectionServer\",\n    \"metadata\": {\n      \"name\"\
+      : \"dpserver\"\n    },\n    \"spec\": {\n      \"applicationService\": {\n \
+      \       \"connection\": {\n          \"host\": \"applicationsvc-service\",\n\
+      \          \"port\": \"9443\"\n        }\n      },\n      \"backupLocation\"\
+      : {\n        \"connection\": {\n          \"host\": \"backup-location-service\"\
+      ,\n          \"port\": \"9443\"\n        },\n        \"settings\": {\n     \
+      \     \"softDeleteRetentionDays\": \"30\",\n          \"softDeleteSleepHours\"\
+      : \"6\"\n        }\n      },\n      \"backupPolicy\": {\n        \"connection\"\
+      : {\n          \"host\": \"backuppolicy-service\",\n          \"port\": \"9443\"\
+      \n        }\n      },\n      \"backupService\": {\n        \"connection\": {\n\
+      \          \"host\": \"backup-service\",\n          \"port\": \"9443\"\n   \
+      \     }\n      },\n      \"creator\": \"User\",\n      \"doInstall\": true,\n\
+      \      \"license\": {\n        \"accept\": true\n      },\n      \"storageClass\"\
+      : \"ocs-storagecluster-ceph-rbd\",\n      \"triggerUpgrade\": false\n    }\n\
+      \  }\n]"
+    capabilities: Seamless Upgrades
+    olm.skipRange: '>=2.5.0 <2.14.0'
+    operators.operatorframework.io/builder: operator-sdk-v1.25.0
+    operators.operatorframework.io/project_layout: go.kubebuilder.io/v3
+  labels:
+    operatorframework.io/arch.amd64: supported
+    operatorframework.io/arch.ppc64le: supported
+    operatorframework.io/arch.s390x: supported
+  name: ibm-dataprotectionserver.v2.14.0-20260630150158
+  namespace: placeholder
+spec:
+  apiservicedefinitions: {}
+  customresourcedefinitions:
+    owned:
+    - description: DataProtectionServer is the Schema for the dataprotectionservers
+        API
+      displayName: Data Protection Server
+      kind: DataProtectionServer
+      name: dataprotectionservers.dataprotectionserver.idp.ibm.com
+      specDescriptors:
+      - displayName: Application Service
+        path: applicationService
+      - displayName: Connection
+        path: applicationService.connection
+      - displayName: Host
+        path: applicationService.connection.host
+        x-descriptors:
+        - urn:alm:descriptor:com.tectonic.ui:text
+      - displayName: Port
+        path: applicationService.connection.port
+        x-descriptors:
+        - urn:alm:descriptor:com.tectonic.ui:text
+      - displayName: Backup Location Service
+        path: backupLocation
+      - displayName: Connection
+        path: backupLocation.connection
+      - displayName: Host
+        path: backupLocation.connection.host
+        x-descriptors:
+        - urn:alm:descriptor:com.tectonic.ui:text
+      - displayName: Port
+        path: backupLocation.connection.port
+        x-descriptors:
+        - urn:alm:descriptor:com.tectonic.ui:text
+      - displayName: Settings
+        path: backupLocation.settings
+      - displayName: Number of Soft Delete retention days
+        path: backupLocation.settings.softDeleteRetentionDays
+        x-descriptors:
+        - urn:alm:descriptor:com.tectonic.ui:number
+      - displayName: Number of Soft Delete sleep hours
+        path: backupLocation.settings.softDeleteSleepHours
+        x-descriptors:
+        - urn:alm:descriptor:com.tectonic.ui:number
+      - displayName: Backup Policy Service
+        path: backupPolicy
+      - displayName: Connection
+        path: backupPolicy.connection
+      - displayName: Host
+        path: backupPolicy.connection.host
+        x-descriptors:
+        - urn:alm:descriptor:com.tectonic.ui:text
+      - displayName: Port
+        path: backupPolicy.connection.port
+        x-descriptors:
+        - urn:alm:descriptor:com.tectonic.ui:text
+      version: v1
+  description: Provides data protection services
+  displayName: IBM Storage Fusion Backup and Restore Server
+  icon:
+  - base64data: PHN2ZyBpZD0iU3BlY3RydW1GdXNpb24iIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHZpZXdCb3g9IjAgMCAzMiAzMiI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSI5ZjVmbzEweDdiIiB4MT0iNS45MjUiIHkxPSIxNi41NDkiIHgyPSIyNC4xNjUiIHkyPSI2LjAxOCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiNmZmYiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0ic2F1bmxlajA2YSIgeDE9IjIwLjQ5MyIgeTE9IjI4IiB4Mj0iMjAuNDkzIiB5Mj0iNyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjZmZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZ284Mms5Mm4zYyIgeDE9IjMuNDE5IiB5MT0iMTQuMDA3IiB4Mj0iMjEuNjA1IiB5Mj0iMjQuNTA3IiB4bGluazpocmVmPSIjc2F1bmxlajA2YSIvPjxsaW5lYXJHcmFkaWVudCBpZD0iam01MDRta2c0ZSIgeDE9Ii0yOTQ2IiB5MT0iLTQ5ODYiIHgyPSItMjkxNCIgeTI9Ii01MDE4IiBncmFkaWVudFRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIC0xIDI5NDYgLTQ5ODYpIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIuMSIgc3RvcC1jb2xvcj0iIzhhM2ZmYyIvPjxzdG9wIG9mZnNldD0iLjkiIHN0b3AtY29sb3I9IiNlZTUzOTYiLz48L2xpbmVhckdyYWRpZW50PjxtYXNrIGlkPSI5bHhiamJ0dTZkIiB4PSIwIiB5PSIwIiB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiPjxwYXRoIGQ9Ik0yNCAxNmgtMlY2LjU4bC02LTMuNDI3LTEzLjM1NiA3LjcxMy0xLTEuNzMyIDEzLjg1Ni04YTEgMSAwIDAgMSAxIDBsNyA0QTEgMSAwIDAgMSAyNCA2eiIgc3R5bGU9ImZpbGw6dXJsKCM5ZjVmbzEweDdiKSIvPjxwYXRoIGQ9Ik0yMSAyOGEuOTkyLjk5MiAwIDAgMS0uNS0uMTM0bC04LjUxMy00LjkxNSAxLTEuNzMyTDIxIDI1Ljg0N2w2LTMuNDI3VjdoMnYxNmExIDEgMCAwIDEtLjUuODY4bC03IDRBMSAxIDAgMCAxIDIxIDI4eiIgc3R5bGU9ImZpbGw6dXJsKCNzYXVubGVqMDZhKSIvPjxwYXRoIGQ9Im0xNy4zNTYgMzEuODY2LTEzLjg1Ni04QTEgMSAwIDAgMSAzIDIzdi04YTEgMSAwIDAgMSAuNS0uODY2bDguNTY3LTQuOTQ2IDEgMS43MzJMNSAxNS41Nzd2Ni44NDZsMTMuMzU2IDcuNzExeiIgc3R5bGU9ImZpbGw6dXJsKCNnbzgyazkybjNjKSIvPjwvbWFzaz48L2RlZnM+PGcgc3R5bGU9Im1hc2s6dXJsKCM5bHhiamJ0dTZkKSI+PHBhdGggdHJhbnNmb3JtPSJyb3RhdGUoLTkwIDE2IDE2KSIgc3R5bGU9ImZpbGw6dXJsKCNqbTUwNG1rZzRlKSIgZD0iTTAgMGgzMnYzMkgweiIvPjwvZz48cGF0aCBkPSJNMTYgMjAuNDY0YTEgMSAwIDAgMS0uNS0uMTM0bC0zLTEuNzMyYTEgMSAwIDAgMS0uNS0uODY2di0zLjQ2NGExIDEgMCAwIDEgLjUtLjg2NmwzLTEuNzMyYTEgMSAwIDAgMSAxIDBsMyAxLjczMmExIDEgMCAwIDEgLjUuODY2djMuNDY0YTEgMSAwIDAgMS0uNS44NjZsLTMgMS43MzJhMSAxIDAgMCAxLS41LjEzNHptLTItMy4zMDkgMiAxLjE1NCAyLTEuMTU0di0yLjMxbC0yLTEuMTU0LTIgMS4xNTR6IiBzdHlsZT0iZmlsbDojMDAxZDZjIi8+PC9zdmc+
+    mediatype: image/svg+xml
+  install:
+    spec:
+      clusterPermissions:
+      - rules:
+        - apiGroups:
+          - ''
+          resources:
+          - configmaps
+          - events
+          - pods
+          - secrets
+          - serviceaccounts
+          - services
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - namespaces
+          verbs:
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - persistentvolumeclaims
+          verbs:
+          - create
+          - delete
+          - deletecollection
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resourceNames:
+          - kafka-bridge-rbac-proxy-client
+          resources:
+          - secrets
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - services/proxy
+          verbs:
+          - create
+          - delete
+          - get
+        - apiGroups:
+          - application.isf.ibm.com
+          resources:
+          - applications
+          - clusters
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - apps
+          resources:
+          - deployments
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - apps
+          resources:
+          - statefulsets
+          verbs:
+          - delete
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - authentication.k8s.io
+          resources:
+          - subjectaccessreviews
+          - tokenreviews
+          verbs:
+          - create
+        - apiGroups:
+          - batch
+          resources:
+          - jobs
+          verbs:
+          - create
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - config.openshift.io
+          resources:
+          - clusterversions
+          verbs:
+          - get
+          - list
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - backuppolicies
+          - backuppolicies/status
+          - backups
+          - backups/status
+          - backupstoragelocations
+          - backupstoragelocations/status
+          - deletebackuprequests
+          - deletebackuprequests/status
+          - restores
+          - restores/status
+          - syncpolicies
+          - syncpolicies/status
+          verbs:
+          - '*'
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - policyassignments
+          - policyassignments/status
+          verbs:
+          - create
+          - get
+          - list
+          - patch
+          - update
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - recoverbackupcrs
+          - recoverbackupcrs/status
+          verbs:
+          - create
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - scalablekafkabridges
+          verbs:
+          - create
+          - delete
+          - deletecollection
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - dataprotectionagent.idp.ibm.com
+          resources:
+          - dataprotectionagents
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - dataprotectionagent.idp.ibm.com
+          resources:
+          - dataprotectionagents/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - dataprotectionagent.idp.ibm.com
+          resources:
+          - dataprotectionagents/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - dataprotectionserver.idp.ibm.com
+          resources:
+          - dataprotectionservers
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - dataprotectionserver.idp.ibm.com
+          resources:
+          - dataprotectionservers/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - dataprotectionserver.idp.ibm.com
+          resources:
+          - dataprotectionservers/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - fusion.guardian.ibm.com
+          resources:
+          - guardianmongoes
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - fusion.guardian.ibm.com
+          resources:
+          - guardianmongoes/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - fusion.guardian.ibm.com
+          resources:
+          - guardianmongoes/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - kafka.strimzi.io
+          resources:
+          - kafkabridges
+          - kafkanodepools
+          - kafkas
+          - kafkatopics
+          - kafkausers
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - metrics.k8s.io
+          resources:
+          - pods
+          verbs:
+          - get
+        - apiGroups:
+          - monitoring.coreos.com
+          resources:
+          - servicemonitors
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - networking.k8s.io
+          resources:
+          - networkpolicies
+          - networkpolicies/finalizers
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - operators.coreos.com
+          resources:
+          - clusterserviceversions
+          - installplans
+          - subscriptions
+          verbs:
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - prereq.isf.ibm.com
+          resources:
+          - spectrumfusions
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - rbac.authorization.k8s.io
+          resources:
+          - clusterrolebindings
+          - clusterroles
+          - rolebindings
+          - roles
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - redis.fusion.guardian.ibm.com
+          resources:
+          - redis
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - route.openshift.io
+          resources:
+          - routes
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - security.openshift.io
+          resources:
+          - securitycontextconstraints
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - service.isf.ibm.com
+          resources:
+          - fusionserviceinstances
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - spp-data-protection.isf.ibm.com
+          resources:
+          - recipes
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - authentication.k8s.io
+          resources:
+          - tokenreviews
+          verbs:
+          - create
+        - apiGroups:
+          - authorization.k8s.io
+          resources:
+          - subjectaccessreviews
+          verbs:
+          - create
+        serviceAccountName: ibm-dataprotectionserver-controller-manager
+      deployments:
+      - label:
+          control-plane: dpserver-controller-manager
+        name: ibm-dataprotectionserver-controller-manager
+        spec:
+          replicas: 1
+          selector:
+            matchLabels:
+              control-plane: dpserver-controller-manager
+          strategy:
+            rollingUpdate:
+              maxSurge: 25%
+              maxUnavailable: 1
+            type: RollingUpdate
+          template:
+            metadata:
+              annotations:
+                kubectl.kubernetes.io/default-container: manager
+              labels:
+                app: bnr-idp-server-operator
+                control-plane: dpserver-controller-manager
+            spec:
+              affinity:
+                nodeAffinity:
+                  preferredDuringSchedulingIgnoredDuringExecution:
+                  - preference:
+                      matchExpressions:
+                      - key: gpu.isf.ibm.com
+                        operator: DoesNotExist
+                    weight: 50
+              containers:
+              - args:
+                - --secure-listen-address=0.0.0.0:8443
+                - --upstream=http://127.0.0.1:8080/
+                - --logtostderr=true
+                - --v=0
+                image: registry.redhat.io/openshift4/ose-kube-rbac-proxy-rhel9@sha256:ee742e7baa8bcbbfccf79abcf15d22347d14f280eafaf22c42cef71051b10fba
+                name: kube-rbac-proxy
+                ports:
+                - containerPort: 8443
+                  name: https
+                  protocol: TCP
+                resources:
+                  limits:
+                    cpu: 150m
+                    memory: 64Mi
+                  requests:
+                    cpu: 5m
+                    memory: 32Mi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+                  privileged: false
+                  readOnlyRootFilesystem: true
+                  runAsNonRoot: true
+              - args:
+                - --health-probe-bind-address=:8081
+                - --metrics-bind-address=127.0.0.1:8080
+                - --leader-elect
+                command:
+                - /manager
+                env:
+                - name: WATCH_NAMESPACE
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.annotations['olm.targetNamespaces']
+                image: registry.marketplace.redhat.com/cpopen/idp-server-operator@sha256:138c8e773063020cd12047bc3f0ee32be07c8e5b02c839a81fda92b8364209ff
+                livenessProbe:
+                  httpGet:
+                    path: /healthz
+                    port: 8081
+                  initialDelaySeconds: 15
+                  periodSeconds: 20
+                name: manager
+                readinessProbe:
+                  httpGet:
+                    path: /readyz
+                    port: 8081
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+                resources:
+                  limits:
+                    cpu: 500m
+                    memory: 256Mi
+                  requests:
+                    cpu: 10m
+                    memory: 64Mi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+                  privileged: false
+                  readOnlyRootFilesystem: true
+                volumeMounts:
+                - mountPath: /tmp
+                  name: tmp-ephemeral
+              securityContext:
+                runAsNonRoot: true
+                seccompProfile:
+                  type: RuntimeDefault
+              serviceAccountName: ibm-dataprotectionserver-controller-manager
+              terminationGracePeriodSeconds: 10
+              topologySpreadConstraints:
+              - labelSelector:
+                  matchLabels:
+                    app: bnr-idp-server-operator
+                maxSkew: 1
+                topologyKey: topology.kubernetes.io/zone
+                whenUnsatisfiable: ScheduleAnyway
+              volumes:
+              - emptyDir:
+                  sizeLimit: 20Mi
+                name: tmp-ephemeral
+      permissions:
+      - rules:
+        - apiGroups:
+          - ''
+          resources:
+          - configmaps
+          verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        - apiGroups:
+          - coordination.k8s.io
+          resources:
+          - leases
+          verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        - apiGroups:
+          - ''
+          resources:
+          - events
+          verbs:
+          - create
+          - patch
+        - apiGroups:
+          - rbac.authorization.k8s.io
+          resources:
+          - clusterrolebindings
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - rbac.authorization.k8s.io
+          resources:
+          - clusterroles
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        serviceAccountName: ibm-dataprotectionserver-controller-manager
+    strategy: deployment
+  installModes:
+  - supported: true
+    type: OwnNamespace
+  - supported: false
+    type: SingleNamespace
+  - supported: false
+    type: MultiNamespace
+  - supported: false
+    type: AllNamespaces
+  keywords:
+  - OCP
+  - OpenShift
+  - Storage
+  links:
+  - name: IBM Spectrum Fusion Docs
+    url: https://www.ibm.com/docs/en/spectrum-fusion/2.7
+  maintainers:
+  - name: IBM
+  maturity: alpha
+  provider:
+    name: IBM
+    url: ibm.com
+  relatedImages:
+  - image: registry.marketplace.redhat.com/cp/bnr/guardian-application-service@sha256:5b0e0aadda5a2975831bc012129b0521062fc7cc5f9d58ff701dc4d7de30f794
+    name: application-service:2.14.0
+  - image: registry.marketplace.redhat.com/cp/bnr/guardian-backup-location@sha256:f97b8c07217a88417cc6879c8f22b4b9aeb8ab6ee5b5f5ac5fa5d8bda6d1e16e
+    name: backup-location:2.14.0
+  - image: registry.marketplace.redhat.com/cp/bnr/guardian-backup-policy@sha256:3e2b87d7700c744e3a679ea38ef3edf7b60f0882a7040befc506a594cf04367d
+    name: backup-policy:2.14.0
+  - image: registry.marketplace.redhat.com/cp/bnr/guardian-backup-service@sha256:9113bcdc37f891638113f70a6c28a2feee4feba4c7788f6eccce892caff42c64
+    name: backup-service:2.14.0
+  - image: registry.marketplace.redhat.com/cp/bnr/guardian-job-manager@sha256:f65fce184e45c5229a3720ba4b937d7750b9849f64d15cbfb8c14c78d1c9acfe
+    name: job-manager:2.14.0
+  - image: registry.marketplace.redhat.com/cp/bnr/guardian-transaction-manager@sha256:62099866eff4b4c16dae4d32d0b2ed3427e6eece8cff3bc5b5176c9ca5cd51d4
+    name: transaction-manager:2.14.0
+  - image: registry.marketplace.redhat.com/cpopen/guardian-datamover@sha256:dae1aa7465152b377060c8cd28ee1f03338d5a9552405f38a14079eec7401711
+    name: guardian-datamover:2.14.0
+  - image: registry.marketplace.redhat.com/cp/bnr/guardian-kubevirt-velero-plugin@sha256:f8c2464406fc256f3b9340409294349ff36a99acb69337c0c0a4776bb8aecdb5
+    name: guardian-kubevirt-velero-plugin:2.14.0
+  - image: registry.marketplace.redhat.com/cp/bnr/scaleable-kafka-bridge@sha256:3456a39f16416de06748972f094a08e7890c6ceff064c98053454fe41ffcc515
+    name: scaleable-kafka-bridge:2.14.0-latest
+  - image: registry.marketplace.redhat.com/cp/bnr/fbr-velero@sha256:f41ba61c3107f11753e83071cc2e991206e5ff0bec23333b4713c7145157b20d
+    name: fbr-velero:2.14.0
+  - image: registry.marketplace.redhat.com/cp/bnr/fbr-velero15@sha256:b1ef15bddbad6b3d762dd0467987f00c65b799e07ac00d21979354fc9b43ee6e
+    name: fbr-velero15:2.14.0
+  - image: registry.marketplace.redhat.com/cpopen/guardian-dm-operator@sha256:39cb8714c0bdc2a50aff4db61bfd1f79ae244fbf8e609d53f4ca472c41d71fa7
+    name: dm-operator:2.14.0
+  - image: registry.marketplace.redhat.com/cpopen/guardian-dp-operator@sha256:ede79a67134b40ed48220edb0b6c1fb6171e68bf68cca0a78165cb96a4812cc3
+    name: dp-operator:2.14.0
+  - image: registry.marketplace.redhat.com/cpopen/idp-agent-operator@sha256:533fc8ada7dd5e44634ce27dbeabb6f168b8ed575fe0687238df193866e75445
+    name: agent-operator:2.14.0
+  - image: registry.marketplace.redhat.com/cpopen/idp-server-operator@sha256:138c8e773063020cd12047bc3f0ee32be07c8e5b02c839a81fda92b8364209ff
+    name: server-operator:2.14.0
+  - image: registry.marketplace.redhat.com/cpopen/guardian-mongo-operator@sha256:1e004af1021b253dabb07bad7cfbafdd7baa13ee655e093c8d6f012487caf3c6
+    name: mongo-operator:2.14.0
+  - image: registry.marketplace.redhat.com/cpopen/guardian-redis-operator@sha256:1a5f081a0f4a94c1ab6f90f356bfef51ee57f5972ae7a72eebb61f83402da621
+    name: redis-operator:2.14.0
+  - image: registry.marketplace.redhat.com/cpopen/guardian-dm-operator-bundle@sha256:1ed948fb95c0e1494eef9785d56c62edff48fdcd587e784f602c1b1145f5d16b
+    name: dm-operator-bundle:2.14.0
+  - image: registry.marketplace.redhat.com/cpopen/guardian-dp-operator-bundle@sha256:185fe11dfc7a1e65178d62f93af3a67ed2b86cf91ee92a8c9184ba740ee1744d
+    name: dp-operator-bundle:2.14.0
+  - image: registry.marketplace.redhat.com/cpopen/idp-agent-operator-bundle@sha256:851c7060b756784611ecc9db39087ac807f2b2f60f5b180ec616db0a04b5edad
+    name: agent-operator-bundle:2.14.0
+  - image: registry.marketplace.redhat.com/cpopen/guardian-mongo-operator-bundle@sha256:407ee5763f104540321e2b0e60c45ddbf9ba94b2c0d4543c50835b5a23212df7
+    name: mongo-operator-bundle:2.14.0
+  - image: registry.marketplace.redhat.com/cpopen/guardian-redis-operator-bundle@sha256:e829a6351d80f46f9523cb0c6d3b0d5713f7506b4cf187dcfbbd67e79557e397
+    name: redis-operator-bundle:2.14.0
+  - image: registry.marketplace.redhat.com/cp/bnr/fbr-mongo@sha256:bcd2b0225cf479eda05cab8d32b361f1e36c6909288c8cd6ad19f10ba87eada9
+    name: fbr-mongo:2.14.0
+  - image: registry.marketplace.redhat.com/cpopen/fbr-valkey@sha256:beec53c2a71859331c81cba4f307f5bb65a54bc9098c0a0719beb734bd5ef295
+    name: fbr-valkey:2.14.0-latest
+  - image: quay.io/minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e
+    name: minio:RELEASE.2025-09-07T16-13-09Z
+  - image: registry.marketplace.redhat.com/cp/bnr/fbr-minio@sha256:326f7e5bc67a97c8cba3efa069710d49b5ceee16ad3305fe53f68dc1300305e1
+    name: minio:RELEASE.2025-09-07T16-13-09Z-s390x
+  - image: registry.redhat.io/openshift4/ose-kube-rbac-proxy-rhel9@sha256:ee742e7baa8bcbbfccf79abcf15d22347d14f280eafaf22c42cef71051b10fba
+    name: ose-kube-rbac-proxy-rhel9:v4.18.0-202507081733.p0.g526498a.assembly.stream.el9
+  - name: ''
+    image: ''
+  version: 2.14.0-20260630150158

@@ -1,0 +1,690 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.18.0
+  creationTimestamp: null
+  name: dataprotectionservers.dataprotectionserver.idp.ibm.com
+spec:
+  group: dataprotectionserver.idp.ibm.com
+  names:
+    kind: DataProtectionServer
+    listKind: DataProtectionServerList
+    plural: dataprotectionservers
+    singular: dataprotectionserver
+  scope: Namespaced
+  versions:
+    - name: v1
+      schema:
+        openAPIV3Schema:
+          description: DataProtectionServer is the Schema for the dataprotectionservers API. Refer to the documentation for deploying IBM Spectrum Fusion and to the Fusion License agreement. This product is not deployable standalone and it is part of the LICCR already accepted.
+          properties:
+            apiVersion:
+              description: |-
+                APIVersion defines the versioned schema of this representation of an object.
+                Servers should convert recognized schemas to the latest internal value, and
+                may reject unrecognized values.
+                More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+              type: string
+            kind:
+              description: |-
+                Kind is a string value representing the REST resource this object represents.
+                Servers may infer this from the endpoint the client submits requests to.
+                Cannot be updated.
+                In CamelCase.
+                More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+              type: string
+            metadata:
+              type: object
+            spec:
+              description: Spec defines the desired state of DataProtectionServer.
+              properties:
+                applicationService:
+                  description: ApplicationService contains the applicationservice configuration.
+                  properties:
+                    connection:
+                      description: Connection contains the application service connection configuration.
+                      properties:
+                        host:
+                          default: applicationsvc-service
+                          description: Host specifies the application service address.
+                          type: string
+                        port:
+                          default: "9443"
+                          description: Port specifies the application service port.
+                          type: string
+                      type: object
+                  type: object
+                backupLocation:
+                  description: BackupLocation contains the backup-location service configuration.
+                  properties:
+                    connection:
+                      description: Connection contains the backup-location connection configuration.
+                      properties:
+                        host:
+                          default: backup-location-service
+                          description: Host specifies the backup location service address.
+                          type: string
+                        port:
+                          default: "9443"
+                          description: Port specifies the backup location service port.
+                          type: string
+                      type: object
+                    settings:
+                      description: Settings contains the backup-location settings.
+                      properties:
+                        softDeleteRetentionDays:
+                          default: "30"
+                          description: SoftDeleteRetentionDays specifies the number of soft delete retention days.
+                          type: string
+                        softDeleteSleepHours:
+                          default: "6"
+                          description: SoftDeleteSleepHours specifies the number of soft delete sleep hours.
+                          type: string
+                      type: object
+                  type: object
+                backupPolicy:
+                  description: BackupPolicy contains the backup-policy service configuration.
+                  properties:
+                    connection:
+                      description: Connection contains the backup policy connection configuration.
+                      properties:
+                        host:
+                          default: backuppolicy-service
+                          description: Host specifies the backup policy service host.
+                          type: string
+                        port:
+                          default: "9443"
+                          description: Port specifies the backup policy service port.
+                          type: string
+                      type: object
+                  type: object
+                backupService:
+                  description: BackupService contains the backup-service configuration.
+                  properties:
+                    connection:
+                      description: Connection contains the backup-service connection configuration.
+                      properties:
+                        host:
+                          default: backup-service
+                          description: Host specifies the backup service address.
+                          type: string
+                        port:
+                          default: "9443"
+                          description: Port specifies the backup service port.
+                          type: string
+                      type: object
+                  type: object
+                creator:
+                  default: User
+                  description: Creator specifies the creator of the resource.
+                  type: string
+                doInstall:
+                  default: false
+                  description: DoInstall indicates whether to install the data protection server.
+                  type: boolean
+                jobManager:
+                  description: JobManager contains the job-manager service configuration.
+                  properties:
+                    connection:
+                      description: Connection contains the job-manager service connection configuration.
+                      properties:
+                        host:
+                          default: job-manager-service
+                          description: Host specifies the job-manager service address.
+                          type: string
+                        port:
+                          default: "9443"
+                          description: Port specifies the job manager service port.
+                          type: string
+                      type: object
+                  type: object
+                kafka:
+                  description: Kafka contains the Kafka service configuration.
+                  properties:
+                    properties:
+                      additionalProperties:
+                        type: string
+                      default:
+                        message.max.bytes: "5242880"
+                      description: Properties specifies the Kafka properties for the application connections.
+                      type: object
+                  type: object
+                license:
+                  description: License contains the license acceptance information.
+                  properties:
+                    accept:
+                      description: Accept indicates whether the license is accepted.
+                      type: boolean
+                  type: object
+                storageClass:
+                  description: StorageClass specifies the storage class to use for PersistentVolumeClaims used with mongodb and redis clusters.
+                  type: string
+                triggerUpgrade:
+                  default: false
+                  description: TriggerUpgrade indicates whether to start an upgrade to a new version.
+                  type: boolean
+              type: object
+            status:
+              description: Status defines the observed state of DataProtectionServer.
+              properties:
+                consoleURL:
+                  default: /backupAndRestore/overview
+                  description: ConsoleURL specifies the console URL.
+                  type: string
+                health:
+                  description: Health contains the overall health status.
+                  type: string
+                healthReadinessStatus:
+                  description: UpgradeReadinessStatus contains the upgrade readiness status.
+                  items:
+                    type: string
+                  type: array
+                healthStatuses:
+                  description: HealthStatuses contains the health statuses of all services.
+                  items:
+                    description: DataProtectionServerHealthStatus defines health status.
+                    properties:
+                      messages:
+                        description: DataProtectionServerMessages contains health status messages.
+                        items:
+                          description: DataProtectionServerMessages defines message details.
+                          properties:
+                            message:
+                              description: Message specifies the message text.
+                              type: string
+                            messageArgs:
+                              description: MessageArgs contains the message arguments.
+                              items:
+                                type: string
+                              type: array
+                            messageCode:
+                              description: MessageCode specifies the message code in the documentation.
+                              type: string
+                            messageType:
+                              description: MessageType specifies the message type.
+                              type: string
+                          type: object
+                        type: array
+                      serviceName:
+                        description: ServiceName specifies the service name.
+                        type: string
+                      status:
+                        default: NA
+                        description: Status specifies the health status of the data protection server.
+                        type: string
+                    type: object
+                  type: array
+                installStatus:
+                  description: InstallStatus contains the installation status.
+                  properties:
+                    messages:
+                      description: DataProtectionServerMessages contains messages related to info, warnings, and errors of the installation.
+                      items:
+                        description: DataProtectionServerMessages defines message details.
+                        properties:
+                          message:
+                            description: Message specifies the message text.
+                            type: string
+                          messageArgs:
+                            description: MessageArgs contains the message arguments.
+                            items:
+                              type: string
+                            type: array
+                          messageCode:
+                            description: MessageCode specifies the message code in the documentation.
+                            type: string
+                          messageType:
+                            description: MessageType specifies the message type.
+                            type: string
+                        type: object
+                      type: array
+                    progressPercentage:
+                      default: 0
+                      description: ProgressPercentage specifies the installation progress percentage.
+                      type: integer
+                    retryOnFailure:
+                      default: false
+                      description: RetryOnFailure indicates whether to retry the install on failure.
+                      type: boolean
+                    status:
+                      description: Status specifies the installation status.
+                      type: string
+                  type: object
+                installedVersion:
+                  description: InstalledVersion specifies the currently installed version.
+                  type: string
+                upgradeInProgress:
+                  default: false
+                  description: UpgradeInProgress indicates whether an upgrade is in progress.
+                  type: boolean
+                upgradeMonitoringStatus:
+                  description: UpgradeMonitoringStatus contains the upgrade monitoring status.
+                  properties:
+                    overallProgressPercentage:
+                      description: OverallProgressPercentage specifies the overall progress percentage.
+                      type: integer
+                    upgradeStages:
+                      description: UpgradeStages contains the list of upgrade stages.
+                      items:
+                        description: UpgradeStage represents a single upgrade stage.
+                        properties:
+                          stageUpgradeDetails:
+                            description: StageUpgradeDetails contains the stage upgrade details.
+                            items:
+                              description: NLSMessage represents a translateable message, containing message key, and message Args
+                              properties:
+                                message:
+                                  description: the english message for use in CR, command line.
+                                  type: string
+                                messageArgs:
+                                  description: the nls message dynamic arguments.
+                                  items:
+                                    type: string
+                                  type: array
+                                messageCode:
+                                  description: the nls message key to be looked up.
+                                  type: string
+                                messageType:
+                                  default: INFO
+                                  description: the type of message, INFO, ERROR or WARNING. Default to INFO
+                                  type: string
+                                noRedirection:
+                                  default: false
+                                  description: NoRedirection indicates whether a redirection link to KC will be generated for the messageCode specified. This is not related to the UIRedirections field
+                                  type: boolean
+                                uiRedirections:
+                                  description: list of redirection URIs which will generate a redirection link to either OCP or Fusion UI
+                                  items:
+                                    properties:
+                                      base:
+                                        description: Specifies the location where the user has to be redirected to
+                                        type: string
+                                      header:
+                                        description: Should store some information regarding where the redirection is supposed to happen
+                                        type: string
+                                      uri:
+                                        description: Relative url to the Base specified
+                                        type: string
+                                    type: object
+                                  type: array
+                              required:
+                                - message
+                                - messageCode
+                                - messageType
+                              type: object
+                            type: array
+                          upgradStagePercentage:
+                            description: UpgradStagePercentage specifies the upgrade stage percentage.
+                            type: integer
+                          upgradeDependencyDetails:
+                            description: UpgradeDependencyDetails contains the upgrade dependency details.
+                            items:
+                              description: ProgressBarData contains progress bar data.
+                              properties:
+                                completedCount:
+                                  description: CompletedCount specifies the count of objects that have been deployed.
+                                  type: integer
+                                namespace:
+                                  description: Namespace specifies the namespace of the installation.
+                                  type: string
+                                progressBarMessage:
+                                  description: ProgressBarMessage specifies the progress bar message.
+                                  properties:
+                                    message:
+                                      description: the english message for use in CR, command line.
+                                      type: string
+                                    messageArgs:
+                                      description: the nls message dynamic arguments.
+                                      items:
+                                        type: string
+                                      type: array
+                                    messageCode:
+                                      description: the nls message key to be looked up.
+                                      type: string
+                                    messageType:
+                                      default: INFO
+                                      description: the type of message, INFO, ERROR or WARNING. Default to INFO
+                                      type: string
+                                    noRedirection:
+                                      default: false
+                                      description: NoRedirection indicates whether a redirection link to KC will be generated for the messageCode specified. This is not related to the UIRedirections field
+                                      type: boolean
+                                    uiRedirections:
+                                      description: list of redirection URIs which will generate a redirection link to either OCP or Fusion UI
+                                      items:
+                                        properties:
+                                          base:
+                                            description: Specifies the location where the user has to be redirected to
+                                            type: string
+                                          header:
+                                            description: Should store some information regarding where the redirection is supposed to happen
+                                            type: string
+                                          uri:
+                                            description: Relative url to the Base specified
+                                            type: string
+                                        type: object
+                                      type: array
+                                  required:
+                                    - message
+                                    - messageCode
+                                    - messageType
+                                  type: object
+                                totalCount:
+                                  description: TotalCount specifies the total count of objects to be deployed.
+                                  type: integer
+                                type:
+                                  description: Deprecated.
+                                  type: string
+                              type: object
+                            type: array
+                          upgradeStageName:
+                            description: UpgradeStageName specifies the upgrade stage name.
+                            properties:
+                              message:
+                                description: the english message for use in CR, command line.
+                                type: string
+                              messageArgs:
+                                description: the nls message dynamic arguments.
+                                items:
+                                  type: string
+                                type: array
+                              messageCode:
+                                description: the nls message key to be looked up.
+                                type: string
+                              messageType:
+                                default: INFO
+                                description: the type of message, INFO, ERROR or WARNING. Default to INFO
+                                type: string
+                              noRedirection:
+                                default: false
+                                description: NoRedirection indicates whether a redirection link to KC will be generated for the messageCode specified. This is not related to the UIRedirections field
+                                type: boolean
+                              uiRedirections:
+                                description: list of redirection URIs which will generate a redirection link to either OCP or Fusion UI
+                                items:
+                                  properties:
+                                    base:
+                                      description: Specifies the location where the user has to be redirected to
+                                      type: string
+                                    header:
+                                      description: Should store some information regarding where the redirection is supposed to happen
+                                      type: string
+                                    uri:
+                                      description: Relative url to the Base specified
+                                      type: string
+                                  type: object
+                                type: array
+                            required:
+                              - message
+                              - messageCode
+                              - messageType
+                            type: object
+                          upgradeStageStatus:
+                            description: UpgradeStageStatus specifies the upgrade stage status.
+                            type: string
+                          upgradeableComponents:
+                            description: UpgradeableComponents contains the list of upgradeable components.
+                            items:
+                              description: UpgradeableComponent represents a component that can be upgraded.
+                              properties:
+                                UpgradeableComponentName:
+                                  description: UpgradeableComponentName specifies the upgradeable component name.
+                                  properties:
+                                    message:
+                                      description: the english message for use in CR, command line.
+                                      type: string
+                                    messageArgs:
+                                      description: the nls message dynamic arguments.
+                                      items:
+                                        type: string
+                                      type: array
+                                    messageCode:
+                                      description: the nls message key to be looked up.
+                                      type: string
+                                    messageType:
+                                      default: INFO
+                                      description: the type of message, INFO, ERROR or WARNING. Default to INFO
+                                      type: string
+                                    noRedirection:
+                                      default: false
+                                      description: NoRedirection indicates whether a redirection link to KC will be generated for the messageCode specified. This is not related to the UIRedirections field
+                                      type: boolean
+                                    uiRedirections:
+                                      description: list of redirection URIs which will generate a redirection link to either OCP or Fusion UI
+                                      items:
+                                        properties:
+                                          base:
+                                            description: Specifies the location where the user has to be redirected to
+                                            type: string
+                                          header:
+                                            description: Should store some information regarding where the redirection is supposed to happen
+                                            type: string
+                                          uri:
+                                            description: Relative url to the Base specified
+                                            type: string
+                                        type: object
+                                      type: array
+                                  required:
+                                    - message
+                                    - messageCode
+                                    - messageType
+                                  type: object
+                                componentUpgradeDetails:
+                                  description: ComponentUpgradeDetails contains the component upgrade details.
+                                  items:
+                                    description: NLSMessage represents a translateable message, containing message key, and message Args
+                                    properties:
+                                      message:
+                                        description: the english message for use in CR, command line.
+                                        type: string
+                                      messageArgs:
+                                        description: the nls message dynamic arguments.
+                                        items:
+                                          type: string
+                                        type: array
+                                      messageCode:
+                                        description: the nls message key to be looked up.
+                                        type: string
+                                      messageType:
+                                        default: INFO
+                                        description: the type of message, INFO, ERROR or WARNING. Default to INFO
+                                        type: string
+                                      noRedirection:
+                                        default: false
+                                        description: NoRedirection indicates whether a redirection link to KC will be generated for the messageCode specified. This is not related to the UIRedirections field
+                                        type: boolean
+                                      uiRedirections:
+                                        description: list of redirection URIs which will generate a redirection link to either OCP or Fusion UI
+                                        items:
+                                          properties:
+                                            base:
+                                              description: Specifies the location where the user has to be redirected to
+                                              type: string
+                                            header:
+                                              description: Should store some information regarding where the redirection is supposed to happen
+                                              type: string
+                                            uri:
+                                              description: Relative url to the Base specified
+                                              type: string
+                                          type: object
+                                        type: array
+                                    required:
+                                      - message
+                                      - messageCode
+                                      - messageType
+                                    type: object
+                                  type: array
+                                upgradeDependencyDetails:
+                                  description: UpgradeDependencyDetails contains the upgrade dependency details.
+                                  items:
+                                    description: ProgressBarData contains progress bar data.
+                                    properties:
+                                      completedCount:
+                                        description: CompletedCount specifies the count of objects that have been deployed.
+                                        type: integer
+                                      namespace:
+                                        description: Namespace specifies the namespace of the installation.
+                                        type: string
+                                      progressBarMessage:
+                                        description: ProgressBarMessage specifies the progress bar message.
+                                        properties:
+                                          message:
+                                            description: the english message for use in CR, command line.
+                                            type: string
+                                          messageArgs:
+                                            description: the nls message dynamic arguments.
+                                            items:
+                                              type: string
+                                            type: array
+                                          messageCode:
+                                            description: the nls message key to be looked up.
+                                            type: string
+                                          messageType:
+                                            default: INFO
+                                            description: the type of message, INFO, ERROR or WARNING. Default to INFO
+                                            type: string
+                                          noRedirection:
+                                            default: false
+                                            description: NoRedirection indicates whether a redirection link to KC will be generated for the messageCode specified. This is not related to the UIRedirections field
+                                            type: boolean
+                                          uiRedirections:
+                                            description: list of redirection URIs which will generate a redirection link to either OCP or Fusion UI
+                                            items:
+                                              properties:
+                                                base:
+                                                  description: Specifies the location where the user has to be redirected to
+                                                  type: string
+                                                header:
+                                                  description: Should store some information regarding where the redirection is supposed to happen
+                                                  type: string
+                                                uri:
+                                                  description: Relative url to the Base specified
+                                                  type: string
+                                              type: object
+                                            type: array
+                                        required:
+                                          - message
+                                          - messageCode
+                                          - messageType
+                                        type: object
+                                      totalCount:
+                                        description: TotalCount specifies the total count of objects to be deployed.
+                                        type: integer
+                                      type:
+                                        description: Deprecated.
+                                        type: string
+                                    type: object
+                                  type: array
+                                upgradeableComponentStatus:
+                                  description: UpgradeableComponentStatus specifies the upgradeable component status.
+                                  type: string
+                              type: object
+                            type: array
+                        type: object
+                      type: array
+                    upgradeStatus:
+                      description: UpgradeStatus specifies the upgrade status.
+                      type: string
+                  type: object
+                upgradeRequired:
+                  default: false
+                  description: UpgradeRequired indicates whether an upgrade is required to reach the data protection server install version.
+                  type: boolean
+                upgradeStatus:
+                  description: UpgradeStatus contains the in-progress upgrade status. Deprecated. Use UpgradeMonitoringStatus instead.
+                  properties:
+                    NLSMessage:
+                      description: Messages contains NLS messages.
+                      items:
+                        description: NLSMessage represents a translateable message, containing message key, and message Args
+                        properties:
+                          message:
+                            description: the english message for use in CR, command line.
+                            type: string
+                          messageArgs:
+                            description: the nls message dynamic arguments.
+                            items:
+                              type: string
+                            type: array
+                          messageCode:
+                            description: the nls message key to be looked up.
+                            type: string
+                          messageType:
+                            default: INFO
+                            description: the type of message, INFO, ERROR or WARNING. Default to INFO
+                            type: string
+                          noRedirection:
+                            default: false
+                            description: NoRedirection indicates whether a redirection link to KC will be generated for the messageCode specified. This is not related to the UIRedirections field
+                            type: boolean
+                          uiRedirections:
+                            description: list of redirection URIs which will generate a redirection link to either OCP or Fusion UI
+                            items:
+                              properties:
+                                base:
+                                  description: Specifies the location where the user has to be redirected to
+                                  type: string
+                                header:
+                                  description: Should store some information regarding where the redirection is supposed to happen
+                                  type: string
+                                uri:
+                                  description: Relative url to the Base specified
+                                  type: string
+                              type: object
+                            type: array
+                        required:
+                          - message
+                          - messageCode
+                          - messageType
+                        type: object
+                      type: array
+                    messages:
+                      description: DataProtectionServerMessages contains upgrade messages.
+                      items:
+                        description: DataProtectionServerMessages defines message details.
+                        properties:
+                          message:
+                            description: Message specifies the message text.
+                            type: string
+                          messageArgs:
+                            description: MessageArgs contains the message arguments.
+                            items:
+                              type: string
+                            type: array
+                          messageCode:
+                            description: MessageCode specifies the message code in the documentation.
+                            type: string
+                          messageType:
+                            description: MessageType specifies the message type.
+                            type: string
+                        type: object
+                      type: array
+                    progressPercentage:
+                      default: 0
+                      description: ProgressPercentage specifies the upgrade progress percentage.
+                      format: int64
+                      type: integer
+                    retryOnFailure:
+                      default: false
+                      description: RetryOnFailure indicates whether to retry on failure.
+                      type: boolean
+                    status:
+                      description: Status specifies the upgrade status.
+                      type: string
+                  type: object
+                upgradeVersionAvailable:
+                  description: UpgradeVersionAvailable specifies the available upgrade version.
+                  type: string
+              type: object
+          type: object
+      served: true
+      storage: true
+      subresources:
+        status: {}
+status:
+  acceptedNames:
+    kind: ""
+    plural: ""
+  conditions: null
+  storedVersions: null
