@@ -1,0 +1,215 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.18.0
+  creationTimestamp: null
+  name: policyassignments.data-protection.isf.ibm.com
+spec:
+  group: data-protection.isf.ibm.com
+  names:
+    categories:
+    - isf
+    kind: PolicyAssignment
+    listKind: PolicyAssignmentList
+    plural: policyassignments
+    shortNames:
+    - fpa
+    singular: policyassignment
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .spec.appCluster
+      name: Cluster
+      type: string
+    - jsonPath: .spec.application
+      name: Application
+      type: string
+    - jsonPath: .spec.backupPolicy
+      name: BackupPolicy
+      type: string
+    - jsonPath: .spec.recipe.name
+      name: Recipe
+      type: string
+    - jsonPath: .spec.recipe.namespace
+      name: RecipeNameSpace
+      type: string
+    - jsonPath: .status.phase
+      name: Phase
+      type: string
+    - jsonPath: .status.lastBackupTimestamp
+      name: LastBackupTimestamp
+      type: date
+    - jsonPath: .status.capacity
+      name: Capacity
+      type: string
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: 'PolicyAssignment is the Schema for the PolicyAssignment API.
+          Documentation for deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5. License
+          information: https://ibm.biz/BdbumJ. This product is not deployable standalone
+          and it is part of the LICCR already accepted'
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: Desired specification of the PolicyAssignment.
+            properties:
+              appCluster:
+                description: Cluster object name where the Application object resides,
+                  applicable only for spoke applications, do not specify for hub applications.
+                type: string
+              application:
+                description: Name of Application. Application resources are in the
+                  namespace of the Fusion install.
+                type: string
+              backupPolicy:
+                description: |-
+                  Name of the BackupPolicy. By default, namespace is assumed to be the namespace of the BackupPolicy.
+
+                  If BackupPolicy is in another namespace, add the namespace as a prefix with the following format: "<namespace>/<BackupPolicy name>".
+                type: string
+              recipe:
+                description: |-
+                  Full Namespaced and Group Version Kind Reference to the Recipe.
+
+                  If no Recipe is set in the Backup or PolicyAssignment:
+                  A default Recipe will be executed consisting of all resources and PersistentVolumeClaims in the Application included namespaces without cluster-scoped objects non-essential to the namespace and volumes.
+                properties:
+                  apiVersion:
+                    description: |-
+                      APIVersion defines the versioned schema of this representation of an object.
+                      Servers should convert recognized schemas to the latest internal value, and
+                      may reject unrecognized values.
+                      More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+                    type: string
+                  kind:
+                    description: |-
+                      Kind is a string value representing the REST resource this object represents.
+                      Servers may infer this from the endpoint the client submits requests to.
+                      Cannot be updated.
+                      In CamelCase.
+                      More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+                    type: string
+                  name:
+                    description: Name of the referenced Recipe.
+                    type: string
+                  namespace:
+                    description: |-
+                      Namespace of Recipe.
+
+                      if not specified, the namespace of the PolicyAssignment.
+                    type: string
+                required:
+                - name
+                type: object
+              runNow:
+                description: |-
+                  To run a Backup after creating this object set this field to true.
+                  Otherwise, the BackupPolicy schedule will determine when next to start a Backup.
+                type: boolean
+            required:
+            - application
+            - backupPolicy
+            - runNow
+            type: object
+          status:
+            description: Current status of the PolicyAssignment.
+            properties:
+              backups:
+                description: Number of backups that have been created as a result
+                  of this PolicyAssignment.
+                format: int32
+                type: integer
+              capacity:
+                description: Amount of data backed up from Applications in this PolicyAssignment
+                  in bytes.
+                format: int64
+                nullable: true
+                type: integer
+              lastBackupTimestamp:
+                description: |-
+                  Time of last backup.
+                  Timezone is UTC.
+                format: date-time
+                nullable: true
+                type: string
+              message:
+                description: Message indicates the current status of the PolicyAssignment.
+                properties:
+                  message:
+                    description: the english message for use in CR, command line.
+                    type: string
+                  messageArgs:
+                    description: the nls message dynamic arguments.
+                    items:
+                      type: string
+                    type: array
+                  messageCode:
+                    description: the nls message key to be looked up.
+                    type: string
+                  messageType:
+                    default: INFO
+                    description: the type of message, INFO, ERROR or WARNING. Default
+                      to INFO
+                    type: string
+                  noRedirection:
+                    default: false
+                    description: NoRedirection indicates whether a redirection link
+                      to KC will be generated for the messageCode specified. This
+                      is not related to the UIRedirections field
+                    type: boolean
+                  uiRedirections:
+                    description: list of redirection URIs which will generate a redirection
+                      link to either OCP or Fusion UI
+                    items:
+                      properties:
+                        base:
+                          description: Specifies the location where the user has to
+                            be redirected to
+                          type: string
+                        header:
+                          description: Should store some information regarding where
+                            the redirection is supposed to happen
+                          type: string
+                        uri:
+                          description: Relative url to the Base specified
+                          type: string
+                      type: object
+                    type: array
+                required:
+                - message
+                - messageCode
+                - messageType
+                type: object
+              phase:
+                description: Status of the PolicyAssignment.
+                type: string
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+status:
+  acceptedNames:
+    kind: ""
+    plural: ""
+  conditions: null
+  storedVersions: null

@@ -1,0 +1,77 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  labels:
+    app: isf-telemetry
+  name: isf-prereq-operator-isf-prereq-operator-rules
+spec:
+  groups:
+  - interval: 30s
+    name: fusion_install_pwd_rotation_recording_rules
+    rules:
+    - expr: |
+        sum(fusion_install_pwd_rotation_total{result="failure"})
+      record: fusion_install_pwd_rotation:failures_sum
+    - expr: |
+        sum(fusion_install_pwd_rotation_total{result="success"})
+      record: fusion_install_pwd_rotation:successes_sum
+    - expr: |
+        count(fusion_install_pwd_rotation_current_error_code == 1)
+      record: fusion_install_pwd_rotation:assets_in_error_count
+  - interval: 30s
+    name: fusion_install_node_provisioning_recording_rules
+    rules:
+    - expr: |
+        max(fusion_install_node_provisioning_substage_start_timestamp_seconds) by (serial_number, stage)
+        - min(fusion_install_node_provisioning_substage_start_timestamp_seconds) by (serial_number, stage)
+      record: fusion_install_node_provisioning:stage_duration_seconds
+    - expr: |
+        max(fusion_install_node_provisioning_substage_start_timestamp_seconds) by (serial_number)
+        - min(fusion_install_node_provisioning_substage_start_timestamp_seconds) by (serial_number)
+      record: fusion_install_node_provisioning:total_duration_seconds
+    - expr: |
+        sum(fusion_install_node_provisioning_stage_status{state="failed"}) by (serial_number)
+      record: fusion_install_node_provisioning:stages_failed_count
+  - interval: 30s
+    name: fusion_install_node_provisioning_alerts
+    rules:
+    - alert: FusionInstallNodeProvisioningTooSlow
+      annotations:
+        description: Node {{ $labels.serial_number }} has been provisioning for {{
+          $value }}s ({{ humanizeDuration $value }})
+        runbook_url: https://ibm.com/docs/fusion/runbooks/node-provisioning-slow
+        summary: Node provisioning taking longer than 1 hour
+      expr: |
+        fusion_install_node_provisioning:total_duration_seconds > 3600
+      for: 5m
+      labels:
+        category: performance
+        component: isf-prereq-operator
+        severity: warning
+    - alert: FusionInstallNodeProvisioningStageStuck
+      annotations:
+        description: Node {{ $labels.serial_number }} stage {{ $labels.stage }} substage
+          {{ $labels.substage }} has been running for {{ humanizeDuration $value }}s
+        runbook_url: https://ibm.com/docs/fusion/runbooks/node-provisioning-stuck
+        summary: Provisioning stage stuck for over 30 minutes
+      expr: |
+        (time() - fusion_install_node_provisioning_substage_start_timestamp_seconds) > 1800
+        and fusion_install_node_provisioning_stage_status{state="in_progress"} == 1
+      for: 5m
+      labels:
+        category: performance
+        component: isf-prereq-operator
+        severity: warning
+    - alert: FusionInstallNodeProvisioningStageFailed
+      annotations:
+        description: Node {{ $labels.serial_number }} stage {{ $labels.stage }} has
+          failed. Check operator logs for details.
+        runbook_url: https://ibm.com/docs/fusion/runbooks/node-provisioning-failed
+        summary: Node provisioning stage failed
+      expr: |
+        fusion_install_node_provisioning_stage_status{state="failed"} == 1
+      for: 1m
+      labels:
+        category: failure
+        component: isf-prereq-operator
+        severity: critical

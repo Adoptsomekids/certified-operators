@@ -1,0 +1,620 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.18.0
+  creationTimestamp: null
+  name: recipes.spp-data-protection.isf.ibm.com
+spec:
+  group: spp-data-protection.isf.ibm.com
+  names:
+    categories:
+    - isf
+    kind: Recipe
+    listKind: RecipeList
+    plural: recipes
+    shortNames:
+    - frcpe
+    singular: recipe
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: string
+    - jsonPath: .metadata.labels['dp\.isf\.ibm\.com/parent-recipe']
+      name: Parent Recipe
+      type: string
+    - jsonPath: .metadata.labels['dp\.isf\.ibm\.com/parent-recipe-namespace']
+      name: Parent Recipe Namespace
+      type: string
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: |-
+          Recipe is the Schema for the recipes API. Documentation for deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5.
+          License information: https://ibm.biz/BdbumJ. This product is not deployable standalone and it is part of the LICCR already accepted
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: Desired specification of the Recipe.
+            properties:
+              appType:
+                description: Type of application the recipe is designed for. Unused.
+                type: string
+              groups:
+                description: |-
+                  Groups represent the set of objects and data nominated for backup and restore.
+                  Valid types of groups are resource and volume.
+                items:
+                  description: |-
+                    Groups defined in the recipe refine / narrow-down the scope of its parent groups defined in the
+                    Application. Recipe groups are always be associated to a parent group in Application -
+                    explicitly or implicitly. Recipe groups can be used in the context of backup and/or restore workflows
+                    orLabelSelector and labelSelector property state that they are mutually exclusive and cannot be both defined in the same group definition
+                  properties:
+                    backupRef:
+                      description: |-
+                        Name of the group to use during Restore with alternate resource selection.
+
+                        During Restore, this group's specifiers will apply to name of the group specified from the backup workflow.
+                        A subset or all of the objects associated with the backup reference group will be associated with this group via the group's data.
+
+                        There can be multiple groups with backup references during Restore that specify the same Backup group.
+
+                        Groups with this field are not valid during backup workflows.
+
+                        Example: If a backup workflow has a group named secretconfigs with includedResourceTypes secrets and configmaps, a group could specify only Secrets during restore workflows. The group would get a unique name, the backupRef would be secretconfigs, and includedResourceTypes would be secrets.
+                      type: string
+                    backupVolumes:
+                      default: fusion
+                      description: 'Determines the backup provider for volume to use:
+                        "velero" or "fusion".'
+                      enum:
+                      - velero
+                      - fusion
+                      type: string
+                    disableTransform:
+                      default: false
+                      description: |-
+                        Whether to transform resources during restore.
+
+                        This can be used to modify fields before restoring an object. This is required to change fields in objects that are immutable after Restore.
+
+                        Defaults to false. When set to true, no transforms will take place.
+                        If Transform object is not found, this field will be ignored.
+                      type: boolean
+                    essential:
+                      description: |-
+                        How to handle a group execution failure.
+                        If set to false, a group failure will not be treated as a group failure unless the workflow is set to any-error.
+                        Defaults to true. if set to false, a failure will not end the workflow execution.
+                      type: boolean
+                    excludedNamespaces:
+                      description: |-
+                        List of namespace to exclude.
+                        Applies when the Application includedNamespaces has more than one namespace. Ignored otherwise.
+                      items:
+                        type: string
+                      type: array
+                    excludedResourceTypes:
+                      description: |-
+                        List of resource types to exclude.
+
+                        Exclusions are always evaluated after inclusion. If a resource type is in both includedResourceTypes and excludedResourceTypes, the type will be excluded.
+                        Defaults to no exclusions.
+                      items:
+                        type: string
+                      type: array
+                    ignoreNoResources:
+                      description: |-
+                        If includedResourceTypes or includeClusterResources is used, the workflow will validate if any objects of this type exist. If no objects of the type exist then the group execution is considered a failure.
+
+                        When true, missing matching resources do not fail the group.
+
+                        Enable this to allow for optional types.
+
+                        Only applicable to resource groups.
+                      type: boolean
+                    includeClusterResources:
+                      description: |-
+                        Whether to include any cluster-scoped resources. If nil or true, cluster-scoped resources are
+                        included if they are associated with the included namespace-scoped resources.
+                        Defaults include:
+                        - Namespace
+                        - ClusterRole
+                        - ClusterRoleBinding
+                        - SecurityContextConstraints of application Pods (OpenShift 4.22+)
+                      type: boolean
+                    includedNamespaces:
+                      description: List of namespaces to include. The namespaces must
+                        be a subset of the Application includedNamespaces.
+                      items:
+                        type: string
+                      type: array
+                    includedNamespacesByLabel:
+                      description: Selects namespaces by label the group should apply
+                        to.
+                      type: string
+                    includedResourceTypes:
+                      description: |-
+                        List of resource types to include.
+
+                        If ignoreNoResources is set to true, the group will not validate if all resources types are included in the group.
+
+                        Defaults to all resource types are included.
+                      items:
+                        type: string
+                      type: array
+                    labelSelector:
+                      description: |-
+                        Select items using a label selector string.
+                        Multiple selectors are treated as an AND operation, matching objects that only match all selectors.
+
+                        Defaults to matching all resources.
+                      type: string
+                    name:
+                      description: |-
+                        Name of the group.
+
+                        This name acts as the key during a workflow to trigger execution.
+                      type: string
+                    nameSelector:
+                      description: |-
+                        If specified, regex pattern to match a volume.
+
+                        Valid for volume groups only using backupVolumes with value fusion.
+                        Defaults to matching all volumes.
+                      type: string
+                    orLabelSelector:
+                      description: |-
+                        Select items using a label selector string.
+                        Multiple selectors are treated as an OR operation, matching objects that match ANY selector.
+                        Defaults to matching all resources.
+                      items:
+                        type: string
+                      type: array
+                    parent:
+                      description: |-
+                        Name of the parent group defined in the associated Application. Optional.
+
+                        If unspecified, the parent group is represented by the implicit default group of Application (implies the
+                        Application does not specify groups explicitly).
+                      type: string
+                    restoreOverwriteResources:
+                      description: |-
+                        Whether to overwrite resources during restore if the object already exists. Default to false.
+                        If true, the object will be rewritten to the extent allowed. Immutable fields cannot be overwritten.
+                        Use Transform object to modify resources with immutable fields before being created such as PersistentVolumeClaim.
+                      type: boolean
+                    restoreStatus:
+                      description: RestoreStatus restores status if set to all the
+                        includedResources specified. Specify '*' to restore all statuses
+                        for all objects.
+                      properties:
+                        excludedResources:
+                          description: |-
+                            List of resource types to exclude from status Restore.
+
+                            Exclusion is evaluated after inclusion. If a resource types is included in both includedResources and excludedResources the type is excluded.
+                          items:
+                            type: string
+                          type: array
+                        includedResources:
+                          description: List of resource types to include status during
+                            Restore. If unspecified, all resource types are included.
+                          items:
+                            type: string
+                          type: array
+                      type: object
+                    selectResource:
+                      description: |-
+                        Determines the resource type which the fields labelSelector and nameSelector apply to for selecting PVCs.
+
+                        When the value is pod, deployment, or statefulset. PersistentVolumeClaims are nominated based on the PersistentVolumeClaims attached to the resource rather than the PersistentVolumeClaim itself.
+
+                        Defaults to pvc. Valid for volume groups only.
+
+                        Example: If selectResource is statefulset. And NameSelector is mongodb*. All PersistentVolumeClaims attached to StatefulSets starting with mongodb* will be included in this group.
+                      enum:
+                      - pvc
+                      - pod
+                      - deployment
+                      - statefulset
+                      type: string
+                    type:
+                      description: |-
+                        Determines the type of group - volume data only, resources only.
+
+                        Resource group: Objects on the cluster.
+                        Volume group: PersistentVolumeClaims and the data on the volumes.
+
+                        Volumes are backed up using VolumeSnapshots. The provisioner of the nominated volumes must support VolumeSnapshot.
+                      enum:
+                      - volume
+                      - resource
+                      type: string
+                  required:
+                  - name
+                  - type
+                  type: object
+                type: array
+              hooks:
+                description: |-
+                  Hooks are actions to perform on the cluster during the workflow execution.
+                  Valid types of hooks are exec, scale, check, job, annotation, and label.
+
+                  Exec: Run a command inside a running a container.
+                  Scale: Scale object that supports the scale subresource and DaemonSets.
+                  Check: Check that a set of objects matches expected conditions.
+                  Job: Create a Job that has creates Pod to perform a task that is evaluated as pass/fail.
+                  Annotation: Add or remove an annotation from an object.
+                  Label: Add or remove a label from an object.
+                items:
+                  description: Hooks are actions to take during recipe processing
+                  properties:
+                    chks:
+                      description: |-
+                        Set of checks that the hook can apply.
+
+                        Valid for check hooks only. Required for check hooks.
+                      items:
+                        description: Operation to be invoked by the hook
+                        properties:
+                          condition:
+                            description: |-
+                              The condition to check for. Fields of an objects are evaluated in JSON Path format.
+                              Example: {.status.conditions[?(@.type=="Ready")].status} == "True"
+                              Valid operations are:
+                              - '==': Check if the values are equivalent
+                              - '!=': Check if the values are not equivalent
+                              - 'is': Check if a value is in a list or map JSON Path. Check if a field is set in an object.
+                              - 'is not': Check if a value is in a list or map pointed by JSON Path. Check if a field is not set in an object.
+                              Format is:
+                              value = JSON Path | integer | float | string
+                              operation = '==' | '!=' | 'in' | 'not in'
+                              evaluation = value, operation, value
+                            type: string
+                          name:
+                            description: Name of the check. Must be unique within
+                              the hook.
+                            type: string
+                          onError:
+                            default: fail
+                            description: |-
+                              If one of the operations (ops) in the Hook fail, this value controls the behavior of the remaining operations.
+
+                              Overrides onError of the controlling Hook for this particular check.
+
+                              fail (default): Do not execute any additional operations after the failure.
+                              continue: Execute the remaining operations in the Hook after the failure.
+                            enum:
+                            - fail
+                            - continue
+                            type: string
+                          timeout:
+                            default: 864000
+                            description: |-
+                              Length of time to wait for the condition to evaluate to true.
+
+                              Overrides the timeout of the controlling Hook.
+
+                              Defaults to 10 days.
+                            type: integer
+                        required:
+                        - name
+                        type: object
+                      type: array
+                    essential:
+                      description: Defaults to true, if set to false, a failure is
+                        not necessarily handled as a workflow failure on essential-error
+                        and full-error.
+                      type: boolean
+                    jobs:
+                      description: |-
+                        List of Job objects to execute.
+
+                        Valid only for JobHooks.
+                      items:
+                        description: Details of a Job
+                        properties:
+                          forceCreate:
+                            default: false
+                            description: |-
+                              Create the Job even if a Job already exists at the specified namespace/name. The existing Job will be removed mid-operation.
+
+                              Default to false.
+                            type: boolean
+                          inverseOp:
+                            description: |-
+                              Name of another operation that reverts the effect of this operation if the hook is considered a failure.
+
+                              Never executes if onError is set to continue.
+                            type: string
+                          name:
+                            description: Name of the job. Must be unique from list
+                              of available jobs.
+                            type: string
+                          onError:
+                            default: fail
+                            description: |-
+                              Default behavior in case of failing operations. Defaults to fail.
+
+                              Fail will consider the hook a failure if the operation fails.
+                              Continue will consider the hook a success even if the operation fails. This allows for optional hooks.
+
+                              This field is used to evaluate if the workflow is a success or failure.
+                            enum:
+                            - fail
+                            - continue
+                            type: string
+                          timeout:
+                            default: 864000
+                            description: |-
+                              Length of time to wait for the created Job to reach Completed state.
+
+                              Overrides the timeout of the controlling Hook.
+
+                              Defaults to 10 days.
+                            type: integer
+                        required:
+                        - name
+                        type: object
+                      type: array
+                    labelSelector:
+                      description: If specified, resource object needs to match this
+                        label selector.
+                      type: string
+                    name:
+                      description: Name of the hook. The name of each hook must be
+                        unique.
+                      type: string
+                    nameSelector:
+                      description: If specified, the regex must match the object name
+                        to match this expression.
+                      type: string
+                    namespace:
+                      description: |-
+                        Namespace of the hook to execute in.
+
+                        Leave unset for cluster-scoped objects.
+                      type: string
+                    onError:
+                      default: fail
+                      description: |-
+                        If one of the operations (ops) in the Hook fail, this value controls the behavior of the remaining operations.
+
+                        fail (default): Do not execute any additional operations after the failure.
+                        continue: Execute the remaining operations in the Hook after the failure.
+                      enum:
+                      - fail
+                      - continue
+                      type: string
+                    ops:
+                      description: |-
+                        Set of operations that the hook can be invoked to perform.
+
+                        Valid for exec hooks only. Required for exec hooks.
+                      items:
+                        description: Operation to be invoked by the exec hook
+                        properties:
+                          annotations:
+                            description: |-
+                              Comma separated annotations of form key1=value1,key2=value2. To delete annotation use syntax "key1-"
+                              Examples:  key1-,key2-  or  key1=,key2=  or  key1-,key2=  or  key1=value1,key2- etc.
+
+                              Valid for annotation hooks only. Required for annotation hooks.
+                            type: string
+                          command:
+                            description: |-
+                              The command to execute. The command should be a JSON document list where each field is a member of the command separated by whitespace.
+
+                              Example: ["/bin/bash", "-c", "echo 'This is pretest' > /tmp/cfg_map_pre.txt"]
+                            type: string
+                          container:
+                            description: The container where the command should be
+                              executed.
+                            type: string
+                          inverseOp:
+                            description: |-
+                              Name of another operation that reverts the effect of this operation (e.g. quiesce vs. unquiesce) on failure.
+
+                              Never executes if onError is set to continue.
+                            type: string
+                          labels:
+                            description: |-
+                              Comma separated labels of form key1=value1,key2=value2. To delete a label use syntax "key1-"
+                              Examples:  key1=value1,key2-  or  key1=value1,key2-,key3=value3  or  key1- etc.
+                              Valid for label hooks only. Required for label hooks.
+                            type: string
+                          name:
+                            description: Name of the operation. Must be unique within
+                              the hook.
+                            type: string
+                          onError:
+                            default: fail
+                            description: |-
+                              If one of the operations (ops) in the Hook fail, this value controls the behavior of the remaining operations.
+
+                              Overrides onError of the controlling Hook for this particular operation.
+
+                              fail (default): Do not execute any additional operations after the failure.
+                              continue: Execute the remaining operations in the Hook after the failure.
+                            enum:
+                            - fail
+                            - continue
+                            type: string
+                          overwrite:
+                            default: false
+                            description: |-
+                              Will override existing values.
+
+                              Default to false.
+
+                              Valid for label and annotation hooks only.
+                            type: boolean
+                          timeout:
+                            default: 864000
+                            description: |-
+                              Length of time to wait for the command to finish executing.
+
+                              If the timeout is reached and the operation is not finished, the operation is considered a failure.
+
+                              Defaults to 10 days.
+                            type: integer
+                        required:
+                        - name
+                        type: object
+                      type: array
+                    selectResource:
+                      description: |-
+                        Resource type to that a hook applies to.
+
+                        For exec hooks the valid values are pod, deployment, statefulset, job, and daemonset. Exec hook always run on containers. By specifying the controlling object, the exec hook will run on a Pod of the controlling object.
+                      type: string
+                    singlePodOnly:
+                      description: |-
+                        Boolean flag that indicates whether to execute the exec hook command on a single pod or on all pods that
+                        match the selector.
+
+                        Valid for only exec hooks.
+                      type: boolean
+                    skipHookIfNotPresent:
+                      description: |-
+                        Flag to skip the hook if no objects match the resource selection.
+
+                        Defaults to false.
+                      type: boolean
+                    timeout:
+                      default: 864000
+                      description: |-
+                        Default timeout in seconds for the hook to execute. If hook is not finished before the timeout, the hook is considered a failure.
+
+                        Defaults to 10 days.
+                      type: integer
+                    type:
+                      description: |-
+                        Type of hook. Hooks are actions to execute in the cluster.
+
+                        Exec: Run a command inside a running a container.
+                        Scale: Scale object that supports the scale subresource and DaemonSets.
+                        Check: Check that a set of objects matches expected conditions.
+                        Job: Create a Job that has creates Pod to perform a task that is evaluated as pass/fail.
+                        Annotation: Add or remove an annotation from an object.
+                        Label: Add or remove a label from an object.
+                      enum:
+                      - exec
+                      - scale
+                      - check
+                      - job
+                      - annotation
+                      - label
+                      type: string
+                  required:
+                  - name
+                  - type
+                  type: object
+                type: array
+              jobs:
+                description: |-
+                  Jobs are a set of inline Job objects to use with Hooks of type job.
+                  The Key should match the name of the Job Hook. The value is a Job object in JSON document format.
+
+                  If the string does not match the Job schema, the Job hook will fail. Ignored if a Job is defined inline of the Hook.
+                items:
+                  additionalProperties:
+                    type: string
+                  type: object
+                type: array
+              workflows:
+                description: |-
+                  Workflow is the sequence of actions to take.
+
+                  There are two valid workflows: backup, restore
+
+                  A backup workflow must be available during a Backup.
+                  A restore workflow must be available during a Restore.
+
+                  If no Recipe is provided during Restore, the restore workflow will be used upon Restore.
+                items:
+                  description: Workflow is the sequence of actions to take
+                  properties:
+                    failOn:
+                      default: any-error
+                      description: |-
+                        How to evaluate if the workflow succeeded or failed based on the individual group execution results:
+                        any-error (default): Fail if any group is considered a failure
+                        essential-error: Fail only if a group that is marked as essential is considered a failure
+                        full-error: Fail only if all groups failed.
+                      enum:
+                      - any-error
+                      - essential-error
+                      - full-error
+                      type: string
+                    name:
+                      description: |-
+                        Name of the workflow. Names "backup" and "restore" are reserved and implicitly used by default for backup or restore respectively.
+                        For Dynamic recipe this name could be any valid string.
+                      type: string
+                    priority:
+                      default: 0
+                      description: |-
+                        Based on this priority, determine the order the execution will proceed with parent/child recipes included.
+
+                        If the child recipe is also defined the same workflow, the execution will follow the priority order.
+
+                        Priority can be provided to the workflow to control execution order in resolving parent/child recipes..
+
+                        Defaults to 0. Highest allowed value is 1000000000. Lowest allowed value is  -2147483648.
+                      maximum: 1000000000
+                      minimum: -2147483648
+                      type: integer
+                    sequence:
+                      description: |-
+                        List of the names of groups or hooks, in the order in which they should be executed
+                        Format: <group|hook>: <group or hook name>[/<hook op>]
+                      items:
+                        additionalProperties:
+                          type: string
+                        type: object
+                      type: array
+                  required:
+                  - name
+                  - sequence
+                  type: object
+                type: array
+            required:
+            - appType
+            - groups
+            - workflows
+            type: object
+          status:
+            description: RecipeStatus defines the observed state of Recipe
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+status:
+  acceptedNames:
+    kind: ""
+    plural: ""
+  conditions: null
+  storedVersions: null

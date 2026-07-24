@@ -1,0 +1,397 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.16.5
+  creationTimestamp: null
+  name: healthmanagers.systemhealth.isf.ibm.com
+spec:
+  group: systemhealth.isf.ibm.com
+  names:
+    kind: HealthManager
+    listKind: HealthManagerList
+    plural: healthmanagers
+    singular: healthmanager
+  scope: Namespaced
+  versions:
+  - name: v1
+    schema:
+      openAPIV3Schema:
+        description: HealthManager is the Schema for the healthmanagers API
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: HealthManagerSpec defines the desired state of HealthManager
+            properties:
+              skipAMQCompatabilityCheck:
+                default: false
+                description: SkipAMQCompatabilityCheck indicates whether to skip the
+                  AMQ cross-namespace version check or not
+                type: boolean
+              skipBnrConfigCheck:
+                default: false
+                description: SkipBnrConfigCheck indicates whether to skip the B&R
+                  configuration check or not
+                type: boolean
+              skipBnrOLMJobsCheck:
+                default: false
+                description: SkipBnrOLMJobsCheck indicates whether to skip the BnR
+                  OLM jobs check or not
+                type: boolean
+              skipBnrServiceCheck:
+                default: false
+                description: SkipBnrServiceCheck indicates whether to skip the B&R
+                  check or not
+                type: boolean
+              skipCatSrcCheck:
+                default: false
+                description: SkipCatSrcCheck indicates whether to skip the catalog
+                  source health check or not
+                type: boolean
+              skipClusterOperatorCheck:
+                default: false
+                description: SkipClusterOperatorCheck indicates whether to skip the
+                  cluster operator health check or not
+                type: boolean
+              skipDNSResolutionCheck:
+                default: false
+                description: SkipDNSResolutionCheck indicates whether to skip the
+                  DNS resolution health check or not
+                type: boolean
+              skipFusionOperatorCheck:
+                default: false
+                description: SkipFusionOperatorCheck indicates whether to skip the
+                  Fusion operator health check or not
+                type: boolean
+              skipGDPUpgradeHealthCheck:
+                default: false
+                description: SkipGDPUpgradeHealthCheck indicates whether to skip the
+                  GDP upgrade health check or not
+                type: boolean
+              skipHealthCheck:
+                default: false
+                description: SkipHealthCheck indicates whether to skip the health
+                  checks or not
+                type: boolean
+              skipMCPCheck:
+                default: false
+                description: SkipMCPCheck indicates whether to skip the MCP status
+                  check or not
+                type: boolean
+              skipOADPCompatabilityCheck:
+                default: false
+                description: SkipOADPCompatabilityCheck indicates whether to skip
+                  the OADP cross-namespace version check or not
+                type: boolean
+              skipOCPUpgradeCheck:
+                default: false
+                description: SkipOCPUpgradeCheck indicates whether to skip the OCP
+                  upgrade health check or not
+                type: boolean
+              skipOLMJobsCheck:
+                default: false
+                description: SkipOLMJobsCheck indicates whether to skip the OLM jobs
+                  check or not
+                type: boolean
+              skipOLMPodsCheck:
+                default: false
+                description: SkipOLMPodsCheck indicates whether to skip the OLM pods
+                  health check or not
+                type: boolean
+              skipOpenshiftNodeHealthCheck:
+                default: false
+                description: SkipOpenshiftNodeHealthCheck indicates whether to skip
+                  the Openshift node health check or not
+                type: boolean
+              skipPDBHealthCheck:
+                default: false
+                description: SkipPDBHealthCheck indicates whether to skip the pdb
+                  health check or not
+                type: boolean
+              skipRegistryAccessCheck:
+                default: false
+                description: SkipRegistryAccessCheck indicates whether to skip the
+                  registry accessibility health check or not
+                type: boolean
+              skipServiceNodeFirmwareCheck:
+                default: false
+                description: SkipServiceNodeFirmwareCheck indicates whether to skip
+                  the service node firmware up-to-date check or not
+                type: boolean
+              skipServiceNodeRHELVersionCheck:
+                default: false
+                description: SkipServiceNodeRHELVersionCheck indicates whether to
+                  skip the service node RHEL version check or not
+                type: boolean
+              skipServiceNodeStorageCheck:
+                default: false
+                description: SkipServiceNodeStorageCheck indicates whether to skip
+                  the service node available storage check or not
+                type: boolean
+              skipVMAccessModeCheck:
+                default: false
+                description: SkipVMAccessModeCheck indicates whether to skip the VM's
+                  PVC access mode health check or not
+                type: boolean
+            type: object
+          status:
+            description: HealthManagerStatus defines the observed state of HealthManager
+            properties:
+              environmentReadiness:
+                items:
+                  properties:
+                    category:
+                      description: |-
+                        * Category is field that will be used by UI to understand a pre-check belongs to which type of check.
+                        * For example, for two VMs using RXO access type PVC that are failing to drain, category CATEGORY_VM_PVC_RWO_ACCESS_MODE will be used in precheck status
+                        * Using that, UI will group those two prechecks in single category and allow a expand option to see details of both VMs after expansion
+                      type: string
+                    message:
+                      description: the english message for use in CR, command line.
+                      type: string
+                    messageArgs:
+                      description: the nls message dynamic arguments.
+                      items:
+                        type: string
+                      type: array
+                    messageCode:
+                      description: the nls message key to be looked up.
+                      type: string
+                    messageType:
+                      default: INFO
+                      description: the type of message, INFO, ERROR or WARNING. Default
+                        to INFO
+                      type: string
+                    noRedirection:
+                      default: false
+                      description: NoRedirection indicates whether a redirection link
+                        to KC will be generated for the messageCode specified. This
+                        is not related to the UIRedirections field
+                      type: boolean
+                    prechecks:
+                      items:
+                        type: string
+                      type: array
+                    redirection:
+                      items:
+                        properties:
+                          base:
+                            description: Specifies the location where the user has
+                              to be redirected to
+                            type: string
+                          header:
+                            description: Should store some information regarding where
+                              the redirection is supposed to happen
+                            type: string
+                          uri:
+                            description: Relative url to the Base specified
+                            type: string
+                        type: object
+                      type: array
+                    skipEnvironmentalCheck:
+                      default: false
+                      description: skipEnvironmentalCheck is used to hide the pre-check
+                        from the Environmental risks section on Fusion UI but still
+                        check it before upgrades
+                      type: boolean
+                    uiRedirections:
+                      description: list of redirection URIs which will generate a
+                        redirection link to either OCP or Fusion UI
+                      items:
+                        properties:
+                          base:
+                            description: Specifies the location where the user has
+                              to be redirected to
+                            type: string
+                          header:
+                            description: Should store some information regarding where
+                              the redirection is supposed to happen
+                            type: string
+                          uri:
+                            description: Relative url to the Base specified
+                            type: string
+                        type: object
+                      type: array
+                  required:
+                  - message
+                  - messageCode
+                  - messageType
+                  type: object
+                type: array
+              healthStatuses:
+                description: |-
+                  INSERT ADDITIONAL STATUS FIELD - define observed state of cluster
+                  Important: Run "make" to regenerate code after modifying this file
+                items:
+                  properties:
+                    category:
+                      description: |-
+                        * Category is field that will be used by UI to understand a pre-check belongs to which type of check.
+                        * For example, for two VMs using RXO access type PVC that are failing to drain, category CATEGORY_VM_PVC_RWO_ACCESS_MODE will be used in precheck status
+                        * Using that, UI will group those two prechecks in single category and allow a expand option to see details of both VMs after expansion
+                      type: string
+                    message:
+                      description: the english message for use in CR, command line.
+                      type: string
+                    messageArgs:
+                      description: the nls message dynamic arguments.
+                      items:
+                        type: string
+                      type: array
+                    messageCode:
+                      description: the nls message key to be looked up.
+                      type: string
+                    messageType:
+                      default: INFO
+                      description: the type of message, INFO, ERROR or WARNING. Default
+                        to INFO
+                      type: string
+                    noRedirection:
+                      default: false
+                      description: NoRedirection indicates whether a redirection link
+                        to KC will be generated for the messageCode specified. This
+                        is not related to the UIRedirections field
+                      type: boolean
+                    prechecks:
+                      items:
+                        type: string
+                      type: array
+                    redirection:
+                      items:
+                        properties:
+                          base:
+                            description: Specifies the location where the user has
+                              to be redirected to
+                            type: string
+                          header:
+                            description: Should store some information regarding where
+                              the redirection is supposed to happen
+                            type: string
+                          uri:
+                            description: Relative url to the Base specified
+                            type: string
+                        type: object
+                      type: array
+                    skipEnvironmentalCheck:
+                      default: false
+                      description: skipEnvironmentalCheck is used to hide the pre-check
+                        from the Environmental risks section on Fusion UI but still
+                        check it before upgrades
+                      type: boolean
+                    uiRedirections:
+                      description: list of redirection URIs which will generate a
+                        redirection link to either OCP or Fusion UI
+                      items:
+                        properties:
+                          base:
+                            description: Specifies the location where the user has
+                              to be redirected to
+                            type: string
+                          header:
+                            description: Should store some information regarding where
+                              the redirection is supposed to happen
+                            type: string
+                          uri:
+                            description: Relative url to the Base specified
+                            type: string
+                        type: object
+                      type: array
+                  required:
+                  - message
+                  - messageCode
+                  - messageType
+                  type: object
+                type: array
+              nodeAdditionPreChecks:
+                additionalProperties:
+                  items:
+                    description: |-
+                      This is the structure for node addition pre-check.
+                      Initialise it in the following way under the CR status:
+
+                      NodeAdditionPreChecks map[string][]NodeAdditiionHealthStatus `json:"nodeAdditionPreChecks,omitempty"`
+                      - The key (string) will be the node name fetched via kickstart
+                      - The list of NodeAdditiionHealthStatus are the resources which can affect the said
+                      node's addition to the OCP cluster
+                    properties:
+                      category:
+                        description: |-
+                          * Category is field that will be used by UI to understand a pre-check belongs to which type of check.
+                          * For example, for two VMs using RXO access type PVC that are failing to drain, category CATEGORY_VM_PVC_RWO_ACCESS_MODE will be used in precheck status
+                          * Using that, UI will group those two prechecks in single category and allow a expand option to see details of both VMs after expansion
+                        type: string
+                      message:
+                        description: the english message for use in CR, command line.
+                        type: string
+                      messageArgs:
+                        description: the nls message dynamic arguments.
+                        items:
+                          type: string
+                        type: array
+                      messageCode:
+                        description: the nls message key to be looked up.
+                        type: string
+                      messageType:
+                        default: INFO
+                        description: the type of message, INFO, ERROR or WARNING.
+                          Default to INFO
+                        type: string
+                      noRedirection:
+                        default: false
+                        description: NoRedirection indicates whether a redirection
+                          link to KC will be generated for the messageCode specified.
+                          This is not related to the UIRedirections field
+                        type: boolean
+                      uiRedirections:
+                        description: list of redirection URIs which will generate
+                          a redirection link to either OCP or Fusion UI
+                        items:
+                          properties:
+                            base:
+                              description: Specifies the location where the user has
+                                to be redirected to
+                              type: string
+                            header:
+                              description: Should store some information regarding
+                                where the redirection is supposed to happen
+                              type: string
+                            uri:
+                              description: Relative url to the Base specified
+                              type: string
+                          type: object
+                        type: array
+                    required:
+                    - message
+                    - messageCode
+                    - messageType
+                    type: object
+                  type: array
+                type: object
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+status:
+  acceptedNames:
+    kind: ""
+    plural: ""
+  conditions: null
+  storedVersions: null

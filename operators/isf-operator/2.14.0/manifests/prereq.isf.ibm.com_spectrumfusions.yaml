@@ -1,0 +1,940 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    cert-manager.io/inject-ca-from: isf-prereq-operator-system/isf-prereq-operator-serving-cert
+    controller-gen.kubebuilder.io/version: v0.16.5
+  creationTimestamp: null
+  name: spectrumfusions.prereq.isf.ibm.com
+spec:
+  group: prereq.isf.ibm.com
+  names:
+    kind: SpectrumFusion
+    listKind: SpectrumFusionList
+    plural: spectrumfusions
+    singular: spectrumfusion
+  scope: Namespaced
+  versions:
+  - name: v1
+    schema:
+      openAPIV3Schema:
+        description: 'Creates IBM Spectrum Fusion cluster that provides container-native
+          data and storage services for your container workloads. Documentation for
+          deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5. License information:https://ibm.biz/BdbumJ.
+          This product is not deployable standalone and it is part of the LICCR already
+          accepted'
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: SpectrumFusionSpec defines the desired state of SpectrumFusion
+            properties:
+              GlobalDataPlatform:
+                properties:
+                  Enable:
+                    default: false
+                    description: Machine Configuration will be applied automatically
+                      when Global data platform service is enabled.
+                    type: boolean
+                type: object
+              configuration:
+                description: |-
+                  Configurations are expected to be used to tweak functionality/operator behavior. Based on their use they will impact how the operator normally behaves.
+                  IMP: Only use if really required.
+                  Before upgrading the Operator the configuration should be removed form spec.
+                properties:
+                  services:
+                    properties:
+                      skipOnBoardingServices:
+                        default: false
+                        type: boolean
+                      skipServiceList:
+                        description: List of skip service list
+                        items:
+                          type: string
+                        type: array
+                    type: object
+                type: object
+              license:
+                properties:
+                  accept:
+                    default: false
+                    description: Read and accept the terms on license agreement:https://ibm.biz/BdbumJ
+                    type: boolean
+                required:
+                - accept
+                type: object
+              storageClass:
+                type: string
+              storageProvider:
+                type: boolean
+            required:
+            - license
+            type: object
+          status:
+            description: SpectrumFusionStatus defines the observed state of SpectrumFusion
+            properties:
+              GlobalDataPlatformStatus:
+                description: FusionDataPlaneStatus defines the observed state of Fusion
+                  Data Plane installtion Status
+                properties:
+                  GlobalDataPlatformDescription:
+                    type: string
+                  ServiceEnabled:
+                    default: false
+                    description: |-
+                      INSERT ADDITIONAL STATUS FIELD - define observed state of cluster
+                      Important: Run "make" to regenerate code after modifying this file
+                    type: boolean
+                  health:
+                    description: Common service health and install status for prereq
+                      operator to consume
+                    type: string
+                  installStatus:
+                    type: string
+                  installStatusMessage:
+                    type: string
+                  installStatusMessageCode:
+                    type: string
+                  isCRCRendered:
+                    default: false
+                    type: boolean
+                  isDeployable:
+                    default: false
+                    type: boolean
+                  isMachineConfigRendered:
+                    default: false
+                    type: boolean
+                  isSupported:
+                    default: false
+                    type: boolean
+                  isUpgradeFailed:
+                    default: false
+                    type: boolean
+                  isUpgradeInProgress:
+                    default: false
+                    type: boolean
+                  maxAvailableVersion:
+                    type: string
+                  progressPercentage:
+                    type: integer
+                  upgradeAvailable:
+                    default: false
+                    type: boolean
+                  version:
+                    type: string
+                type: object
+              IsMetroDRSecondarySite:
+                type: boolean
+              MetroDRStatus:
+                description: MetroDRStatus defines the observed state of MetroDR
+                properties:
+                  clusterStatusSite1:
+                    type: string
+                  clusterStatusSite2:
+                    type: string
+                  clusterStatusTieBreaker:
+                    type: string
+                  conditions:
+                    items:
+                      description: Condition contains details for one aspect of the
+                        current state of this API Resource.
+                      properties:
+                        lastTransitionTime:
+                          description: |-
+                            lastTransitionTime is the last time the condition transitioned from one status to another.
+                            This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                          format: date-time
+                          type: string
+                        message:
+                          description: |-
+                            message is a human readable message indicating details about the transition.
+                            This may be an empty string.
+                          maxLength: 32768
+                          type: string
+                        observedGeneration:
+                          description: |-
+                            observedGeneration represents the .metadata.generation that the condition was set based upon.
+                            For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                            with respect to the current state of the instance.
+                          format: int64
+                          minimum: 0
+                          type: integer
+                        reason:
+                          description: |-
+                            reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                            Producers of specific condition types may define expected values and meanings for this field,
+                            and whether the values are considered a guaranteed API.
+                            The value should be a CamelCase string.
+                            This field may not be empty.
+                          maxLength: 1024
+                          minLength: 1
+                          pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                          type: string
+                        status:
+                          description: status of the condition, one of True, False,
+                            Unknown.
+                          enum:
+                          - "True"
+                          - "False"
+                          - Unknown
+                          type: string
+                        type:
+                          description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                          maxLength: 316
+                          pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                          type: string
+                      required:
+                      - lastTransitionTime
+                      - message
+                      - reason
+                      - status
+                      - type
+                      type: object
+                    type: array
+                    x-kubernetes-list-map-keys:
+                    - type
+                    x-kubernetes-list-type: map
+                  installStatus:
+                    properties:
+                      messageCode:
+                        description: NLSMessage represents a translateable message,
+                          containing message key, and message Args
+                        properties:
+                          message:
+                            description: the english message for use in CR, command
+                              line.
+                            type: string
+                          messageArgs:
+                            description: the nls message dynamic arguments.
+                            items:
+                              type: string
+                            type: array
+                          messageCode:
+                            description: the nls message key to be looked up.
+                            type: string
+                          messageType:
+                            default: INFO
+                            description: the type of message, INFO, ERROR or WARNING.
+                              Default to INFO
+                            type: string
+                          noRedirection:
+                            default: false
+                            description: NoRedirection indicates whether a redirection
+                              link to KC will be generated for the messageCode specified.
+                              This is not related to the UIRedirections field
+                            type: boolean
+                          uiRedirections:
+                            description: list of redirection URIs which will generate
+                              a redirection link to either OCP or Fusion UI
+                            items:
+                              properties:
+                                base:
+                                  description: Specifies the location where the user
+                                    has to be redirected to
+                                  type: string
+                                header:
+                                  description: Should store some information regarding
+                                    where the redirection is supposed to happen
+                                  type: string
+                                uri:
+                                  description: Relative url to the Base specified
+                                  type: string
+                              type: object
+                            type: array
+                        required:
+                        - message
+                        - messageCode
+                        - messageType
+                        type: object
+                      progressPercentage:
+                        format: int64
+                        type: integer
+                      state:
+                        type: string
+                    type: object
+                  metroDRSiteStatus:
+                    additionalProperties:
+                      properties:
+                        appDR:
+                          type: string
+                        clusterName:
+                          type: string
+                        clusterStatus:
+                          type: string
+                        clusterUpgradeStatus:
+                          type: string
+                        clusterVersion:
+                          type: string
+                        installStatus:
+                          type: string
+                        metroDRNetworkStatus:
+                          properties:
+                            adminNetworkConnectivityStatus:
+                              type: string
+                            adminNetworkLatency:
+                              type: string
+                            daemonNetworkConnectivityStatus:
+                              type: string
+                            daemonNetworkLatency:
+                              type: string
+                            submarinerMonitoringCommandOutput:
+                              type: string
+                            tieBreakerNetworkConnectivityStatus:
+                              type: string
+                          type: object
+                        metroDRUpgrade:
+                          additionalProperties:
+                            type: string
+                          type: object
+                        s3ObjectStore:
+                          type: string
+                        siteMetrodrErrorCodes:
+                          items:
+                            description: NLSMessage represents a translateable message,
+                              containing message key, and message Args
+                            properties:
+                              message:
+                                description: the english message for use in CR, command
+                                  line.
+                                type: string
+                              messageArgs:
+                                description: the nls message dynamic arguments.
+                                items:
+                                  type: string
+                                type: array
+                              messageCode:
+                                description: the nls message key to be looked up.
+                                type: string
+                              messageType:
+                                default: INFO
+                                description: the type of message, INFO, ERROR or WARNING.
+                                  Default to INFO
+                                type: string
+                              noRedirection:
+                                default: false
+                                description: NoRedirection indicates whether a redirection
+                                  link to KC will be generated for the messageCode
+                                  specified. This is not related to the UIRedirections
+                                  field
+                                type: boolean
+                              uiRedirections:
+                                description: list of redirection URIs which will generate
+                                  a redirection link to either OCP or Fusion UI
+                                items:
+                                  properties:
+                                    base:
+                                      description: Specifies the location where the
+                                        user has to be redirected to
+                                      type: string
+                                    header:
+                                      description: Should store some information regarding
+                                        where the redirection is supposed to happen
+                                      type: string
+                                    uri:
+                                      description: Relative url to the Base specified
+                                      type: string
+                                  type: object
+                                type: array
+                            required:
+                            - message
+                            - messageCode
+                            - messageType
+                            type: object
+                          type: array
+                        storageStatus:
+                          properties:
+                            diskCount:
+                              format: int64
+                              type: integer
+                            restripingStatus:
+                              type: string
+                            storageCapacityInGiB:
+                              format: int64
+                              type: integer
+                            storageDiskExpansionInProgress:
+                              type: string
+                            storageNodeCount:
+                              format: int64
+                              type: integer
+                            storageNodeExpansionInProgress:
+                              type: string
+                            storageUpgrade:
+                              type: string
+                            storageVersion:
+                              type: string
+                            stretchClusterStatus:
+                              type: string
+                            tieBreakerStatus:
+                              type: string
+                            tieBreakerUpgradeStatus:
+                              type: string
+                            tieBreakerVersion:
+                              type: string
+                          type: object
+                      type: object
+                    description: |-
+                      INSERT ADDITIONAL STATUS FIELD - define observed state of cluster
+                      Important: Run "make" to regenerate code after modifying this file
+                    type: object
+                  metrodrErrorCodes:
+                    additionalProperties:
+                      items:
+                        description: NLSMessage represents a translateable message,
+                          containing message key, and message Args
+                        properties:
+                          message:
+                            description: the english message for use in CR, command
+                              line.
+                            type: string
+                          messageArgs:
+                            description: the nls message dynamic arguments.
+                            items:
+                              type: string
+                            type: array
+                          messageCode:
+                            description: the nls message key to be looked up.
+                            type: string
+                          messageType:
+                            default: INFO
+                            description: the type of message, INFO, ERROR or WARNING.
+                              Default to INFO
+                            type: string
+                          noRedirection:
+                            default: false
+                            description: NoRedirection indicates whether a redirection
+                              link to KC will be generated for the messageCode specified.
+                              This is not related to the UIRedirections field
+                            type: boolean
+                          uiRedirections:
+                            description: list of redirection URIs which will generate
+                              a redirection link to either OCP or Fusion UI
+                            items:
+                              properties:
+                                base:
+                                  description: Specifies the location where the user
+                                    has to be redirected to
+                                  type: string
+                                header:
+                                  description: Should store some information regarding
+                                    where the redirection is supposed to happen
+                                  type: string
+                                uri:
+                                  description: Relative url to the Base specified
+                                  type: string
+                              type: object
+                            type: array
+                        required:
+                        - message
+                        - messageCode
+                        - messageType
+                        type: object
+                      type: array
+                    type: object
+                  networkStatusSite1:
+                    type: string
+                  networkStatusSite2:
+                    type: string
+                  networkStatusTieBreaker:
+                    type: string
+                  overallDRClusterStatus:
+                    type: string
+                  upgradeStatus:
+                    properties:
+                      messageCode:
+                        description: NLSMessage represents a translateable message,
+                          containing message key, and message Args
+                        properties:
+                          message:
+                            description: the english message for use in CR, command
+                              line.
+                            type: string
+                          messageArgs:
+                            description: the nls message dynamic arguments.
+                            items:
+                              type: string
+                            type: array
+                          messageCode:
+                            description: the nls message key to be looked up.
+                            type: string
+                          messageType:
+                            default: INFO
+                            description: the type of message, INFO, ERROR or WARNING.
+                              Default to INFO
+                            type: string
+                          noRedirection:
+                            default: false
+                            description: NoRedirection indicates whether a redirection
+                              link to KC will be generated for the messageCode specified.
+                              This is not related to the UIRedirections field
+                            type: boolean
+                          uiRedirections:
+                            description: list of redirection URIs which will generate
+                              a redirection link to either OCP or Fusion UI
+                            items:
+                              properties:
+                                base:
+                                  description: Specifies the location where the user
+                                    has to be redirected to
+                                  type: string
+                                header:
+                                  description: Should store some information regarding
+                                    where the redirection is supposed to happen
+                                  type: string
+                                uri:
+                                  description: Relative url to the Base specified
+                                  type: string
+                              type: object
+                            type: array
+                        required:
+                        - message
+                        - messageCode
+                        - messageType
+                        type: object
+                      progressPercentage:
+                        format: int64
+                        type: integer
+                      state:
+                        type: string
+                    type: object
+                type: object
+              UserWorkloadMonitoringEnabled:
+                type: boolean
+              credentialRotation:
+                properties:
+                  kickstart:
+                    items:
+                      description: Status for rotational secret
+                      properties:
+                        endTime:
+                          type: string
+                        errorDetails:
+                          type: string
+                        history:
+                          items:
+                            properties:
+                              endTime:
+                                type: string
+                              startTime:
+                                type: string
+                            type: object
+                          type: array
+                        message:
+                          description: NLSMessage represents a translateable message,
+                            containing message key, and message Args
+                          properties:
+                            message:
+                              description: the english message for use in CR, command
+                                line.
+                              type: string
+                            messageArgs:
+                              description: the nls message dynamic arguments.
+                              items:
+                                type: string
+                              type: array
+                            messageCode:
+                              description: the nls message key to be looked up.
+                              type: string
+                            messageType:
+                              default: INFO
+                              description: the type of message, INFO, ERROR or WARNING.
+                                Default to INFO
+                              type: string
+                            noRedirection:
+                              default: false
+                              description: NoRedirection indicates whether a redirection
+                                link to KC will be generated for the messageCode specified.
+                                This is not related to the UIRedirections field
+                              type: boolean
+                            uiRedirections:
+                              description: list of redirection URIs which will generate
+                                a redirection link to either OCP or Fusion UI
+                              items:
+                                properties:
+                                  base:
+                                    description: Specifies the location where the
+                                      user has to be redirected to
+                                    type: string
+                                  header:
+                                    description: Should store some information regarding
+                                      where the redirection is supposed to happen
+                                    type: string
+                                  uri:
+                                    description: Relative url to the Base specified
+                                    type: string
+                                type: object
+                              type: array
+                          required:
+                          - message
+                          - messageCode
+                          - messageType
+                          type: object
+                        name:
+                          type: string
+                        retryCount:
+                          type: integer
+                        startTime:
+                          type: string
+                        state:
+                          type: string
+                      type: object
+                    type: array
+                  provisioner:
+                    items:
+                      description: Status for rotational secret
+                      properties:
+                        endTime:
+                          type: string
+                        errorDetails:
+                          type: string
+                        history:
+                          items:
+                            properties:
+                              endTime:
+                                type: string
+                              startTime:
+                                type: string
+                            type: object
+                          type: array
+                        message:
+                          description: NLSMessage represents a translateable message,
+                            containing message key, and message Args
+                          properties:
+                            message:
+                              description: the english message for use in CR, command
+                                line.
+                              type: string
+                            messageArgs:
+                              description: the nls message dynamic arguments.
+                              items:
+                                type: string
+                              type: array
+                            messageCode:
+                              description: the nls message key to be looked up.
+                              type: string
+                            messageType:
+                              default: INFO
+                              description: the type of message, INFO, ERROR or WARNING.
+                                Default to INFO
+                              type: string
+                            noRedirection:
+                              default: false
+                              description: NoRedirection indicates whether a redirection
+                                link to KC will be generated for the messageCode specified.
+                                This is not related to the UIRedirections field
+                              type: boolean
+                            uiRedirections:
+                              description: list of redirection URIs which will generate
+                                a redirection link to either OCP or Fusion UI
+                              items:
+                                properties:
+                                  base:
+                                    description: Specifies the location where the
+                                      user has to be redirected to
+                                    type: string
+                                  header:
+                                    description: Should store some information regarding
+                                      where the redirection is supposed to happen
+                                    type: string
+                                  uri:
+                                    description: Relative url to the Base specified
+                                    type: string
+                                type: object
+                              type: array
+                          required:
+                          - message
+                          - messageCode
+                          - messageType
+                          type: object
+                        name:
+                          type: string
+                        retryCount:
+                          type: integer
+                        startTime:
+                          type: string
+                        state:
+                          type: string
+                      type: object
+                    type: array
+                  vault:
+                    properties:
+                      node:
+                        items:
+                          description: Status for rotational secret
+                          properties:
+                            endTime:
+                              type: string
+                            errorDetails:
+                              type: string
+                            history:
+                              items:
+                                properties:
+                                  endTime:
+                                    type: string
+                                  startTime:
+                                    type: string
+                                type: object
+                              type: array
+                            message:
+                              description: NLSMessage represents a translateable message,
+                                containing message key, and message Args
+                              properties:
+                                message:
+                                  description: the english message for use in CR,
+                                    command line.
+                                  type: string
+                                messageArgs:
+                                  description: the nls message dynamic arguments.
+                                  items:
+                                    type: string
+                                  type: array
+                                messageCode:
+                                  description: the nls message key to be looked up.
+                                  type: string
+                                messageType:
+                                  default: INFO
+                                  description: the type of message, INFO, ERROR or
+                                    WARNING. Default to INFO
+                                  type: string
+                                noRedirection:
+                                  default: false
+                                  description: NoRedirection indicates whether a redirection
+                                    link to KC will be generated for the messageCode
+                                    specified. This is not related to the UIRedirections
+                                    field
+                                  type: boolean
+                                uiRedirections:
+                                  description: list of redirection URIs which will
+                                    generate a redirection link to either OCP or Fusion
+                                    UI
+                                  items:
+                                    properties:
+                                      base:
+                                        description: Specifies the location where
+                                          the user has to be redirected to
+                                        type: string
+                                      header:
+                                        description: Should store some information
+                                          regarding where the redirection is supposed
+                                          to happen
+                                        type: string
+                                      uri:
+                                        description: Relative url to the Base specified
+                                        type: string
+                                    type: object
+                                  type: array
+                              required:
+                              - message
+                              - messageCode
+                              - messageType
+                              type: object
+                            name:
+                              type: string
+                            retryCount:
+                              type: integer
+                            startTime:
+                              type: string
+                            state:
+                              type: string
+                          type: object
+                        type: array
+                      provisioner:
+                        items:
+                          description: Status for rotational secret
+                          properties:
+                            endTime:
+                              type: string
+                            errorDetails:
+                              type: string
+                            history:
+                              items:
+                                properties:
+                                  endTime:
+                                    type: string
+                                  startTime:
+                                    type: string
+                                type: object
+                              type: array
+                            message:
+                              description: NLSMessage represents a translateable message,
+                                containing message key, and message Args
+                              properties:
+                                message:
+                                  description: the english message for use in CR,
+                                    command line.
+                                  type: string
+                                messageArgs:
+                                  description: the nls message dynamic arguments.
+                                  items:
+                                    type: string
+                                  type: array
+                                messageCode:
+                                  description: the nls message key to be looked up.
+                                  type: string
+                                messageType:
+                                  default: INFO
+                                  description: the type of message, INFO, ERROR or
+                                    WARNING. Default to INFO
+                                  type: string
+                                noRedirection:
+                                  default: false
+                                  description: NoRedirection indicates whether a redirection
+                                    link to KC will be generated for the messageCode
+                                    specified. This is not related to the UIRedirections
+                                    field
+                                  type: boolean
+                                uiRedirections:
+                                  description: list of redirection URIs which will
+                                    generate a redirection link to either OCP or Fusion
+                                    UI
+                                  items:
+                                    properties:
+                                      base:
+                                        description: Specifies the location where
+                                          the user has to be redirected to
+                                        type: string
+                                      header:
+                                        description: Should store some information
+                                          regarding where the redirection is supposed
+                                          to happen
+                                        type: string
+                                      uri:
+                                        description: Relative url to the Base specified
+                                        type: string
+                                    type: object
+                                  type: array
+                              required:
+                              - message
+                              - messageCode
+                              - messageType
+                              type: object
+                            name:
+                              type: string
+                            retryCount:
+                              type: integer
+                            startTime:
+                              type: string
+                            state:
+                              type: string
+                          type: object
+                        type: array
+                      switch:
+                        items:
+                          description: Status for rotational secret
+                          properties:
+                            endTime:
+                              type: string
+                            errorDetails:
+                              type: string
+                            history:
+                              items:
+                                properties:
+                                  endTime:
+                                    type: string
+                                  startTime:
+                                    type: string
+                                type: object
+                              type: array
+                            message:
+                              description: NLSMessage represents a translateable message,
+                                containing message key, and message Args
+                              properties:
+                                message:
+                                  description: the english message for use in CR,
+                                    command line.
+                                  type: string
+                                messageArgs:
+                                  description: the nls message dynamic arguments.
+                                  items:
+                                    type: string
+                                  type: array
+                                messageCode:
+                                  description: the nls message key to be looked up.
+                                  type: string
+                                messageType:
+                                  default: INFO
+                                  description: the type of message, INFO, ERROR or
+                                    WARNING. Default to INFO
+                                  type: string
+                                noRedirection:
+                                  default: false
+                                  description: NoRedirection indicates whether a redirection
+                                    link to KC will be generated for the messageCode
+                                    specified. This is not related to the UIRedirections
+                                    field
+                                  type: boolean
+                                uiRedirections:
+                                  description: list of redirection URIs which will
+                                    generate a redirection link to either OCP or Fusion
+                                    UI
+                                  items:
+                                    properties:
+                                      base:
+                                        description: Specifies the location where
+                                          the user has to be redirected to
+                                        type: string
+                                      header:
+                                        description: Should store some information
+                                          regarding where the redirection is supposed
+                                          to happen
+                                        type: string
+                                      uri:
+                                        description: Relative url to the Base specified
+                                        type: string
+                                    type: object
+                                  type: array
+                              required:
+                              - message
+                              - messageCode
+                              - messageType
+                              type: object
+                            name:
+                              type: string
+                            retryCount:
+                              type: integer
+                            startTime:
+                              type: string
+                            state:
+                              type: string
+                          type: object
+                        type: array
+                    type: object
+                type: object
+              isFIPSEnabledCluster:
+                type: boolean
+              isfVersion:
+                type: string
+              platform:
+                type: string
+              status:
+                description: |-
+                  INSERT ADDITIONAL STATUS FIELD - define observed state of cluster
+                  Important: Run "make" to regenerate code after modifying this file
+                type: string
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+status:
+  acceptedNames:
+    kind: ""
+    plural: ""
+  conditions: null
+  storedVersions: null

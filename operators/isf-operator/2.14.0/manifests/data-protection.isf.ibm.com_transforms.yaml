@@ -1,0 +1,216 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.18.0
+  creationTimestamp: null
+  name: transforms.data-protection.isf.ibm.com
+spec:
+  group: data-protection.isf.ibm.com
+  names:
+    categories:
+    - isf
+    kind: Transform
+    listKind: TransformList
+    plural: transforms
+    shortNames:
+    - ftransform
+    singular: transform
+  scope: Namespaced
+  versions:
+  - name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: 'Transform transforms the resources while restore on the target
+          cluster. Documentation for deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5.License
+          information: https://ibm.biz/BdbumJ. This product is not deployable standalone
+          and it is part of the LICCR already accepted'
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: Spec defines the desired state of Transform
+            properties:
+              transforms:
+                description: |-
+                  List of transforms to apply to the data.
+
+                  If there are multiple transforms with the same subject, each transform will be applied in the order of the list.
+                  Each additional transform may overwrite the same data as a previous transform.
+                items:
+                  description: TransformRule defines the transformation rules
+                  properties:
+                    json:
+                      description: |-
+                        List of JSON Patch operations to apply.
+                        Applies changes using operations test, add, remove, copy, move, and replace on an object using JSONPointer target.
+                        If any individual operation of a JSON Patch fails, the data will be unchanged.
+                        Unknown fields of the object schema will be ignored.
+                      items:
+                        properties:
+                          from:
+                            description: If the op is move, specify the path to the
+                              source field in JSON Pointer format.
+                            type: string
+                          op:
+                            description: |-
+                              JSON Patch operation to execute.
+
+                              Remove removes a field from the object. Requires path.
+                              Add adds a field that was previously null. Requires path and value.
+                              Replace changes a field value to another value. Requires path and value.
+                              Test checks the value of a field. Requires path and value.
+                              Copy makes a copy of the value and sets it to the target field. Requires path and from.
+                              Move removes a field and takes the value and sets it to the target field. Requires path, value, and from.
+                            enum:
+                            - add
+                            - remove
+                            - replace
+                            - test
+                            - copy
+                            - move
+                            type: string
+                          path:
+                            description: What field in the object to change using
+                              JSON Pointer format.
+                            minLength: 1
+                            type: string
+                          value:
+                            description: |-
+                              The new value.
+                              Leave unset with remove operation to remove the field at path.
+                            type: string
+                        required:
+                        - op
+                        - path
+                        type: object
+                        x-kubernetes-validations:
+                        - message: from is required when action is set to move
+                          rule: 'self.op == ''move'' ? has(self.from) : true'
+                      type: array
+                    mergePatches:
+                      description: Merges provided fields into the target resource
+                        using a simple JSON structure.
+                      items:
+                        properties:
+                          patchData:
+                            description: A JSON document containing the patch to apply.
+                            type: string
+                        required:
+                        - patchData
+                        type: object
+                      type: array
+                    name:
+                      description: Name of the transform.
+                      maxLength: 64
+                      minLength: 1
+                      pattern: ^[a-zA-Z0-9\-]+$
+                      type: string
+                    strategicPatches:
+                      description: Kubernetes-specific patch type that merges fields
+                        intelligently based on resource schema, preserving arrays
+                        like containers by name.
+                      items:
+                        properties:
+                          patchData:
+                            description: A JSON document containing the patch to apply.
+                            type: string
+                        required:
+                        - patchData
+                        type: object
+                      type: array
+                    stringPatch:
+                      description: Replaces specific strings in the target resource
+                        based on key-value pairs.
+                      items:
+                        properties:
+                          key:
+                            description: The JSON Pointer path to the field to replace.
+                            type: string
+                          replaceStrings:
+                            description: The strings to replace.
+                            items:
+                              properties:
+                                new:
+                                  description: The new strings.
+                                  type: string
+                                old:
+                                  description: The previous string.
+                                  type: string
+                              required:
+                              - new
+                              - old
+                              type: object
+                            type: array
+                        required:
+                        - key
+                        - replaceStrings
+                        type: object
+                      type: array
+                    subject:
+                      description: Where to apply the transform and under what condition
+                        such as namespace, name, and label.
+                      properties:
+                        groupResource:
+                          description: |-
+                            The name of the resource to patch.
+                            Use the plural form of the object.
+                            Example: The plural of ConfigMap is configmaps.
+                          minLength: 1
+                          type: string
+                        labelSelector:
+                          description: Label selector string to match objects.
+                          type: string
+                        namespaces:
+                          description: |-
+                            Namespaces to find the object to transform.
+                            Defaults to all namespaces in the job target.
+
+                            When using Restore with altNamespace or namespaceMapping, the namespace value should match the namespace of the object during Backup.
+
+                            Leave unset for cluster-scoped objects.
+                          items:
+                            type: string
+                          type: array
+                        resourceNameRegex:
+                          description: Regex to match the name of the object.
+                          type: string
+                      required:
+                      - groupResource
+                      type: object
+                  required:
+                  - name
+                  - subject
+                  type: object
+                minItems: 1
+                type: array
+            type: object
+          status:
+            description: Status defines the observed state of Transform
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+status:
+  acceptedNames:
+    kind: ""
+    plural: ""
+  conditions: null
+  storedVersions: null

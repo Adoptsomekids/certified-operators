@@ -1,0 +1,541 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.18.0
+  creationTimestamp: null
+  name: restores.data-protection.isf.ibm.com
+spec:
+  group: data-protection.isf.ibm.com
+  names:
+    categories:
+    - isf
+    kind: Restore
+    listKind: RestoreList
+    plural: restores
+    shortNames:
+    - frestore
+    singular: restore
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .spec.backup
+      name: Backup
+      type: string
+    - jsonPath: .spec.targetCluster
+      name: TargetCluster
+      type: string
+    - jsonPath: .spec.policyAssignment
+      name: PolicyAssignment
+      type: string
+    - jsonPath: .status.phase
+      name: Phase
+      type: string
+    - jsonPath: .status.startTimestamp
+      name: StartTime
+      type: string
+    - jsonPath: .status.endTimestamp
+      name: EndTime
+      type: string
+    - jsonPath: .status.objects.num
+      name: ObjectsNum
+      type: string
+    - jsonPath: .status.objects.numProcessed
+      name: ObjectsProcessed
+      type: string
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: 'Restores lost or damaged application data safely to its original
+          location. Documentation for deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5.
+          License information: https://ibm.biz/BdbumJ. This product is not deployable
+          standalone and it is part of the LICCR already accepted'
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: Desired specification of the Restore.
+            properties:
+              altNamespace:
+                description: |-
+                  Target namespace for restore operation; if not specified data is restored to original namespace.
+                  Only valid for single namespace Applications.
+                  Applications with multiple namespaces should use namespace mapping.
+                  Cannot be used at the same time as namespace mapping.
+                type: string
+              backup:
+                description: Name of the Backup to restore. The namespace of the Backup
+                  object is the same as that of the Restore.
+                type: string
+              jobControl:
+                description: |-
+                  Controls the behavior of Restore in progress.
+
+                  Set to cancel to stop a running Restore and end the Restore in the Cancelled phase.
+
+                  Restores are also cancelled if there is no progress within the timeout period. Default: 1hr.
+                enum:
+                - cancel
+                type: string
+              namespaceMapping:
+                additionalProperties:
+                  type: string
+                description: |-
+                  NamespaceMapping is a map of source namespace names to target namespace name to restore into.
+                  Any namespace not specified in the map is restored to its source namespace.
+
+                  The same target namespace cannot be used more than once. Restoring two or more namespaces into a single namespace may cause unresolvable name conflicts.
+
+                  Cannot be used at the same time with alt namespace.
+                type: object
+              objectsToRestore:
+                additionalProperties:
+                  items:
+                    type: string
+                  type: array
+                description: |-
+                  the list of objects to be restored.
+                  if unspecified or empty, restore of all resources included in the backup is requested
+                  Available keys:
+                  - Resources: ["ALL"]
+                  - v1/PersistentVolumeClaims: [ <namespace>/<PersistentVolumeClaim name>, ...]
+                  - Recipe: [<namespace>/<name> or default]
+                type: object
+              overwrite:
+                description: |-
+                  Overwrite existing objects of the application.
+                  Default: false
+
+                  true: allow overwrite,
+                  false (default): skip existing resources
+                  - PersistentVolumeClaim behavior controlled with field skipExistingPVC.
+                type: boolean
+              policyAssignment:
+                description: Name of PolicyAssignment the Backup was created from.
+                type: string
+              recipe:
+                description: |-
+                  Alternative Recipe to use with the Restore.
+                  If not specified, the Recipe included with the Backup. The workflow 'restore' will be executed.
+
+                  If no Recipe was specified during the Backup, the default Recipe restore workflow will be executed.
+                  The default Recipe workflow is a restore of all objects followed by PersistentVolumeClaim data transfer.
+                properties:
+                  apiVersion:
+                    description: |-
+                      APIVersion defines the versioned schema of this representation of an object.
+                      Servers should convert recognized schemas to the latest internal value, and
+                      may reject unrecognized values.
+                      More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+                    type: string
+                  kind:
+                    description: |-
+                      Kind is a string value representing the REST resource this object represents.
+                      Servers may infer this from the endpoint the client submits requests to.
+                      Cannot be updated.
+                      In CamelCase.
+                      More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+                    type: string
+                  name:
+                    description: Name of the referenced Recipe.
+                    type: string
+                  namespace:
+                    description: |-
+                      Namespace of Recipe.
+
+                      if not specified, the namespace of the PolicyAssignment.
+                    type: string
+                required:
+                - name
+                type: object
+              skipExistingPVC:
+                description: |-
+                  Controls behavior when a PersistentVolumeClaim with the same name already exists.
+                  true: Skip restoration of a PersistentVolumeClaim of the same name.
+                  false (default): Restore existing PersistentVolumeClaim with a new name by appending "-n" suffix to the original name,
+                  where n increments (1,2,3,..) until an available name is found.
+                type: boolean
+              targetCluster:
+                description: Target cluster for restore operation; if not specified
+                  data is restored to original cluster.
+                type: string
+              targetStorageClass:
+                description: |-
+                  Specifies the StorageClass to use for PersistentVolumeClaims.
+
+                  If not specified, the StorageClass is determined using the following order:
+                  1. The original StorageClass from the backed-up PersistentVolumeClaims.
+                  2. Any StorageClass with the same provisioner of the PersistentVolumeClaims in the Backup.
+                  3. The cluster's default StorageClass (if multiple defaults exist, one is selected arbitrarily)
+                type: string
+              transform:
+                description: Name of the Transform which will be used to transform
+                  the data during Restore.
+                type: string
+              transformMapping:
+                additionalProperties:
+                  type: string
+                description: TransformMapping is a map of key-value pairs to be used
+                  for transforming the data while restoring.
+                type: object
+              workflow:
+                description: Name of workflow to be used within recipe. Defaults to
+                  "restore".
+                type: string
+            type: object
+            x-kubernetes-validations:
+            - message: Cannot set both altNamespace and namespaceMapping, please specify
+                only altNamespace or namespaceMapping.
+              rule: '!has(self.altNamespace) || !has(self.namespaceMapping)'
+          status:
+            description: Status of the Restore.
+            properties:
+              conditions:
+                description: Conditions of restore.
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        lastTransitionTime is the last time the condition transitioned from one status to another.
+                        This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        observedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: |-
+                        reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                        Producers of specific condition types may define expected values and meanings for this field,
+                        and whether the values are considered a guaranteed API.
+                        The value should be a CamelCase string.
+                        This field may not be empty.
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                nullable: true
+                type: array
+              endTimestamp:
+                description: |-
+                  EndTimestamp records the time a restore entered entered a completed, failed, or cancelled state.
+                  Timezone is UTC.
+                format: date-time
+                nullable: true
+                type: string
+              messages:
+                description: Messages produced by the Restore process.
+                items:
+                  description: NLSMessage represents a translateable message, containing
+                    message key, and message Args
+                  properties:
+                    message:
+                      description: the english message for use in CR, command line.
+                      type: string
+                    messageArgs:
+                      description: the nls message dynamic arguments.
+                      items:
+                        type: string
+                      type: array
+                    messageCode:
+                      description: the nls message key to be looked up.
+                      type: string
+                    messageType:
+                      default: INFO
+                      description: the type of message, INFO, ERROR or WARNING. Default
+                        to INFO
+                      type: string
+                    noRedirection:
+                      default: false
+                      description: NoRedirection indicates whether a redirection link
+                        to KC will be generated for the messageCode specified. This
+                        is not related to the UIRedirections field
+                      type: boolean
+                    uiRedirections:
+                      description: list of redirection URIs which will generate a
+                        redirection link to either OCP or Fusion UI
+                      items:
+                        properties:
+                          base:
+                            description: Specifies the location where the user has
+                              to be redirected to
+                            type: string
+                          header:
+                            description: Should store some information regarding where
+                              the redirection is supposed to happen
+                            type: string
+                          uri:
+                            description: Relative url to the Base specified
+                            type: string
+                        type: object
+                      type: array
+                  required:
+                  - message
+                  - messageCode
+                  - messageType
+                  type: object
+                nullable: true
+                type: array
+              mountState:
+                type: string
+              objects:
+                description: The objects to be restored.
+                nullable: true
+                properties:
+                  details:
+                    additionalProperties:
+                      items:
+                        type: string
+                      type: array
+                    description: |-
+                      Details of the objects in the Backup.
+
+                      The following are valid keys:
+                      Resources: Allowed values are ["ALL"].
+                      v1/PersistentVolumeClaims: List of PersistentVolumeClaims in the Backup. Note: A subset may be shown if the list is excessively long.
+                      Recipe: Recipes executed during the Backup. Default if no Recipe was specified is ["default"]. Values will be in <namespace>/<name> format for all other Recipes.
+                      AdminUsers: The users who requested the Backup.
+                    nullable: true
+                    type: object
+                  num:
+                    description: Total number of objects included.
+                    type: integer
+                  numProcessed:
+                    description: NumProcessed is the number of items that have actually
+                      been processed so far.
+                    type: integer
+                type: object
+              phase:
+                description: Tracks progress and result.
+                enum:
+                - New
+                - Queued
+                - Cancelled
+                - Completed
+                - InventoryInProgress
+                - InventoryFailed
+                - SnapshotInProgress
+                - SnapshotFailed
+                - DataTransferInProgress
+                - DataTransferFailed
+                - RestorePvcsInProgress
+                - RestorePvcsFailed
+                - RestoreEtcdInProgress
+                - RestoreEtcdFailed
+                - FailedCreating
+                - FailedValidation
+                - InProgress
+                - PartiallyFailed
+                - Failed
+                - RecipeInProgress
+                - RecipeFailed
+                - VirtualMachineRestoreInProgress
+                - VirtualMachineRestoreFailed
+                - Redundant
+                - CancelPending
+                - CancelInProgress
+                type: string
+              startTimestamp:
+                description: |-
+                  StartTimestamp records the time a restore was started.
+                  Timezone is UTC.
+                format: date-time
+                nullable: true
+                type: string
+              summary:
+                description: Summary of the restore process.
+                nullable: true
+                properties:
+                  dataTransfer:
+                    description: DataTransfer is a representation of a data transfer
+                    properties:
+                      status:
+                        enum:
+                        - NotStarted
+                        - InProgress
+                        - Completed
+                        - Cancelled
+                        - PartiallyFailed
+                        - Failed
+                        - Skipped
+                        type: string
+                      totalPayloads:
+                        type: integer
+                      transferPercentage:
+                        type: integer
+                      transferSpeed:
+                        description: TransferSpeed is the rate at which data is uploaded/transferred
+                          to the backup storage location
+                        properties:
+                          unit:
+                            enum:
+                            - Bps
+                            type: string
+                          value:
+                            type: integer
+                        type: object
+                      transferredCapacity:
+                        description: TransferredCapacity is the amount of a resource
+                          that has been transferred
+                        properties:
+                          unit:
+                            enum:
+                            - byte
+                            - KB
+                            - KiB
+                            - MB
+                            - MiB
+                            - GB
+                            - GiB
+                            - TB
+                            - TiB
+                            - PB
+                            - PiB
+                            - EB
+                            - EiB
+                            type: string
+                          value:
+                            type: integer
+                        type: object
+                      transferredPayloads:
+                        type: integer
+                    type: object
+                  inventory:
+                    description: Inventory is a summary resources included in the
+                      backup/restore
+                    properties:
+                      resources:
+                        items:
+                          description: ResourceCount provides the count of resource
+                            type
+                          properties:
+                            count:
+                              type: integer
+                            type:
+                              enum:
+                              - Deployment
+                              - DeploymentConfig
+                              - StatefulSet
+                              - Pod
+                              - PVC
+                              - Route
+                              - Secret
+                              - Service
+                              - ConfigMap
+                              - VirtualMachine
+                              type: string
+                          type: object
+                        type: array
+                      status:
+                        enum:
+                        - NotStarted
+                        - InProgress
+                        - Completed
+                        - Cancelled
+                        - PartiallyFailed
+                        - Failed
+                        - Skipped
+                        type: string
+                    type: object
+                  sequence:
+                    items:
+                      description: RestoreStep provides the status of a step in the
+                        sequence to complete a restore
+                      properties:
+                        name:
+                          type: string
+                        status:
+                          enum:
+                          - NotStarted
+                          - InProgress
+                          - Completed
+                          - Cancelled
+                          - PartiallyFailed
+                          - Failed
+                          - Skipped
+                          type: string
+                        step:
+                          enum:
+                          - RestorePvcs
+                          - RestoreEtcd
+                          - PreHook
+                          - PostHook
+                          - Hook
+                          - VolumeGroup
+                          - ResourceGroup
+                          type: string
+                      type: object
+                    type: array
+                type: object
+              transferTime:
+                description: Duration of actual data movement (from primary BackupStorageLocation,
+                  i.e. from ObjectStore).
+                format: int32
+                nullable: true
+                type: integer
+              updateTimestamp:
+                description: |-
+                  UpdateTimestamp records the time of the last update for a restore job.
+                  Timezone is UTC.
+                format: date-time
+                nullable: true
+                type: string
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+status:
+  acceptedNames:
+    kind: ""
+    plural: ""
+  conditions: null
+  storedVersions: null

@@ -1,0 +1,526 @@
+apiVersion: v1
+data:
+  collection-sets.yaml: |
+    ##############################################################
+    # start_Copyright_Notice
+    # Licensed Materials - Property of IBM
+
+    # IBM Fusion HCI  5771-PP7
+    # IBM Fusion      5900-AOY
+    # (C) Copyright IBM Corp. 2022, 2025 All Rights Reserved.
+
+    # US Government Users Restricted Rights - Use, duplication or
+    # disclosure restricted by GSA ADP Schedule Contract with
+    # IBM Corp.
+    # end_Copyright_Notice
+    ##############################################################
+
+    compute:
+      type: collection-set
+      collections:
+        bmc-logs:
+          type: imm-logs
+          name: all
+        servicenode:
+          type: list-entry
+          source-list: isf-collection-sets
+          list-entry: servicenode
+        openshift-user-workload-monitoring:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: openshift-user-workload-monitoring
+      description: Compute Collection Set
+    network:
+      type: collection-set
+      collections:
+        switch-logs:
+          type: switch-logs
+          name: all
+        openshift-monitoring:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: openshift-monitoring
+      description: Network Collection Set
+    storage-sds:
+      type: collection-set
+      collections:
+        global-data-platform-ext:
+          type: list-entry
+          source-list: isf-collection-sets
+          list-entry: global-data-platform-ext
+        ibm-spectrum-scale:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: ibm-spectrum-scale
+        ibm-spectrum-scale-csi:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: ibm-spectrum-scale-csi
+        ibm-spectrum-scale-operator:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: ibm-spectrum-scale-operator
+        ibm-spectrum-scale-dns:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: ibm-spectrum-scale-dns
+        scale-must-gather:
+          type: scale-must-gather
+      description: Storage Collection Set for sds
+    odf-sds:
+      type: collection-set
+      collections:
+        openshift-local-storage:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: openshift-local-storage
+        openshift-storage:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: openshift-storage
+      description: ODF collection set for SDS
+    global-data-platform-ext:
+      type: collection-set
+      collections:
+        scalemanagers:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: scalemanagers
+        scaleclusters:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: scaleclusters
+    data-foundation-ext:
+      type: collection-set
+      collections:
+        odf-must-gather:
+          type: odf-must-gather
+        odfmanagers:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: odfmanagers
+        odfclusters:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: odfclusters
+        storageclusters:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: storageclusters
+        cephclusters:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: cephclusters
+        localvolumediscoveries:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: localvolumediscoveries
+        localvolumediscoveryresults:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: localvolumediscoveryresults
+        localvolumesets:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: localvolumesets
+    backup-and-restore-ext:
+      type: collection-set
+      collections:
+        dataprotectionservers:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: dataprotectionservers
+        dataprotectionagents:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: dataprotectionagents
+        strimzipodsets:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: strimzipodsets
+        backupstoragelocations-data-protection:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: backupstoragelocations-data-protection
+        backupstoragelocations-velero:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: backupstoragelocations-velero
+        backuprepositories:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: backuprepositories
+        kafkabridges:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: kafkabridges
+        kafkas:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: kafkas
+        kafkatopics:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: kafkatopics
+        kafkausers:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: kafkausers
+        networkpolicysets:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: networkpolicysets
+    servicenode:
+      type: collection-set
+      collections:
+        servicenode:
+          type: service-node-logs
+          remotePaths: []
+    virt-ext:
+      type: collection-set
+      collections:
+        cnv-must-gather:
+          type: cnv-must-gather
+    service-backup-and-restore:
+      type: collection-set
+      collections:
+        backup-and-restore-ext:
+          type: list-entry
+          source-list: isf-collection-sets
+          list-entry: backup-and-restore-ext
+        ibm-backup-restore:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: ibm-backup-restore
+      description: Collection set for service backup-and-restore
+    service-backup-and-restore-agent:
+      type: collection-set
+      collections:
+        backup-and-restore-ext:
+          type: list-entry
+          source-list: isf-collection-sets
+          list-entry: backup-and-restore-ext
+      description: Collection set for service backup-and-restore-agent
+    service-content-aware-storage:
+      type: collection-set
+      collections:
+        scale-must-gather:
+          type: scale-must-gather
+      description: Collection set for service content-aware-storage
+    service-data-cataloging:
+      type: collection-set
+      collections:
+        data-cataloging-ext:
+          type: list-entry
+          source-list: isf-collection-sets
+          list-entry: data-cataloging-ext
+      description: Collection set for service data-cataloging
+    data-cataloging-ext:
+      type: collection-set
+      collections:
+        remotecontentsearches:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: remotecontentsearches
+        rules:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: rules
+        spectrumdiscoverapplications:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: spectrumdiscoverapplications
+        spectrumdiscovers:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: spectrumdiscovers
+    service-data-foundation:
+      type: collection-set
+      collections:
+        data-foundation-ext:
+          type: list-entry
+          source-list: isf-collection-sets
+          list-entry: data-foundation-ext
+        openshift-local-storage:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: openshift-local-storage
+        openshift-lvm-storage:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: openshift-lvm-storage
+        openshift-storage:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: openshift-storage
+      description: Collection set for service data-foundation
+    service-data-foundation-MCG-only:
+      type: collection-set
+      collections:
+        data-foundation-ext:
+          type: list-entry
+          source-list: isf-collection-sets
+          list-entry: data-foundation-ext
+      description: Collection set for service data-foundation-MCG-only
+    service-global-data-platform:
+      type: collection-set
+      collections:
+        global-data-platform-ext:
+          type: list-entry
+          source-list: isf-collection-sets
+          list-entry: global-data-platform-ext
+        ibm-spectrum-scale:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: ibm-spectrum-scale
+        ibm-spectrum-scale-dns:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: ibm-spectrum-scale-dns
+        ibm-spectrum-scale-csi:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: ibm-spectrum-scale-csi
+        ibm-spectrum-scale-operator:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: ibm-spectrum-scale-operator
+        scale-must-gather:
+          type: scale-must-gather
+      description: Collection set for service global-data-platform
+    service-global-data-platform-remote-mount:
+      type: collection-set
+      collections:
+        global-data-platform-ext:
+          type: list-entry
+          source-list: isf-collection-sets
+          list-entry: global-data-platform-ext
+        ibm-spectrum-scale:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: ibm-spectrum-scale
+        ibm-spectrum-scale-csi:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: ibm-spectrum-scale-csi
+        ibm-spectrum-scale-operator:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: ibm-spectrum-scale-operator
+        ibm-spectrum-scale-dns:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: ibm-spectrum-scale-dns
+        scale-must-gather:
+          type: scale-must-gather
+      description: Collection set for service global-data-platform-remote-mount
+    fusion-core:
+      type: collection-set
+      collections:
+        audit-logs:
+          type: audit-logs
+          nodes: all
+        ocp-must-gather:
+          type: ocp-must-gather
+        system-info:
+          type: system-info
+        applications:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: applications
+        backuppolicies:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: backuppolicies
+        backups:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: backups
+        backupstoragelocations:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: backupstoragelocations
+        clusters:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: clusters
+        computeconfigurations:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: computeconfigurations
+        computediscoveries:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: computediscoveries
+        computefirmwares:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: computefirmwares
+        computeinits:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: computeinits
+        computemaintenances:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: computemaintenances
+        computemonitorings:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: computemonitorings
+        computepowerops:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: computepowerops
+        computeprovisionworkers:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: computeprovisionworkers
+        connections:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: connections
+        dataprotectionagents:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: dataprotectionagents
+        deletebackuprequests:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: deletebackuprequests
+        fusionservicedefinitions:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: fusionservicedefinitions
+        fusionserviceinstances:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: fusionserviceinstances
+        healthmanagers:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: healthmanagers
+        ibmusagemetering:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: ibmusagemetering
+        ibmservicemeterdefinition:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: ibmservicemeterdefinition
+        ibm-spectrum-fusion-namespace:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: ibm-spectrum-fusion-namespace
+        links:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: links
+        network-attachment-definitions:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: network-attachment-definitions
+        networkinits:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: networkinits
+        nodeconfig:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: nodeconfig
+        policyassignments:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: policyassignments
+        proxies:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: proxies
+        rackinfoes:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: rackinfoes
+        recipes:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: recipes
+        restores:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: restores
+        spectrumfusions:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: spectrumfusions
+        storageservice:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: storageservice
+        switches:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: switches
+        switchupgrades:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: switchupgrades
+        transforms:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: transforms
+        updatemanagers:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: updatemanagers
+        vlans:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: vlans
+        ums-fusion:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: ums-fusion
+        openshift-machine-api:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: openshift-machine-api
+        openshift-marketplace:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: openshift-marketplace
+        openshift-operator-lifecycle-manager:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: openshift-operator-lifecycle-manager
+        scales:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: scales
+        isfgraphqldeps:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: isfgraphqldeps
+        computenetworkhandshakes:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: computenetworkhandshakes
+        metrodrdataprotections:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: metrodrdataprotections
+        metrodrs:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: metrodrs
+        recoverbackupcrs:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: recoverbackupcrs
+        isfconsoleplugins:
+          type: list-entry
+          source-list: isf-logs
+          list-entry: isfconsoleplugins
+      description: Fusion core Collection Set
+kind: ConfigMap
+metadata:
+  name: isf-serviceability-operator-collection-sets

@@ -1,0 +1,31 @@
+apiVersion: v1
+data:
+  cr_version_cm.json: |
+    {
+      "isf-hcp-manager_image_path": "registry.marketplace.redhat.com/cp/fusion-sds/isf-hcp-manager@sha256",
+      "isf-hcp-manager_image_version": "a03183ec199e2e50b28de48972f3c8234b89a6669239eebfa2faab823f5e3882",
+      "isf-proxy_image_path": "registry.marketplace.redhat.com/cp/fusion-sds/isf-proxy@sha256",
+      "isf-proxy_image_version": "11d160adf2f1ced5f4f8b76bcd2edba270bbd7f6c3ebdcfd2deb2c2fe598beb1",
+      "isf-management-ui_image_path": "registry.marketplace.redhat.com/cp/fusion-sds/fusion-ui@sha256",
+      "isf-management-ui_version": "052bd4aca8064d68c9f3f265b38b62e8e6faadb5ddb77d65fa582ac391e41545",
+      "isf-management-consoleplugin_image_path": "registry.marketplace.redhat.com/cp/fusion-sds/isf-management-consoleplugin@sha256",
+      "isf-management-consoleplugin_image_version": "1908ff4240c028ccbde1be461bff248a6b8ee5e589795bc096ad15cf5e5359a4",
+      "logcollector_image_path": "registry.marketplace.redhat.com/cp/fusion-sds/logcollector@sha256",
+      "logcollector_image_version": "91bd52f462e5a3383dae0039c86a2ed53a439e865b4dd478c4da965a0fd5c022",
+      "callhomeclient_image_path": "registry.marketplace.redhat.com/cp/fusion-sds/callhomeclient@sha256",
+      "callhomeclient_image_version": "0779516b38fa12f073b02d3bd87e430f8a84b2efdaadc87546ae150972633892",
+      "eventmanager_image_path": "registry.marketplace.redhat.com/cp/fusion-sds/eventmanager@sha256",
+      "eventmanager_image_version": "9702a952239291767d7ae54a89a72a514e4dee17e6909b26350624b2a4317c7d",
+      "eventmanager-snmp3_image_path": "registry.marketplace.redhat.com/cp/fusion-sds/eventmanager-snmp3@sha256",
+      "eventmanager-snmp3_image_version": "2214d2c237062af9d8ffee7d8dd429ea01eebac66d17517ff654bce00ab693d7",
+      "isflicenseservice_image_path": "registry.marketplace.redhat.com/cp/fusion-sds/isf-license-service@sha256",
+      "isflicenseservice_image_version": "4ff90dc5af6f927860eb643fe03c982a57f2a72a476d73ed7c3c45ad018a2e74",
+      "isf-node-exporter_image_path": "registry.marketplace.redhat.com/cp/fusion-sds/isf-node-exporter@sha256",
+      "isf-node-exporter_image_version": "a7127b5c39671c9e29e6dfe5fc1208eb9f5185d5d9f8f04353e80a672b95b139",
+      "usage_metering_catalog_image_path": "registry.marketplace.redhat.com/cpopen/ibm-usage-metering-operator-catalog@sha256",
+      "usage_metering_catalog_image_version": "b80738a02914c0eb08af87a7bc63226bf2b65de7add92156cc8d14673707b4dc",
+      "global-pull-secret-name": "registry.marketplace.redhat.com,cp.stg.registry.marketplace.redhat.com"
+    }
+kind: ConfigMap
+metadata:
+  name: cr-version-cm

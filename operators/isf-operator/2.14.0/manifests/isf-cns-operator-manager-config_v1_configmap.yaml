@@ -1,0 +1,28 @@
+apiVersion: v1
+data:
+  controller_manager_config.yaml: |
+    # start_Copyright_Notice
+    # Licensed Materials - Property of IBM
+
+    # IBM Storage Fusion 5900-AOY
+    # (C) Copyright IBM Corp. 2022 All Rights Reserved.
+
+    # US Government Users Restricted Rights - Use, duplication or
+    # disclosure restricted by GSA ADP Schedule Contract with
+    # IBM Corp.
+    # end_Copyright_Notice
+
+    apiVersion: controller-runtime.sigs.k8s.io/v1alpha1
+    kind: ControllerManagerConfig
+    health:
+      healthProbeBindAddress: :8081
+    metrics:
+      bindAddress: 127.0.0.1:8080
+    webhook:
+      port: 9443
+    leaderElection:
+      leaderElect: true
+      resourceName: 93959940.isf.ibm.com
+kind: ConfigMap
+metadata:
+  name: isf-cns-operator-manager-config

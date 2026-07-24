@@ -1,0 +1,90 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.16.5
+  creationTimestamp: null
+  name: nodes.storage.isf.ibm.com
+spec:
+  group: storage.isf.ibm.com
+  names:
+    kind: Node
+    listKind: NodeList
+    plural: nodes
+    singular: node
+  scope: Namespaced
+  versions:
+  - name: v1
+    schema:
+      openAPIV3Schema:
+        description: Node is the Schema for the nodes API
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: NodeSpec defines the desired state of Node
+            properties:
+              nodeImageName:
+                description: Node image tag name
+                type: string
+              nodeImageRepo:
+                description: Node image repo name. It should contain full path of
+                  the repo including isf folder
+                type: string
+              nodeImageTag:
+                description: Node image path name.
+                type: string
+              size:
+                description: Foo is an example field of Node. Edit node_types.go to
+                  remove/update
+                format: int32
+                type: integer
+            required:
+            - size
+            type: object
+          status:
+            description: NodeStatus defines the observed state of Node
+            properties:
+              installationStage:
+                description: |-
+                  possible values are pre-check, ece-installation, csi-installation, post-install-validation,
+                  post-install-configuration, installation-completed
+                type: string
+              installationStatus:
+                description: possible values are initiated, in-progress, completed,
+                  failed
+                type: string
+              state:
+                description: state of deployment
+                type: string
+            required:
+            - installationStage
+            - installationStatus
+            - state
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+status:
+  acceptedNames:
+    kind: ""
+    plural: ""
+  conditions: null
+  storedVersions: null

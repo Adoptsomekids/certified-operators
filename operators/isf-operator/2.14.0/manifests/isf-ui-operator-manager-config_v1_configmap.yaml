@@ -1,0 +1,22 @@
+apiVersion: v1
+data:
+  controller_manager_config.yaml: |-
+    apiVersion: controller-runtime.sigs.k8s.io/v1alpha1
+    kind: ControllerManagerConfig
+    health:
+      healthProbeBindAddress: :8081
+    metrics:
+      bindAddress: 127.0.0.1:8080
+    webhook:
+      port: 9443
+    leaderElection:
+      leaderElect: true  # Enable leader election
+      resourceLock: leases  # Use Lease for leader election
+      leaseDuration: 15s  # Duration for which a leader holds the lease
+      renewDeadline: 10s  # Duration within which the leader must renew the lease
+      retryPeriod: 2s  # Time between leader election retries
+      resourceName: 1662337a.isf.ibm.com  # Unique name for the Lease resource
+      leaderElectionNamespace: ibm-spectrum-fusion-ns  # Namespace where the Lease is created
+kind: ConfigMap
+metadata:
+  name: isf-ui-operator-manager-config

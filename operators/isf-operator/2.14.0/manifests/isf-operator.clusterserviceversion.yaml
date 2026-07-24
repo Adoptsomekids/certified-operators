@@ -1,0 +1,6594 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: ClusterServiceVersion
+metadata:
+  annotations:
+    alm-examples: '[{"apiVersion":"systemhealth.isf.ibm.com/v1","kind":"HealthManager","metadata":{"labels":{"app.kubernetes.io/created-by":"isf-update-operator","app.kubernetes.io/instance":"healthmanager-sample","app.kubernetes.io/managed-by":"kustomize","app.kubernetes.io/name":"healthmanager","app.kubernetes.io/part-of":"isf-update-operator"},"name":"healthmanager-sample"},"spec":null},{"apiVersion":"update.isf.ibm.com/v1","kind":"UpdateManager","metadata":{"labels":{"app.kubernetes.io/instance":"undefined","app.kubernetes.io/managed-by":"isf-update-operator","app.kubernetes.io/name":"version"},"name":"version"},"spec":{"silentMode":false}},{"apiVersion":"mgmtsft.isf.ibm.com/v1","kind":"ISFCHDep","metadata":{"labels":{"app.kubernetes.io/instance":"undefined","app.kubernetes.io/managed-by":"isf-serviceability-operator","app.kubernetes.io/name":"callhomclient"},"name":"callhomeclient"},"spec":{"containername":"callhomeclient","imagename":"callhomeclient","imagerepo":"hyc-abell-devops-team-dev-docker-local.artifactory.swg-devops.com/bwill","imagetag":"0.0.2","path":"/api/v1/callhomeclient","port":10777,"replicas":2}},{"apiVersion":"mgmtsft.isf.ibm.com/v1","kind":"ISFEMDep","metadata":{"labels":{"app.kubernetes.io/instance":"undefined","app.kubernetes.io/managed-by":"isf-serviceability-operator","app.kubernetes.io/name":"eventmanager"},"name":"eventmanager"},"spec":{"containername":"eventmanager","imagename":"eventmanager","imagerepo":"hyc-abell-devops-team-dev-docker-local.artifactory.swg-devops.com/bwill","imagetag":"0.0.2","maxmemmi":"300Mi","minmemmi":"200Mi","path":"/api/v1/eventmanager","port":10666,"replicas":2,"serviceaccount":"isf-serviceability-operator-controller-manager","snmpimagename":"eventmanager-snmp3","snmpimagerepo":"hyc-abell-devops-team-dev-docker-local.artifactory.swg-devops.com/bwill","snmpimagetag":"0.0.1","snmplancidr":"64","snmplanip0":"fd8c:215d:178e:c0de:4438:39ff:feff:2131","snmplanname":"ipvlan-static","snmpname":"trapserver","snmpport":31620,"snmpserviceaccount":"isf-serviceability-operator-controller-manager"}},{"apiVersion":"mgmtsft.isf.ibm.com/v1","kind":"ISFLCDep","metadata":{"labels":{"app.kubernetes.io/instance":"undefined","app.kubernetes.io/managed-by":"isf-serviceability-operator","app.kubernetes.io/name":"logcollector"},"name":"logcollector"},"spec":{"containername":"logcollector","disksizemb":1024,"imagename":"logcollector","imagerepo":"hyc-abell-devops-team-dev-docker-local.artifactory.swg-devops.com/bwill","imagetag":"0.0.2","lanname":"ipvlan-dynamic","maxmemmi":"1600Mi","minmemmi":"400Mi","path":"/api/v1/logcollector","port":10555,"replicas":1,"serviceaccount":"isf-serviceability-operator-controller-manager","storageclass":null}},{"apiVersion":"storage.isf.ibm.com/v1","kind":"Node","metadata":{"name":"isf-node-exporter","namespace":"openshift-monitoring"},"spec":{"size":2}},{"apiVersion":"data-protection.isf.ibm.com/v1alpha1","kind":"Backup","metadata":{"name":"mongo-backup-today","namespace":"ibm-spectrum-fusion-ns"},"spec":{"application":"mongo","backupPolicy":"on-demand"}},{"apiVersion":"data-protection.isf.ibm.com/v1alpha1","kind":"BackupPolicy","metadata":{"name":"daily-at-three","namespace":"ibm-spectrum-fusion-ns"},"spec":{"backupStorageLocation":"aws","provider":"isf-backup-restore","retention":{"number":60,"unit":"days"},"schedule":{"cron":"@every
+      24h","time":"03:00","timezone":"America/Los_Angeles","windowEndTime":"08:00"}}},{"apiVersion":"data-protection.isf.ibm.com/v1alpha1","kind":"BackupStorageLocation","metadata":{"name":"aws","namespace":"ibm-spectrum-fusion-ns"},"spec":{"credentialName":"aws-secret-0","params":{"bucket":"backup-bucket","endpoint":"https://s3.us-east-1.amazonaws.com","region":"us-east-1"},"provider":"isf-backup-restore","type":"aws"}},{"apiVersion":"data-protection.isf.ibm.com/v1alpha1","kind":"DeleteBackupRequest","metadata":{"name":"stackrox-delete-202606051806","namespace":"ibm-spectrum-fusion-ns"},"spec":{"backup":"stackrox-202606051806"}},{"apiVersion":"data-protection.isf.ibm.com/v1alpha1","kind":"PolicyAssignment","metadata":{"name":"wordpress-daily-at-three","namespace":"ibm-spectrum-fusion-ns"},"spec":{"application":"wordpress","backupPolicy":"daily-at-three","recipe":{"name":"wordpress","namespace":"ibm-spectrum-fusion-ns"},"runNow":false}},{"apiVersion":"data-protection.isf.ibm.com/v1alpha1","kind":"Restore","metadata":{"name":"mongo-restore","namespace":"ibm-spectrum-fusion-ns"},"spec":{"altNamespace":"mongo-restore","backup":"mongo-backup-today","targetCluster":"apps.mongo.fusion.ibm.com","transform":"readwriteonce-to-readwriteoncepod"}},{"apiVersion":"data-protection.isf.ibm.com/v1alpha1","kind":"SyncPolicy","metadata":{"labels":{"app.kubernetes.io/created-by":"isf-data-protection-operator","app.kubernetes.io/instance":"syncpolicy-sample","app.kubernetes.io/managed-by":"kustomize","app.kubernetes.io/name":"syncpolicy","app.kubernetes.io/part-of":"isf-data-protection-operator"},"name":"syncpolicy-sample"},"spec":null},{"apiVersion":"data-protection.isf.ibm.com/v1alpha1","kind":"Transform","metadata":{"name":"readwriteonce-to-readwriteoncepod","namespace":"ibm-spectrum-fusion-ns"},"spec":{"transforms":[{"json":[{"op":"replace","path":"/spec/accessModes/0","value":"ReadWriteOncePod"}],"name":"RWO-to-RWOP","subject":{"groupResource":"persistentvolumeclaims","labelSelector":"app=mongodb-svc"}}]}},{"apiVersion":"spp-data-protection.isf.ibm.com/v1alpha1","kind":"Recipe","metadata":{"name":"wordpress","namespace":"ibm-spectrum-fusion-ns"},"spec":{"appType":"wordpress","groups":[{"labelSelector":"app=wordpress","name":"mysql_data","type":"volume"},{"includedNamespaces":["hw-wordpress","demo1"],"name":"rg1","type":"resource"}],"hooks":[{"name":"testdepl","nameSelector":"wordpress","namespace":"hw-wordpress","ops":[{"command":"[\"/bin/bash\",
+      \"-c\", \"/opt/app-root/src/test_post.sh\"]","name":"pre"},{"command":"[\"/bin/bash\",
+      \"-c\", \"/opt/app-root/src/test_post_restore.sh\"]","name":"restore"}],"selectResource":"deployment","type":"exec"},{"name":"testpod","nameSelector":"nginx.*","namespace":"demo1","ops":[{"command":"[\"/bin/bash\",
+      \"-c\", \"echo pretest \u003e /tmp/cfg_map_pre.txt\"]","name":"pre1"},{"command":"[\"/bin/bash\",
+      \"-c\", \"echo restore \u003e /tmp/restore.txt\"]","name":"restore1"}],"selectResource":"pod","singlePodOnly":true,"type":"exec"},{"chks":[{"condition":"{$.spec.replicas}
+      == {$.status.readyReplicas}","name":"replicasReady"}],"name":"checktest","nameSelector":"wordpress","namespace":"hw-wordpress","selectResource":"deployment","timeout":120,"type":"check"}],"workflows":[{"name":"backup","sequence":[{"hook":"testpod/pre1"},{"hook":"testdepl/pre"},{"hook":"checktest/replicasReady"},{"group":"rg1"},{"group":"mysql_data"}]},{"name":"restore","sequence":[{"group":"mysql_data"},{"group":"rg1"},{"hook":"testpod/restore1"},{"hook":"testdepl/restore"}]}]}},{"apiVersion":"mgmtsft.isf.ibm.com/v1","kind":"ISFGraphqlDep","metadata":{"labels":{"app.kubernetes.io/instance":"isf-ui-operator","app.kubernetes.io/managed-by":"isf-ui-operator","app.kubernetes.io/name":"isf-ui-operator"},"name":"isf-graphql-dep","namespace":"ibm-spectrum-fusion-ns"},"spec":{"containername":"app","image":"hyc-abell-devops-team-dev-docker-local.artifactory.swg-devops.com/fusion-graphql-service:0.0.1-latest","serviceaccount":"isf-ui-operator-controller-manager","size":1}},{"apiVersion":"mgmtsft.isf.ibm.com/v1","kind":"ISFProxyDep","metadata":{"labels":{"app.kubernetes.io/instance":"isf-ui-operator","app.kubernetes.io/managed-by":"isf-ui-operator","app.kubernetes.io/name":"isf-ui-operator"},"name":"isf-dep","namespace":"ibm-spectrum-fusion-ns"},"spec":{"containername":"web","domainname":"isflearning.cp.fyre.ibm.com","image":"hyc-abell-devops-team-dev-docker-local.artifactory.swg-devops.com/proxy:0.0.1-latest","size":1}},{"apiVersion":"mgmtsft.isf.ibm.com/v1","kind":"ISFUIDep","metadata":{"labels":{"app.kubernetes.io/instance":"isf-ui-operator","app.kubernetes.io/managed-by":"isf-ui-operator","app.kubernetes.io/name":"isf-ui-operator"},"name":"isf-ui-dep","namespace":"ibm-spectrum-fusion-ns"},"spec":{"containername":"app","domainname":"isflearning.cp.fyre.ibm.com","image":"hyc-abell-devops-team-dev-docker-local.artifactory.swg-devops.com/management-ui:0.0.1-latest","serviceaccount":"isf-ui-operator-controller-manager","size":1}},{"apiVersion":"mgmtsft.isf.ibm.com/v1alpha1","kind":"ISFConsolePlugin","metadata":{"labels":{"app.kubernetes.io/created-by":"isf-ui-operator","app.kubernetes.io/instance":"isfconsoleplugin-sample","app.kubernetes.io/managed-by":"kustomize","app.kubernetes.io/name":"isfconsoleplugin","app.kubernetes.io/part-of":"isf-ui-operator"},"name":"isfconsoleplugin-sample"},"spec":{"enabled":true}},{"apiVersion":"service.isf.ibm.com/v1","kind":"FusionServiceDefinition","metadata":{"name":"dataprotection","namespace":"ibm-spectrum-fusion-ns"},"spec":{"onboarding":{"groupName":"spp.isf.ibm.com","parameters":[{"dataType":"string","defaultValue":"ibm-spectrum-fusion-ns","descriptionCode":"descriptionCode","displayNameCode":"displayNameCode","name":"namespace","required":true},{"dataType":"bool","defaultValue":"true","descriptionCode":"descriptionCode","displayNameCode":"displayNameCode","name":"doInstall","required":true},{"dataType":"string","defaultValue":"rook-ceph-block","descriptionCode":"descriptionCode","displayNameCode":"displayNameCode","name":"storageClass","required":true}],"resourceKind":"SppManager","resourcePluralName":"sppmanagers","version":"v1"},"serviceInformation":{"description":"Backup
+      And Restore description","name":"Backup And Restore"}}},{"apiVersion":"service.isf.ibm.com/v1","kind":"FusionServiceDefinition","metadata":{"labels":{"app.kubernetes.io/created-by":"isf-platform-operator","app.kubernetes.io/instance":"fusionservicedefinition-sample","app.kubernetes.io/managed-by":"kustomize","app.kubernetes.io/name":"fusionservicedefinition","app.kubernetes.io/part-of":"isf-platform-operator"},"name":"fusionservicedefinition-sample"},"spec":null},{"apiVersion":"service.isf.ibm.com/v1","kind":"FusionServiceInstance","metadata":{"name":"sppmanager","namespace":"ibm-spectrum-fusion-ns"},"spec":{"doInstall":true,"parameters":[{"Provided":true,"name":"namespace","value":"ibm-spectrum-fusion-ns"},{"Provided":true,"name":"doInstall","value":"true"},{"Provided":true,"name":"storageClass","value":"rook-ceph-block"}],"requeDelayDeploy":30,"requeDelayMonitor":30,"serviceDefinition":"dataprotection"}},{"apiVersion":"service.isf.ibm.com/v1","kind":"FusionServiceInstance","metadata":{"labels":{"app.kubernetes.io/created-by":"isf-platform-operator","app.kubernetes.io/instance":"fusionserviceinstance-sample","app.kubernetes.io/managed-by":"kustomize","app.kubernetes.io/name":"fusionserviceinstance","app.kubernetes.io/part-of":"isf-platform-operator"},"name":"fusionserviceinstance-sample"},"spec":null},{"apiVersion":"install.isf.ibm.com/v1","kind":"ComputeProvisionWorker","metadata":{"labels":{"app.kubernetes.io/instance":"undefined","app.kubernetes.io/managed-by":"isf-prereq-operator","app.kubernetes.io/name":"provisionworker-compute-99"},"name":"provisionworker-compute-99"},"spec":{"location":"RU99","rackSerial":"rackG"}},{"apiVersion":"monitor.isf.ibm.com/v1","kind":"NodeConfig","metadata":{"labels":{"app.kubernetes.io/instance":"undefined","app.kubernetes.io/managed-by":"isf-prereq-operator","app.kubernetes.io/name":"nodeconfigmanager"},"name":"nodeconfigmanager"},"spec":{"reconcileInterval":60,"triggerReconcile":false}},{"apiVersion":"prereq.isf.ibm.com/v1","kind":"SpectrumFusion","metadata":{"name":"spectrumfusion-sample"},"spec":{"foo":"bar"}},{"apiVersion":"cns.isf.ibm.com/v1","kind":"ScaleCluster","metadata":{"labels":{"app.kubernetes.io/instance":"isf-cns-operator","app.kubernetes.io/managed-by":"isf-cns-operator","app.kubernetes.io/name":"isf-cns-operator"},"name":"scalecluster-sample","namespace":"ibm-isf"},"spec":{"infraNode":false,"remoteScale":{"cacert":"cacert-storage-cluster","clusterID":"12345","csiSecret":"remote-scale-csi-secret","fileSystems":[{"algorithm":"DEFAULTNISTSP800131A","encryptionClient":"client1","name":"isf-fs-sample","scName":"isf-fs-sample-sc"},{"name":"isf-fs-sample-2","scName":"isf-fs-sample-2-sc"}],"guiSecret":"remote-scale-gui-secret","host":"guihost.example.com","insecureSkipVerify":false}}}]'
+    capabilities: Seamless Upgrades
+    description: IBM Storage Fusion provides container-native data and storage services
+      for your container workloads.
+    environment: sds
+    operatorframework.io/initialization-resource: '{"apiVersion":"prereq.isf.ibm.com/v1","kind":"SpectrumFusion","metadata":{"name":"spectrumfusion"},"spec":{}}'
+    operatorframework.io/suggested-namespace: ibm-spectrum-fusion-ns
+    operators.operatorframework.io/builder: operator-sdk-v1.25.0
+    operators.operatorframework.io/internal-objects: '["odfclusters.odf.isf.ibm.com","odfmanagers.odf.isf.ibm.com","isfproxydeps.mgmtsft.isf.ibm.com","isfuideps.mgmtsft.isf.ibm.com","isfchdeps.mgmtsft.isf.ibm.com","isfemdeps.mgmtsft.isf.ibm.com","isflcdeps.mgmtsft.isf.ibm.com","sppmanagers.spp.isf.ibm.com","controlplanebackups.bkprstr.isf.ibm.com","encryptionclients.cns.isf.ibm.com","encryptionservers.cns.isf.ibm.com","sncfilesystems.cns.isf.ibm.com","sncnodes.cns.isf.ibm.com","scalemanagers.cns.isf.ibm.com","updatemanagers.update.isf.ibm.com",
+      "computeprovisionworkers.install.isf.ibm.com", "storagesetups.install.isf.ibm.com",
+      "nodeconfigs.monitor.isf.ibm.com"]'
+    operators.operatorframework.io/project_layout: go.kubebuilder.io/v3
+    repository: registry.marketplace.redhat.com/cpopen
+    support: IBM
+    olm.skipRange: '>=2.13.0 <2.14.0'
+    createdAt: 2026-07-24T08:54+00:00
+    containerImage: registry.marketplace.redhat.com/cp/fusion-sds/isf-prereq-operator@sha256:ad839f845e7895d60abc89dcede2aceb2207ea292c3d5bfae7c0e44d41070833
+  creationTimestamp: null
+  labels:
+    operatorframework.io/arch.amd64: supported
+    operatorframework.io/os.linux: supported
+    operatorframework.io/arch.s390x: supported
+    operatorframework.io/arch.ppc64le: supported
+  name: isf-operator.v2.14.0-20260724084436
+spec:
+  apiservicedefinitions: {}
+  cleanup:
+    enabled: false
+  customresourcedefinitions:
+    owned:
+    - description: 'Application is the Schema for the applications API. Documentation
+        for deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5. License information:
+        https://ibm.biz/BdbumJ. This product is not deployable standalone and it is
+        part of the LICCR already accepted'
+      displayName: Application
+      kind: Application
+      name: applications.application.isf.ibm.com
+      version: v1alpha1
+    - description: 'Cluster is the Schema for the clusters API. Documentation for
+        deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5. License information:
+        https://ibm.biz/BdbumJ. This product is not deployable standalone and it is
+        part of the LICCR already accepted.'
+      displayName: Cluster
+      kind: Cluster
+      name: clusters.application.isf.ibm.com
+      version: v1
+    - description: 'Connection is the Schema for the connections API. Documentation
+        for deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5. License information:
+        https://ibm.biz/BdbumJ. This product is not deployable standalone and it is
+        part of the LICCR already accepted.'
+      displayName: Connection
+      kind: Connection
+      name: connections.application.isf.ibm.com
+      version: v1
+    - description: HealthManager is the Schema for the healthmanagers API
+      displayName: Health Manager
+      kind: HealthManager
+      name: healthmanagers.systemhealth.isf.ibm.com
+      version: v1
+    - description: 'UpdateManager is the Schema for the updatemanagers API. Documentation
+        for deploying IBM Storage Fusion: https://ibm.biz/BdeyT5. License information:
+        https://ibm.biz/BdbumJ. This product is not deployable standalone and it is
+        part of the LICCR already accepted'
+      displayName: Update Manager
+      kind: UpdateManager
+      name: updatemanagers.update.isf.ibm.com
+      version: v1
+    - description: 'ISFCHDep is the Schema for the isfchdeps API. Documentation for
+        deploying IBM Spectrum Fusion: https://ibm.biz/Bdf7WC. License information:
+        https://ibm.biz/BdfWpi. This product is not deployable standalone and it is
+        part of the LICCR already accepted'
+      displayName: ISFCHDep
+      kind: ISFCHDep
+      name: isfchdeps.mgmtsft.isf.ibm.com
+      version: v1
+    - description: 'ISFEMDep is the Schema for the isfemdeps API. Documentation for
+        deploying IBM Spectrum Fusion: https://ibm.biz/Bdf7WC. License information:
+        https://ibm.biz/BdfWpi. This product is not deployable standalone and it is
+        part of the LICCR already accepted'
+      displayName: ISFEMDep
+      kind: ISFEMDep
+      name: isfemdeps.mgmtsft.isf.ibm.com
+      version: v1
+    - description: 'ISFLCDep is the Schema for the isflcdeps API. Documentation for
+        deploying IBM Spectrum Fusion: https://ibm.biz/Bdf7WC. License information:
+        https://ibm.biz/BdfWpi. This product is not deployable standalone and it is
+        part of the LICCR already accepted'
+      displayName: ISFLCDep
+      kind: ISFLCDep
+      name: isflcdeps.mgmtsft.isf.ibm.com
+      version: v1
+    - description: Node is the Schema for the nodes API
+      displayName: Node
+      kind: Node
+      name: nodes.storage.isf.ibm.com
+      version: v1
+    - description: 'EncryptionClient is the Schema for the encryptionclients API.
+        Documentation for deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5. License
+        information: https://ibm.biz/BdbumJ. This product is not deployable standalone
+        and it is part of the LICCR already accepted'
+      displayName: Encryption Client
+      kind: EncryptionClient
+      name: encryptionclients.cns.isf.ibm.com
+      version: v1
+    - description: 'EncryptionServer is the Schema for the encryptionservers API.
+        Documentation for deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5. License
+        information: https://ibm.biz/BdbumJ. This product is not deployable standalone
+        and it is part of the LICCR already accepted'
+      displayName: Encryption Server
+      kind: EncryptionServer
+      name: encryptionservers.cns.isf.ibm.com
+      version: v1
+    - description: 'The IBM Spectrum Fusion backup policy defines the storage location
+        and schedule of the backup jobs. Documentation for deploying IBM Spectrum
+        Fusion: https://ibm.biz/BdeyT5. License information: https://ibm.biz/BdbumJ.
+        This product is not deployable standalone and it is part of the LICCR already
+        accepted'
+      displayName: Backup Policy
+      kind: BackupPolicy
+      name: backuppolicies.data-protection.isf.ibm.com
+      version: v1alpha1
+    - description: 'Backup protects application resources in a Kubernetes cluster
+        against data loss. Documentation for deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5.
+        License information: https://ibm.biz/BdbumJ. This product is not deployable
+        standalone and it is part of the LICCR already accepted'
+      displayName: Backup
+      kind: Backup
+      name: backups.data-protection.isf.ibm.com
+      version: v1alpha1
+    - description: 'Location to store your backed-up data. Documentation for deploying
+        IBM Spectrum Fusion: https://ibm.biz/BdeyT5. License information: https://ibm.biz/BdbumJ.
+        This product is not deployable standalone and it is part of the LICCR already
+        accepted'
+      displayName: Backup Storage Location
+      kind: BackupStorageLocation
+      name: backupstoragelocations.data-protection.isf.ibm.com
+      version: v1alpha1
+    - description: 'DeleteBackupRequest is the Schema for the deletebackuprequests
+        API. Documentation for deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5.
+        License information: https://ibm.biz/BdbumJ. This product is not deployable
+        standalone and it is part of the LICCR already accepted'
+      displayName: Delete Backup Request
+      kind: DeleteBackupRequest
+      name: deletebackuprequests.data-protection.isf.ibm.com
+      version: v1alpha1
+    - description: 'PolicyAssignment is the Schema for the PolicyAssignment API. Documentation
+        for deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5. License information:
+        https://ibm.biz/BdbumJ. This product is not deployable standalone and it is
+        part of the LICCR already accepted'
+      displayName: Policy Assignment
+      kind: PolicyAssignment
+      name: policyassignments.data-protection.isf.ibm.com
+      version: v1alpha1
+    - description: 'Recipe is the Schema for the recipes API. Documentation for deploying
+        IBM Spectrum Fusion: https://ibm.biz/BdeyT5. License information: https://ibm.biz/BdbumJ.
+        This product is not deployable standalone and it is part of the LICCR already
+        accepted'
+      displayName: Recipe
+      kind: Recipe
+      name: recipes.spp-data-protection.isf.ibm.com
+      version: v1alpha1
+    - description: 'RecoverBackupCRs Creates the CRs from mongodb for a particular
+        namespace. Documentation for deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5.
+        License information: https://ibm.biz/BdbumJ. This product is not deployable
+        standalone and it is part of the LICCR already accepted'
+      displayName: Recover Backup CRs
+      kind: RecoverBackupCRs
+      name: recoverbackupcrs.data-protection.isf.ibm.com
+      version: v1alpha1
+    - description: 'Restores lost or damaged application data safely to its original
+        location. Documentation for deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5.
+        License information: https://ibm.biz/BdbumJ. This product is not deployable
+        standalone and it is part of the LICCR already accepted'
+      displayName: Restore
+      kind: Restore
+      name: restores.data-protection.isf.ibm.com
+      version: v1alpha1
+    - displayName: Sync Policy
+      kind: SyncPolicy
+      name: syncpolicies.data-protection.isf.ibm.com
+      version: v1alpha1
+    - description: 'Transform transorms the resources while restore on the target
+        cluster. Documentation for deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5.
+        License information: https://ibm.biz/BdbumJ. This product is not deployable
+        standalone and it is part of the LICCR already accepted'
+      displayName: Transform
+      kind: Transform
+      name: transforms.data-protection.isf.ibm.com
+      version: v1alpha1
+    - description: ISFConsolePlugin is the Schema for the isfconsoleplugins API
+      displayName: ISFConsole Plugin
+      kind: ISFConsolePlugin
+      name: isfconsoleplugins.mgmtsft.isf.ibm.com
+      version: v1alpha1
+    - description: 'ISFGraphqlDep is the Schema for the isfgraphqldeps API. Documentation
+        for deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5. License information:
+        https://ibm.biz/BdbumJ. This product is not deployable standalone and it is
+        part of the LICCR already accepted'
+      displayName: ISFGraphqlDep
+      kind: ISFGraphqlDep
+      name: isfgraphqldeps.mgmtsft.isf.ibm.com
+      version: v1
+    - description: 'ISFProxyDep is the Schema for the isfproxydeps API. Documentation
+        for deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5. License information:
+        https://ibm.biz/BdbumJ. This product is not deployable standalone and it is
+        part of the LICCR already accepted'
+      displayName: ISFProxy Dep
+      kind: ISFProxyDep
+      name: isfproxydeps.mgmtsft.isf.ibm.com
+      version: v1
+    - description: 'ISFUIDep is the Schema for the isfuideps API. Documentation for
+        deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5. License information:
+        https://ibm.biz/BdbumJ. This product is not deployable standalone and it is
+        part of the LICCR already accepted'
+      displayName: ISFUIDep
+      kind: ISFUIDep
+      name: isfuideps.mgmtsft.isf.ibm.com
+      version: v1
+    - description: 'FusionServiceDefinition is the Schema for the fusionservicedefinitions
+        API. Documentation for deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5.
+        License information:https://ibm.biz/BdbumJ. This product is not deployable
+        standalone and it is part of the LICCR already accepted.'
+      displayName: Fusion Service Definition
+      kind: FusionServiceDefinition
+      name: fusionservicedefinitions.service.isf.ibm.com
+      version: v1
+    - description: 'FusionServiceInstance is the Schema for the fusionserviceinstances
+        API. Documentation for deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5.
+        License information:https://ibm.biz/BdbumJ. This product is not deployable
+        standalone and it is part of the LICCR already accepted.'
+      displayName: Fusion Service Instance
+      kind: FusionServiceInstance
+      name: fusionserviceinstances.service.isf.ibm.com
+      version: v1
+    - description: 'ComputeProvisionWorker is the Schema for the computeprovisionworkers
+        API. Documentation for deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5.
+        License information: https://ibm.biz/BdbumJ. This product is not deployable
+        standalone and it is part of the LICCR already accepted'
+      displayName: Compute Provision Worker
+      kind: ComputeProvisionWorker
+      name: computeprovisionworkers.install.isf.ibm.com
+      version: v1
+    - description: 'NodeConfig is the Schema for the nodeconfigs API. Documentation
+        for deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5. License information:
+        https://ibm.biz/BdbumJ. This product is not deployable standalone and it is
+        part of the LICCR already accepted'
+      displayName: Node Config
+      kind: NodeConfig
+      name: nodeconfigs.monitor.isf.ibm.com
+      version: v1
+    - description: 'Creates IBM Spectrum Fusion cluster that provides container-native
+        data and storage services for your container workloads. Documentation for
+        deploying IBM Spectrum Fusion: https://ibm.biz/BdeyT5. License information:https://ibm.biz/BdbumJ.
+        This product is not deployable standalone and it is part of the LICCR already
+        accepted'
+      displayName: Spectrum Fusion
+      kind: SpectrumFusion
+      name: spectrumfusions.prereq.isf.ibm.com
+      specDescriptors:
+      - displayName: Global data platform
+        path: GlobalDataPlatform
+      - description: Machine Configuration will be applied automatically when Global
+          data platform service is enabled.
+        displayName: Global data platform
+        path: GlobalDataPlatform.Enable
+        x-descriptors:
+        - urn:alm:descriptor:com.tectonic.ui:checkbox
+      - description: Read and accept the terms on license agreement:https://ibm.biz/BdbumJ
+        displayName: I accept all license agreements
+        path: license.accept
+        x-descriptors:
+        - urn:alm:descriptor:com.tectonic.ui:checkbox
+      - description: 'Configurations are expected to be used to tweak functionality/operator
+          behavior. Based on their use they will impact how the operator normally
+          behaves. IMP: Only use if really required. Before upgrading the Operator
+          the configuration should be removed form spec.'
+        displayName: Configuration
+        path: configuration
+        x-descriptors:
+        - urn:alm:descriptor:com.tectonic.ui:hidden
+      - displayName: Storage Class
+        path: storageClass
+        x-descriptors:
+        - urn:alm:descriptor:com.tectonic.ui:hidden
+      - displayName: Storage Provider
+        path: storageProvider
+        x-descriptors:
+        - urn:alm:descriptor:com.tectonic.ui:hidden
+      version: v1
+    - description: 'OdfCluster is the Schema for the odfclusters API. Documentation
+        for deploying IBM Storage Fusion: https://ibm.biz/BdeyT5. License information:
+        https://ibm.biz/BdbumJ. This product is not deployable standalone and it is
+        part of the LICCR already accepted'
+      displayName: Odf Cluster
+      kind: OdfCluster
+      name: odfclusters.odf.isf.ibm.com
+      version: v1
+    - description: 'OdfManager is the Schema for the odfmanagers API. Documentation
+        for deploying IBM Storage Fusion: https://ibm.biz/BdeyT5. License information:
+        https://ibm.biz/BdbumJ. This product is not deployable standalone and it is
+        part of the LICCR already accepted'
+      displayName: Odf Manager
+      kind: OdfManager
+      name: odfmanagers.odf.isf.ibm.com
+      version: v1
+    - description: 'ScaleCluster is the Schema for the scaleclusters API. Documentation
+        for deploying IBM Storage Fusion: https://ibm.biz/BdeyT5. License information:
+        https://ibm.biz/BdbumJ. This product is not deployable standalone and it is
+        part of the LICCR already accepted'
+      displayName: Scale Cluster
+      kind: ScaleCluster
+      name: scaleclusters.cns.isf.ibm.com
+      version: v1
+    - description: 'ScaleManager is the Schema for the scalemanagers API. Documentation
+        for deploying IBM Storage Fusion: https://ibm.biz/BdeyT5. License information:
+        https://ibm.biz/BdbumJ. This product is not deployable standalone and it is
+        part of the LICCR already accepted'
+      displayName: Scale Manager
+      kind: ScaleManager
+      name: scalemanagers.cns.isf.ibm.com
+      version: v1
+  description: "# Introduction\nIBM Storage Fusion provides container-native data\
+    \ and storage services for your OpenShift workloads.\nBring applications to production\
+    \ faster, with data services that are simple, consistent, and strategic.\n\n#\
+    \ Details\n###Highly available storage\nStorage provisioning is automated through\
+    \ the Container Storage Interface. IBM Storage Fusion provides two choices for\
+    \ storage provisioning:\n- Red Hat OpenShift\xAE Data Foundation - IBM Storage\
+    \ Fusion provides entitlement for Red Hat OpenShift Data Foundation.\n- Remote\
+    \ IBM Storage Scale file system mount - Connects to an external IBM Storage Scale\
+    \ cluster to access an existing file system. Container workloads running in Red\
+    \ Hat OpenShift can access existing data sets stored in the IBM Spectrum Scale\
+    \ file system and provision new persistent volumes backed by storage from the\
+    \ remote IBM Spectrum Scale file system.\n\n###Data protection\nProtect your applications\
+    \ with efficient incremental snapshots of stateful data. Use local snapshots for\
+    \ fast recovery and offload copies to object storage to protect against cluster\
+    \ outages.\n\nIBM Storage Fusion puts you in control of how data consistency is\
+    \ achieved with support for both application-consistency and crash-consistency:\n\
+    - Crash consistency - Creates a backup without pausing application I/O and impacting\
+    \ application performance. It does not capture application data that is still\
+    \ in memory. Many modern container workloads are able to take advantage of this\
+    \ type of consistency.\n- Application consistency - Creates a backup by quiescing\
+    \ application I/O and preserving 100% of application writes.\n\n## Prerequisites\n\
+    - IBM Storage Fusion requires Red Hat OpenShift Container Platform that is installed\
+    \ on any of the following supported platforms: On-premises VMware 7.0, On-premises\
+    \ Bare Metal, On-premises zLinux, IBM Cloud, Amazon Web Services, or Azure.\n\
+    - Ensure that you have the infrastructure and Red Hat\xAE OpenShift\xAE Container\
+    \ Platform 4.12, 4.13, 4.14, 4.15, 4.16 or 4.17.\n- Ensure that you have a minimum\
+    \ of 410 GB of (Read Write Once) RWO storage and a configured storage class so\
+    \ that IBM Storage Fusion can create persistent volumes dynamically for hosting\
+    \ its internal data catalog. To know about all prerequisites, [Learn More](https://ibm.com/docs/SSFETU_2.14.0/sdsinstall/sf_sds_install_prereq.html)\n\
+    \n## Resources Required\nTo learn about the IBM Storage Fusion system requirements,\
+    \ visit our [requirements doc](https://ibm.com/docs/SSFETU_2.14.0/sdsinstall/systemrequirements.html)\n\
+    \n## Installing IBM Storage Fusion\n###Planning your installation\nIBM Storage\
+    \ Fusion provides two choices for storage provisioning:\n- Remote storage access\
+    \ - Attaches to a remote IBM Storage Scale file system. Use it to access existing\
+    \ data sets as well as for provisioning storage for workloads in the local OpenShift\
+    \ cluster.\n- Red Hat OpenShift Data Foundation - Provides storage by using devices\
+    \ in the local Red Hat OpenShift cluster.\n\n##How to Install\n- Firstly, [create\
+    \ a pull secret](https://ibm.com/docs/SSFETU_2.14.0/sdsinstall/sf_sds_pullsecret.html)\
+    \ to access the IBM Storage Fusion services from IBM Registry.\n- Click the Install\
+    \ to begin the IBM Storage Fusion operator installation and follow the on-screen\
+    \ instructions to complete the installation procedure.\n- After creating the custom\
+    \ resource, click `IBM Storage Fusion` from the Applications menu to open the\
+    \ IBM Storage Fusion user interface.\n\n# Configuration\nTo confirm whether the\
+    \ configuration is correct and the installation is successful, refer [install\
+    \ verification doc](https://ibm.com/docs/SSFETU_2.14.0/sdsinstall/sds_install_validation.html)\n\
+    \n### Red Hat OpenShift SecurityContextConstraints Requirements\nClick [here](https://ibm.com/docs/SSFETU_2.14.0/sdsinstall/sf_securitycontextconstraints.html)\
+    \ for SecurityContextConstraints\n\n##Tutorials\n- [Application-centric data protection](https://ibm.com/docs/SSFETU_2.14.0/backuprestore/sf_application.html)\n\
+    - [Choosing which type of data consistency is appropriate for an application](https://ibm.com/docs/SSFETU_2.14.0/backuprestore/sf_sds_dataconsistency.html)\n\
+    - [Accessing existing data sets from a remote IBM Storage Scale cluster](https://ibm.com/docs/SSFETU_2.14.0/gettingstarted/sf_managing_fs_connection.html)\n"
+  displayName: IBM Storage Fusion
+  icon:
+  - base64data: PHN2ZyBpZD0iU3BlY3RydW1GdXNpb24iIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHZpZXdCb3g9IjAgMCAzMiAzMiI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSI5ZjVmbzEweDdiIiB4MT0iNS45MjUiIHkxPSIxNi41NDkiIHgyPSIyNC4xNjUiIHkyPSI2LjAxOCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiNmZmYiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0ic2F1bmxlajA2YSIgeDE9IjIwLjQ5MyIgeTE9IjI4IiB4Mj0iMjAuNDkzIiB5Mj0iNyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjZmZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZ284Mms5Mm4zYyIgeDE9IjMuNDE5IiB5MT0iMTQuMDA3IiB4Mj0iMjEuNjA1IiB5Mj0iMjQuNTA3IiB4bGluazpocmVmPSIjc2F1bmxlajA2YSIvPjxsaW5lYXJHcmFkaWVudCBpZD0iam01MDRta2c0ZSIgeDE9Ii0yOTQ2IiB5MT0iLTQ5ODYiIHgyPSItMjkxNCIgeTI9Ii01MDE4IiBncmFkaWVudFRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIC0xIDI5NDYgLTQ5ODYpIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIuMSIgc3RvcC1jb2xvcj0iIzhhM2ZmYyIvPjxzdG9wIG9mZnNldD0iLjkiIHN0b3AtY29sb3I9IiNlZTUzOTYiLz48L2xpbmVhckdyYWRpZW50PjxtYXNrIGlkPSI5bHhiamJ0dTZkIiB4PSIwIiB5PSIwIiB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiPjxwYXRoIGQ9Ik0yNCAxNmgtMlY2LjU4bC02LTMuNDI3LTEzLjM1NiA3LjcxMy0xLTEuNzMyIDEzLjg1Ni04YTEgMSAwIDAgMSAxIDBsNyA0QTEgMSAwIDAgMSAyNCA2eiIgc3R5bGU9ImZpbGw6dXJsKCM5ZjVmbzEweDdiKSIvPjxwYXRoIGQ9Ik0yMSAyOGEuOTkyLjk5MiAwIDAgMS0uNS0uMTM0bC04LjUxMy00LjkxNSAxLTEuNzMyTDIxIDI1Ljg0N2w2LTMuNDI3VjdoMnYxNmExIDEgMCAwIDEtLjUuODY4bC03IDRBMSAxIDAgMCAxIDIxIDI4eiIgc3R5bGU9ImZpbGw6dXJsKCNzYXVubGVqMDZhKSIvPjxwYXRoIGQ9Im0xNy4zNTYgMzEuODY2LTEzLjg1Ni04QTEgMSAwIDAgMSAzIDIzdi04YTEgMSAwIDAgMSAuNS0uODY2bDguNTY3LTQuOTQ2IDEgMS43MzJMNSAxNS41Nzd2Ni44NDZsMTMuMzU2IDcuNzExeiIgc3R5bGU9ImZpbGw6dXJsKCNnbzgyazkybjNjKSIvPjwvbWFzaz48L2RlZnM+PGcgc3R5bGU9Im1hc2s6dXJsKCM5bHhiamJ0dTZkKSI+PHBhdGggdHJhbnNmb3JtPSJyb3RhdGUoLTkwIDE2IDE2KSIgc3R5bGU9ImZpbGw6dXJsKCNqbTUwNG1rZzRlKSIgZD0iTTAgMGgzMnYzMkgweiIvPjwvZz48cGF0aCBkPSJNMTYgMjAuNDY0YTEgMSAwIDAgMS0uNS0uMTM0bC0zLTEuNzMyYTEgMSAwIDAgMS0uNS0uODY2di0zLjQ2NGExIDEgMCAwIDEgLjUtLjg2NmwzLTEuNzMyYTEgMSAwIDAgMSAxIDBsMyAxLjczMmExIDEgMCAwIDEgLjUuODY2djMuNDY0YTEgMSAwIDAgMS0uNS44NjZsLTMgMS43MzJhMSAxIDAgMCAxLS41LjEzNHptLTItMy4zMDkgMiAxLjE1NCAyLTEuMTU0di0yLjMxbC0yLTEuMTU0LTIgMS4xNTR6IiBzdHlsZT0iZmlsbDojMDAxZDZjIi8+PC9zdmc+
+    mediatype: image/svg+xml
+  install:
+    spec:
+      clusterPermissions:
+      - rules:
+        - apiGroups:
+          - config.openshift.io
+          resources:
+          - infrastructures
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - configmaps
+          verbs:
+          - get
+        - apiGroups:
+          - route.openshift.io
+          resources:
+          - routes
+          verbs:
+          - get
+        - apiGroups:
+          - certificates.k8s.io
+          resources:
+          - certificatesigningrequests
+          verbs:
+          - create
+          - get
+          - list
+          - watch
+        serviceAccountName: isf-application-operator-cluster-bootstrap
+      - rules:
+        - nonResourceURLs:
+          - /api/v1/query/
+          verbs:
+          - get
+        - apiGroups:
+          - ''
+          resources:
+          - configmaps
+          - namespaces
+          - secrets
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - endpoints
+          - nodes
+          - persistentvolumeclaims
+          - pods
+          - services
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - events
+          verbs:
+          - create
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - namespaces/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - ''
+          resources:
+          - namespaces/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - ''
+          resources:
+          - serviceaccounts
+          verbs:
+          - create
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - serviceaccounts/token
+          verbs:
+          - create
+          - get
+          - list
+        - apiGroups:
+          - application.isf.ibm.com
+          resources:
+          - applications
+          - clusters
+          - connections
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - application.isf.ibm.com
+          resources:
+          - applications/finalizers
+          - clusters/finalizers
+          - connections/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - application.isf.ibm.com
+          resources:
+          - applications/status
+          - clusters/status
+          - connections/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - certificates.k8s.io
+          resources:
+          - certificatesigningrequests
+          verbs:
+          - create
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - certificates.k8s.io
+          resources:
+          - certificatesigningrequests/approval
+          verbs:
+          - update
+        - apiGroups:
+          - certificates.k8s.io
+          resourceNames:
+          - kubernetes.io/kube-apiserver-client
+          resources:
+          - signers
+          verbs:
+          - approve
+        - apiGroups:
+          - config.openshift.io
+          resources:
+          - clusterversions
+          - infrastructures
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - coordination.k8s.io
+          resources:
+          - leases
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - backups
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - policyassignments
+          verbs:
+          - delete
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - restores
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - restores/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - metrodr.isf.ibm.com
+          resources:
+          - metrodrs
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - monitoring.coreos.com
+          resourceNames:
+          - k8s
+          resources:
+          - prometheuses/api
+          verbs:
+          - get
+        - apiGroups:
+          - networking.k8s.io
+          resources:
+          - networkpolicies
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - operator.ibm.com
+          resources:
+          - commonservices
+          - namespacescopes
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - operator.ibm.com
+          resources:
+          - operandrequests
+          verbs:
+          - get
+          - list
+        - apiGroups:
+          - ramendr.openshift.io
+          resources:
+          - volumereplicationgroups
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - rbac.authorization.k8s.io
+          resources:
+          - clusterrolebindings
+          - clusterroles
+          verbs:
+          - create
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - rdr.isf.ibm.com
+          resources:
+          - regionaldrs
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - route.openshift.io
+          resources:
+          - routes
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - service.isf.ibm.com
+          resources:
+          - fusionserviceinstances
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - service.isf.ibm.com
+          resources:
+          - fusionserviceinstances/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - service.isf.ibm.com
+          resources:
+          - fusionserviceinstances/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - spp-data-protection.isf.ibm.com
+          resources:
+          - recipes
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - zen.cpd.ibm.com
+          resources:
+          - zenservices
+          verbs:
+          - get
+          - list
+        - apiGroups:
+          - authentication.k8s.io
+          resources:
+          - tokenreviews
+          verbs:
+          - create
+        - apiGroups:
+          - authorization.k8s.io
+          resources:
+          - subjectaccessreviews
+          verbs:
+          - create
+        serviceAccountName: isf-application-operator-controller-manager
+      - rules:
+        - apiGroups:
+          - ''
+          resources:
+          - configmaps
+          verbs:
+          - create
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - namespaces
+          verbs:
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - nodes
+          - persistentvolumeclaims
+          - pods
+          - secrets
+          - services
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - nodes/finalizers
+          - persistentvolumeclaims/finalizers
+          - pods/finalizers
+          - secrets/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - ''
+          resources:
+          - nodes/status
+          - persistentvolumeclaims/status
+          - pods/status
+          - secrets/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - apiextensions.k8s.io
+          resources:
+          - customresourcedefinitions
+          verbs:
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - apiextensions.k8s.io
+          resources:
+          - customresourcedefinitions/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - apps
+          resources:
+          - deployments
+          - statefulsets
+          verbs:
+          - create
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - batch
+          resources:
+          - jobs
+          - jobs/status
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - cns.isf.ibm.com
+          - service.isf.ibm.com
+          - storage.isf.ibm.com
+          resources:
+          - '*'
+          verbs:
+          - create
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - config.openshift.io
+          resources:
+          - clusteroperators
+          - clusteroperators/status
+          - imagedigestmirrorsets
+          - images
+          - proxies
+          - proxies/status
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - config.openshift.io
+          resources:
+          - clusteroperators/finalizers
+          - proxies/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - config.openshift.io
+          resources:
+          - clusterversions
+          verbs:
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - config.openshift.io
+          resources:
+          - clusterversions/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - dataprotectionagent.idp.ibm.com
+          resources:
+          - dataprotectionagents
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - dataprotectionserver.idp.ibm.com
+          resources:
+          - dataprotectionservers
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - firmware.isf.ibm.com
+          resources:
+          - computefirmwares
+          verbs:
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - firmware.isf.ibm.com
+          resources:
+          - computefirmwares/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - initialization.isf.ibm.com
+          resources:
+          - computeinits
+          verbs:
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - initialization.isf.ibm.com
+          resources:
+          - computeinits/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - kubevirt.io
+          resources:
+          - virtualmachines
+          - virtualmachines/status
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - kubevirt.io
+          resources:
+          - virtualmachines/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - machineconfiguration.openshift.io
+          resources:
+          - machineconfigpools
+          - machineconfigpools/status
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - machineconfiguration.openshift.io
+          resources:
+          - machineconfigpools/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - monitoring.isf.ibm.com
+          resources:
+          - computemonitorings
+          verbs:
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - monitoring.isf.ibm.com
+          resources:
+          - computemonitorings/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - network.isf.ibm.com
+          resources:
+          - switches
+          - switchupgrades
+          verbs:
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - network.isf.ibm.com
+          resources:
+          - switches/status
+          - switchupgrades/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - odf.isf.ibm.com
+          resources:
+          - odfmanager
+          - odfmanager/status
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - odf.isf.ibm.com
+          resources:
+          - odfmanager/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - operator.openshift.io
+          resources:
+          - imagecontentsourcepolicies
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - operators.coreos.com
+          resources:
+          - '*'
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - policy
+          resources:
+          - poddisruptionbudgets
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - policy
+          resources:
+          - poddisruptionbudgets/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - policy
+          resources:
+          - poddisruptionbudgets/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - systemhealth.isf.ibm.com
+          resources:
+          - healthmanagers
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - systemhealth.isf.ibm.com
+          resources:
+          - healthmanagers/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - systemhealth.isf.ibm.com
+          resources:
+          - healthmanagers/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - update.isf.ibm.com
+          resources:
+          - updatemanagers
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - update.isf.ibm.com
+          resources:
+          - updatemanagers/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - update.isf.ibm.com
+          resources:
+          - updatemanagers/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - authentication.k8s.io
+          resources:
+          - tokenreviews
+          verbs:
+          - create
+        - apiGroups:
+          - authorization.k8s.io
+          resources:
+          - subjectaccessreviews
+          verbs:
+          - create
+        serviceAccountName: isf-update-operator-controller-manager
+      - rules:
+        - apiGroups:
+          - ''
+          resources:
+          - configmaps
+          verbs:
+          - create
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - endpoints
+          - nodes
+          - persistentvolumes
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - events
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - namespaces
+          verbs:
+          - create
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - ''
+          resourceNames:
+          - openshift-monitoring
+          - openshift-user-workload-monitoring
+          resources:
+          - namespaces
+          verbs:
+          - get
+        - apiGroups:
+          - ''
+          resources:
+          - persistentvolumeclaims
+          - pods
+          - services
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - pods/attach
+          verbs:
+          - create
+        - apiGroups:
+          - ''
+          resources:
+          - pods/exec
+          verbs:
+          - create
+          - get
+        - apiGroups:
+          - ''
+          resources:
+          - pods/log
+          verbs:
+          - get
+          - list
+        - apiGroups:
+          - ''
+          resources:
+          - secrets
+          verbs:
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resourceNames:
+          - alertmanager-main
+          resources:
+          - secrets
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - ''
+          resources:
+          - serviceaccounts
+          verbs:
+          - create
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          - coordination.k8s.io
+          resources:
+          - configmaps
+          - leases
+          - secrets
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - application.isf.ibm.com
+          resources:
+          - applications
+          verbs:
+          - get
+          - list
+        - apiGroups:
+          - apps
+          resources:
+          - daemonsets
+          - replicasets
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - apps
+          resources:
+          - deployments
+          - statefulsets
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - authentication.k8s.io
+          resources:
+          - subjectaccessreviews
+          - tokenreviews
+          verbs:
+          - create
+        - apiGroups:
+          - authorization.k8s.io
+          resources:
+          - subjectaccessreviews
+          verbs:
+          - create
+        - apiGroups:
+          - batch
+          resources:
+          - cronjobs
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - config.openshift.io
+          resources:
+          - clusterversions
+          - infrastructures
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - coordination.k8s.io
+          resources:
+          - leases
+          verbs:
+          - create
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - events.k8s.io
+          resources:
+          - events
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - k8s.cni.cncf.io
+          resources:
+          - network-attachment-definitions
+          verbs:
+          - get
+          - list
+        - apiGroups:
+          - metrics.k8s.io
+          resources:
+          - nodes
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - mgmtsft.isf.ibm.com
+          resources:
+          - isfchdeps
+          - isfemdeps
+          - isflcdeps
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - mgmtsft.isf.ibm.com
+          resources:
+          - isfchdeps/finalizers
+          - isfemdeps/finalizers
+          - isflcdeps/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - mgmtsft.isf.ibm.com
+          resources:
+          - isfchdeps/status
+          - isfemdeps/status
+          - isflcdeps/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - monitoring.coreos.com
+          resources:
+          - alertmanagers
+          - alertmanagers/api
+          verbs:
+          - create
+          - get
+          - list
+          - update
+        - apiGroups:
+          - monitoring.coreos.com
+          resources:
+          - podmonitors
+          - probes
+          - prometheuses
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - monitoring.coreos.com
+          resources:
+          - prometheuses/api
+          verbs:
+          - create
+          - get
+        - apiGroups:
+          - monitoring.coreos.com
+          resources:
+          - prometheusrules
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - monitoring.coreos.com
+          resources:
+          - servicemonitors
+          verbs:
+          - create
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - monitoring.isf.ibm.com
+          resources:
+          - computemonitorings
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - networking.k8s.io
+          resources:
+          - networkpolicies
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - odf.isf.ibm.com
+          resources:
+          - odfclusters
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - operators.coreos.com
+          resources:
+          - clusterserviceversions
+          verbs:
+          - get
+          - list
+        - apiGroups:
+          - prereq.isf.ibm.com
+          resources:
+          - spectrumfusions
+          verbs:
+          - get
+          - list
+        - apiGroups:
+          - rbac.authorization.k8s.io
+          resources:
+          - clusterrolebindings
+          - clusterroles
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - route.openshift.io
+          resources:
+          - routes
+          verbs:
+          - create
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - scale.spectrum.ibm.com
+          resources:
+          - daemons
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - scale.spectrum.ibm.com
+          resources:
+          - remoteclusters
+          verbs:
+          - get
+          - list
+        - apiGroups:
+          - security.openshift.io
+          resourceNames:
+          - privileged
+          resources:
+          - securitycontextconstraints
+          verbs:
+          - use
+        - apiGroups:
+          - service.isf.ibm.com
+          resources:
+          - fusionservicedefinitions
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - service.isf.ibm.com
+          resources:
+          - fusionservicedefinitions/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - service.isf.ibm.com
+          resources:
+          - fusionservicedefinitions/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - service.isf.ibm.com
+          resources:
+          - fusionserviceinstances
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - storage.isf.ibm.com
+          resources:
+          - nodes
+          verbs:
+          - create
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - storage.isf.ibm.com
+          resources:
+          - nodes/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - storage.isf.ibm.com
+          resources:
+          - nodes/status
+          - scales
+          verbs:
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - storage.k8s.io
+          resources:
+          - storageclasses
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - authentication.k8s.io
+          resources:
+          - tokenreviews
+          verbs:
+          - create
+        - apiGroups:
+          - authorization.k8s.io
+          resources:
+          - subjectaccessreviews
+          verbs:
+          - create
+        serviceAccountName: isf-serviceability-operator-controller-manager
+      - rules:
+        - apiGroups:
+          - '*'
+          resources:
+          - '*'
+          verbs:
+          - '*'
+        - nonResourceURLs:
+          - '*'
+          verbs:
+          - '*'
+        serviceAccountName: isf-serviceability-operator-controller-manager-admin
+      - rules:
+        - apiGroups:
+          - ''
+          resources:
+          - configmaps
+          - namespaces
+          - serviceaccounts
+          - services
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - secrets
+          verbs:
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - application.isf.ibm.com
+          resources:
+          - applications
+          verbs:
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - application.isf.ibm.com
+          resources:
+          - clusters
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - application.isf.ibm.com
+          resources:
+          - clusters/finalizers
+          verbs:
+          - patch
+          - update
+        - apiGroups:
+          - application.isf.ibm.com
+          resources:
+          - clusters/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - config.openshift.io
+          resources:
+          - clusterversions
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - backuppolicies
+          - backups
+          verbs:
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - backuppolicies/status
+          - backups/status
+          - backupstoragelocations/status
+          - deletebackuprequests/status
+          - policyassignments/status
+          - recoverbackupcrs/status
+          - restores/status
+          - syncpolicies/status
+          - transforms/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - backupstoragelocations
+          verbs:
+          - create
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - deletebackuprequests
+          - policyassignments
+          - recoverbackupcrs
+          - restores
+          - syncpolicies
+          - transforms
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - deletebackuprequests/finalizers
+          - policyassignments/finalizers
+          - recoverbackupcrs/finalizers
+          - restores/finalizers
+          - syncpolicies/finalizers
+          - transforms/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - rbac.authorization.k8s.io
+          resources:
+          - clusterrolebindings
+          - clusterroles
+          - rolebindings
+          - roles
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - service.isf.ibm.com
+          resources:
+          - fusionserviceinstances
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - service.isf.ibm.com
+          resources:
+          - fusionserviceinstances/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - service.isf.ibm.com
+          resources:
+          - fusionserviceinstances/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - spp-data-protection.isf.ibm.com
+          resources:
+          - recipes
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - user.openshift.io
+          resources:
+          - groups
+          - users
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - authentication.k8s.io
+          resources:
+          - tokenreviews
+          verbs:
+          - create
+        - apiGroups:
+          - authorization.k8s.io
+          resources:
+          - subjectaccessreviews
+          verbs:
+          - create
+        serviceAccountName: isf-data-protection-operator-controller-manager
+      - rules:
+        - apiGroups:
+          - ''
+          resources:
+          - persistentvolumeclaims
+          verbs:
+          - list
+        - apiGroups:
+          - ''
+          resources:
+          - services
+          verbs:
+          - create
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - persistentvolumes
+          verbs:
+          - list
+        - apiGroups:
+          - application.isf.ibm.com
+          resources:
+          - applications
+          verbs:
+          - get
+          - list
+        - apiGroups:
+          - application.isf.ibm.com
+          resources:
+          - clusters
+          verbs:
+          - list
+        - apiGroups:
+          - ocs.openshift.io
+          resources:
+          - storageclusters
+          verbs:
+          - list
+        - apiGroups:
+          - ocs.openshift.io
+          resources:
+          - storageclients
+          verbs:
+          - list
+        - apiGroups:
+          - application.isf.ibm.com
+          resources:
+          - connections
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - application.isf.ibm.com
+          resources:
+          - connections/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - application.isf.ibm.com
+          resources:
+          - connections/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - apps
+          resources:
+          - deployments
+          verbs:
+          - create
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - rbac.authorization.k8s.io
+          - authorization.openshift.io
+          resources:
+          - clusterrolebindings
+          verbs:
+          - list
+        - apiGroups:
+          - ceph.rook.io
+          resources:
+          - cephclusters
+          verbs:
+          - list
+        - apiGroups:
+          - cluster.open-cluster-management.io
+          resources:
+          - managedclusters
+          verbs:
+          - list
+        - apiGroups:
+          - cns.isf.ibm.com
+          resources:
+          - encryptionclients
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - update
+        - apiGroups:
+          - cns.isf.ibm.com
+          resources:
+          - encryptionservers
+          verbs:
+          - create
+          - delete
+          - get
+          - update
+        - apiGroups:
+          - cns.isf.ibm.com
+          resources:
+          - scaleclusters
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - cns.isf.ibm.com
+          resources:
+          - scaleclusters/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - cns.isf.ibm.com
+          resources:
+          - scaleclusters/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - config.openshift.io
+          resources:
+          - clusterversions
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - config.openshift.io
+          resources:
+          - infrastructures
+          - ingresses
+          verbs:
+          - get
+        - apiGroups:
+          - configuration.isf.ibm.com
+          resources:
+          - computeconfigurations
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - console.openshift.io
+          resources:
+          - consoleplugins
+          verbs:
+          - create
+          - delete
+          - get
+          - update
+          - watch
+        - apiGroups:
+          - coordination.k8s.io
+          resources:
+          - leases
+          verbs:
+          - create
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - configmaps
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - events
+          verbs:
+          - create
+          - patch
+        - apiGroups:
+          - ''
+          resources:
+          - namespaces
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - nodes
+          verbs:
+          - list
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - pods
+          verbs:
+          - list
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - pvc
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - secrets
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - serviceaccounts
+          verbs:
+          - create
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - backuppolicies
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - update
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - backups
+          verbs:
+          - create
+          - get
+          - list
+          - update
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - backupstoragelocations
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - update
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - deletebackuprequests
+          verbs:
+          - create
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - policyassignments
+          verbs:
+          - create
+          - delete
+          - list
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - restores
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+        - apiGroups:
+          - dataprotection.isf.ibm.com
+          resources:
+          - metrodrdataprotections
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - dataprotectionserver.idp.ibm.com
+          resources:
+          - dataprotectionservers
+          verbs:
+          - list
+        - apiGroups:
+          - firmware.isf.ibm.com
+          resources:
+          - computefirmwares
+          verbs:
+          - get
+          - list
+        - apiGroups:
+          - init.isf.ibm.com
+          resources:
+          - networkinits
+          verbs:
+          - create
+          - get
+          - list
+          - update
+        - apiGroups:
+          - initialization.isf.ibm.com
+          resources:
+          - computeinits
+          verbs:
+          - get
+          - list
+          - patch
+          - update
+        - apiGroups:
+          - install.isf.ibm.com
+          resources:
+          - computeprovisionworkers
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - install.isf.ibm.com
+          resources:
+          - storagesetups
+          verbs:
+          - create
+          - get
+        - apiGroups:
+          - local.storage.openshift.io
+          resources:
+          - localvolumediscoveries
+          verbs:
+          - get
+          - list
+        - apiGroups:
+          - local.storage.openshift.io
+          resources:
+          - localvolumediscoveryresults
+          verbs:
+          - get
+          - list
+        - apiGroups:
+          - maintenance.isf.ibm.com
+          resources:
+          - computemaintenances
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - metrodr.isf.ibm.com
+          resources:
+          - metrodrinits
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - metrodr.isf.ibm.com
+          resources:
+          - metrodrinits/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - metrodr.isf.ibm.com
+          resources:
+          - metrodrinits/status
+          verbs:
+          - get
+        - apiGroups:
+          - metrodr.isf.ibm.com
+          resources:
+          - metrodrs
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - mgmtsft.isf.ibm.com
+          resources:
+          - isfconsoleplugins
+          verbs:
+          - get
+          - list
+          - patch
+          - watch
+        - apiGroups:
+          - mgmtsft.isf.ibm.com
+          resources:
+          - isfconsoleplugins/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - mgmtsft.isf.ibm.com
+          resources:
+          - isfproxydeps
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - mgmtsft.isf.ibm.com
+          resources:
+          - isfproxydeps/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - mgmtsft.isf.ibm.com
+          resources:
+          - isfproxydeps/status
+          verbs:
+          - update
+        - apiGroups:
+          - mgmtsft.isf.ibm.com
+          resources:
+          - isfuideps
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - mgmtsft.isf.ibm.com
+          resources:
+          - isfuideps/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - mgmtsft.isf.ibm.com
+          resources:
+          - isfuideps/status
+          verbs:
+          - update
+        - apiGroups:
+          - mgmtsft.isf.ibm.com
+          resources:
+          - isfgraphqldeps
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - mgmtsft.isf.ibm.com
+          resources:
+          - isfgraphqldeps/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - mgmtsft.isf.ibm.com
+          resources:
+          - isfgraphqldeps/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - monitor.isf.ibm.com
+          resources:
+          - systemhealths
+          verbs:
+          - create
+          - get
+        - apiGroups:
+          - monitoring.coreos.com
+          resourceNames:
+          - k8s
+          resources:
+          - prometheuses/api
+          verbs:
+          - get
+        - apiGroups:
+          - monitoring.coreos.com
+          resources:
+          - servicemonitors
+          verbs:
+          - create
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - monitoring.isf.ibm.com
+          resources:
+          - computemonitorings
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - network.isf.ibm.com
+          resources:
+          - links
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - network.isf.ibm.com
+          resources:
+          - switches
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - network.isf.ibm.com
+          resources:
+          - switchlinks
+          - switchvlans
+          verbs:
+          - get
+          - list
+        - apiGroups:
+          - network.isf.ibm.com
+          resources:
+          - switchupgrades
+          verbs:
+          - get
+          - list
+        - apiGroups:
+          - network.isf.ibm.com
+          resources:
+          - vlans
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - networking.k8s.io
+          resources:
+          - networkpolicies
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - oauth.openshift.io
+          resources:
+          - oauthclients
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - odf.isf.ibm.com
+          resources:
+          - odfclusters
+          verbs:
+          - create
+          - get
+          - list
+          - update
+        - apiGroups:
+          - odf.isf.ibm.com
+          resources:
+          - odfmanagers
+          verbs:
+          - get
+        - apiGroups:
+          - operator.openshift.io
+          resources:
+          - consoles
+          verbs:
+          - get
+          - list
+          - patch
+          - watch
+        - apiGroups:
+          - operator.openshift.io
+          resources:
+          - networks
+          verbs:
+          - get
+          - update
+        - apiGroups:
+          - operators.coreos.com
+          resources:
+          - clusterserviceversions
+          verbs:
+          - list
+        - apiGroups:
+          - powerop.isf.ibm.com
+          resources:
+          - computepowerops
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - prereq.isf.ibm.com
+          resources:
+          - spectrumfusions
+          verbs:
+          - create
+          - list
+          - update
+        - apiGroups:
+          - rackimport.isf.ibm.com
+          resources:
+          - rackinfoes
+          verbs:
+          - get
+          - list
+          - patch
+          - update
+        - apiGroups:
+          - rdr.isf.ibm.com
+          resources:
+          - regionaldrs
+          verbs:
+          - create
+          - get
+          - list
+          - update
+        - apiGroups:
+          - route.openshift.io
+          resources:
+          - routes
+          verbs:
+          - create
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - scale.spectrum.ibm.com
+          resources:
+          - callhomes
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - scale.spectrum.ibm.com
+          resources:
+          - clusters
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - scale.spectrum.ibm.com
+          resources:
+          - encryptionconfigs
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - scale.spectrum.ibm.com
+          resources:
+          - filesystems
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - scale.spectrum.ibm.com
+          resources:
+          - remoteclusters
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - service.isf.ibm.com
+          resources:
+          - fusionservicedefinitions
+          verbs:
+          - get
+          - list
+        - apiGroups:
+          - service.isf.ibm.com
+          resources:
+          - fusionserviceinstances
+          verbs:
+          - create
+          - get
+          - list
+          - patch
+          - watch
+          - update
+        - apiGroups:
+          - storage.isf.ibm.com
+          resources:
+          - scales
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - storage.k8s.io
+          resources:
+          - storageclasses
+          verbs:
+          - list
+        - apiGroups:
+          - systemhealth.isf.ibm.com
+          resources:
+          - healthmanagers
+          verbs:
+          - get
+          - list
+        - apiGroups:
+          - systemhealth.isf.ibm.com
+          resources:
+          - healthmanagers/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - systemhealth.isf.ibm.com
+          resources:
+          - healthmanagers/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - update.isf.ibm.com
+          resources:
+          - updatemanagers
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - cas.isf.ibm.com
+          resources:
+          - datasources
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - cas.isf.ibm.com
+          resources:
+          - datasources/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - cas.isf.ibm.com
+          resources:
+          - datasources/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - cas.isf.ibm.com
+          resources:
+          - documentprocessors
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - cas.isf.ibm.com
+          resources:
+          - documentprocessors/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - cas.isf.ibm.com
+          resources:
+          - documentprocessors/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - cas.isf.ibm.com
+          resources:
+          - domains
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - cas.isf.ibm.com
+          resources:
+          - domains/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - cas.isf.ibm.com
+          resources:
+          - domains/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - cas.isf.ibm.com
+          resources:
+          - casresourceaccesscontrols
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - cas.isf.ibm.com
+          resources:
+          - casresourceaccesscontrols/status
+          verbs:
+          - get
+        - apiGroups:
+          - cas.isf.ibm.com
+          resources:
+          - identityproviders
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - cas.isf.ibm.com
+          resources:
+          - identityproviders/status
+          verbs:
+          - get
+        - apiGroups:
+          - hypershift.openshift.io
+          resources:
+          - nodepools
+          - hostedcontrolplanes
+          verbs:
+          - list
+        - apiGroups:
+          - hypershift.openshift.io
+          resources:
+          - hostedclusters
+          verbs:
+          - get
+          - list
+          - update
+        - apiGroups:
+          - agent-install.openshift.io
+          resources:
+          - agents
+          verbs:
+          - list
+        - apiGroups:
+          - capi-provider.agent-install.openshift.io
+          resources:
+          - agentmachines
+          verbs:
+          - get
+        - apiGroups:
+          - cas.isf.ibm.com
+          resources:
+          - casinstalls
+          verbs:
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - discovery.k8s.io
+          resources:
+          - endpointslices
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - authentication.k8s.io
+          resources:
+          - tokenreviews
+          verbs:
+          - create
+        - apiGroups:
+          - authorization.k8s.io
+          resources:
+          - subjectaccessreviews
+          verbs:
+          - create
+        serviceAccountName: isf-ui-operator-controller-manager
+      - rules:
+        - apiGroups:
+          - ''
+          resources:
+          - configmaps
+          - events
+          verbs:
+          - create
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - namespaces
+          - nodes
+          - services
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - secrets
+          verbs:
+          - create
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - '*'
+          resources:
+          - '*'
+          verbs:
+          - get
+          - list
+        - apiGroups:
+          - admissionregistration.k8s.io
+          - config.openshift.io
+          - console.openshift.io
+          - konveyor.openshift.io
+          - metrodr.isf.ibm.com
+          - operators.coreos.com
+          resources:
+          - '*'
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - apiextensions.k8s.io
+          resources:
+          - customresourcedefinitions
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - apps
+          resources:
+          - deployments
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - authorization.openshift.io
+          resources:
+          - clusterrolebindings
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - cns.isf.ibm.com
+          resources:
+          - scalemanagers
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - backupstoragelocations
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - backupstoragelocations/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - backupstoragelocations/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - machineconfiguration.openshift.io
+          resources:
+          - containerruntimeconfigs
+          - machineconfigs
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - mgmtsft.isf.ibm.com
+          resources:
+          - isfchdeps
+          - isfconsoleplugins
+          - isfemdeps
+          - isflcdeps
+          - isfproxydeps
+          - isfuideps
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - mgmtsft.isf.ibm.com
+          resources:
+          - isfchdeps/finalizers
+          - isfconsoleplugins/finalizers
+          - isfemdeps/finalizers
+          - isflcdeps/finalizers
+          - isfproxydeps/finalizers
+          - isfuideps/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - mgmtsft.isf.ibm.com
+          resources:
+          - isfchdeps/status
+          - isfconsoleplugins/status
+          - isfemdeps/status
+          - isflcdeps/status
+          - isfproxydeps/status
+          - isfuideps/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - ocs.openshift.io
+          resources:
+          - storageclusters
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ocs.openshift.io
+          resources:
+          - storageclusters/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - ocs.openshift.io
+          resources:
+          - storageclusters/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - odf.isf.ibm.com
+          resources:
+          - odfmanagers
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - operator.ibm.com
+          resources:
+          - ibmusagemeterings
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - operator.ibm.com
+          resources:
+          - ibmusagemeterings/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - operator.ibm.com
+          resources:
+          - ibmusagemeterings/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - prereq.isf.ibm.com
+          resources:
+          - spectrumfusions
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - prereq.isf.ibm.com
+          resources:
+          - spectrumfusions/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - prereq.isf.ibm.com
+          resources:
+          - spectrumfusions/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - rbac.authorization.k8s.io
+          resources:
+          - '*'
+          verbs:
+          - '*'
+        - apiGroups:
+          - route.openshift.io
+          resources:
+          - routes
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - service.isf.ibm.com
+          resources:
+          - fusionservicedefinitions
+          - fusionserviceinstances
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - service.isf.ibm.com
+          resources:
+          - fusionservicedefinitions/finalizers
+          - fusionserviceinstances/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - service.isf.ibm.com
+          resources:
+          - fusionservicedefinitions/status
+          - fusionserviceinstances/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - storage.isf.ibm.com
+          resources:
+          - nodes
+          - scales
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - storage.k8s.io
+          resources:
+          - storageclasses
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - systemhealth.isf.ibm.com
+          resources:
+          - healthmanagers
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - systemhealth.isf.ibm.com
+          resources:
+          - healthmanagers/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - systemhealth.isf.ibm.com
+          resources:
+          - healthmanagers/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - update.isf.ibm.com
+          resources:
+          - updatemanagers
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - update.isf.ibm.com
+          resources:
+          - updatemanagers/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - update.isf.ibm.com
+          resources:
+          - updatemanagers/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - authentication.k8s.io
+          resources:
+          - tokenreviews
+          verbs:
+          - create
+        - apiGroups:
+          - authorization.k8s.io
+          resources:
+          - subjectaccessreviews
+          verbs:
+          - create
+        serviceAccountName: isf-platform-operator-controller-manager
+      - rules:
+        - apiGroups:
+          - ''
+          resources:
+          - configmaps
+          - events
+          verbs:
+          - create
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - namespaces
+          - nodes
+          - pods
+          - secrets
+          - serviceaccounts
+          - services
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - '*'
+          resources:
+          - '*'
+          verbs:
+          - get
+          - list
+        - apiGroups:
+          - admissionregistration.k8s.io
+          - cas.isf.ibm.com
+          - config.openshift.io
+          - console.openshift.io
+          - konveyor.openshift.io
+          - metrodr.isf.ibm.com
+          - operators.coreos.com
+          resources:
+          - '*'
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - apiextensions.k8s.io
+          resources:
+          - customresourcedefinitions
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - apps
+          resources:
+          - deployments
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - authorization.openshift.io
+          resources:
+          - clusterrolebindings
+          - rolebindings
+          verbs:
+          - list
+        - apiGroups:
+          - cas.isf.ibm.com
+          resources:
+          - '*/finalizers'
+          verbs:
+          - get
+          - list
+          - update
+        - apiGroups:
+          - cas.isf.ibm.com
+          resources:
+          - '*/status'
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - certificates.k8s.io
+          resources:
+          - certificatesigningrequests
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - certificates.k8s.io
+          resources:
+          - certificatesigningrequests/approval
+          verbs:
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - certificates.k8s.io
+          resources:
+          - certificatesigningrequests/status
+          verbs:
+          - create
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - certificates.k8s.io
+          resources:
+          - signers
+          verbs:
+          - approve
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - cns.isf.ibm.com
+          resources:
+          - scalemanagers
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - backupstoragelocations
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - backupstoragelocations/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - data-protection.isf.ibm.com
+          resources:
+          - backupstoragelocations/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - install.isf.ibm.com
+          resources:
+          - computeprovisionworkers
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - install.isf.ibm.com
+          resources:
+          - computeprovisionworkers/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - install.isf.ibm.com
+          resources:
+          - computeprovisionworkers/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - machine.openshift.io
+          resources:
+          - machinesets
+          verbs:
+          - create
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - machineconfiguration.openshift.io
+          resources:
+          - containerruntimeconfigs
+          - machineconfigs
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - metal3.io
+          resources:
+          - baremetalhosts
+          verbs:
+          - create
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - mgmtsft.isf.ibm.com
+          resources:
+          - isfchdeps
+          - isfconsoleplugins
+          - isfemdeps
+          - isflcdeps
+          - isfproxydeps
+          - isfuideps
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - mgmtsft.isf.ibm.com
+          resources:
+          - isfchdeps/finalizers
+          - isfconsoleplugins/finalizers
+          - isfemdeps/finalizers
+          - isflcdeps/finalizers
+          - isfproxydeps/finalizers
+          - isfuideps/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - mgmtsft.isf.ibm.com
+          resources:
+          - isfchdeps/status
+          - isfconsoleplugins/status
+          - isfemdeps/status
+          - isflcdeps/status
+          - isfproxydeps/status
+          - isfuideps/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - mgmtsft.isf.ibm.com
+          resources:
+          - isfgraphqldeps
+          verbs:
+          - create
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - monitor.isf.ibm.com
+          resources:
+          - nodeconfigs
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - monitor.isf.ibm.com
+          resources:
+          - nodeconfigs/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - monitor.isf.ibm.com
+          resources:
+          - nodeconfigs/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - monitoring.coreos.com
+          resources:
+          - servicemonitors
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - networking.k8s.io
+          resources:
+          - networkpolicies
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - oauth.openshift.io
+          resources:
+          - oauthclients
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ocs.openshift.io
+          resources:
+          - storageclusters
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ocs.openshift.io
+          resources:
+          - storageclusters/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - ocs.openshift.io
+          resources:
+          - storageclusters/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - odf.isf.ibm.com
+          resources:
+          - odfmanagers
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - operator.ibm.com
+          resources:
+          - ibmusagemeterings
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - operator.ibm.com
+          resources:
+          - ibmusagemeterings/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - operator.ibm.com
+          resources:
+          - ibmusagemeterings/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - prereq.isf.ibm.com
+          resources:
+          - spectrumfusions
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - prereq.isf.ibm.com
+          resources:
+          - spectrumfusions/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - prereq.isf.ibm.com
+          resources:
+          - spectrumfusions/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - project.openshift.io
+          resources:
+          - projects
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - rbac.authorization.k8s.io
+          resources:
+          - '*'
+          - clusterrolebindings
+          - clusterroles
+          verbs:
+          - '*'
+        - apiGroups:
+          - route.openshift.io
+          resources:
+          - routes
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - service.isf.ibm.com
+          resources:
+          - fusionservicedefinitions
+          - fusionserviceinstances
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - service.isf.ibm.com
+          resources:
+          - fusionservicedefinitions/finalizers
+          - fusionserviceinstances/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - service.isf.ibm.com
+          resources:
+          - fusionservicedefinitions/status
+          - fusionserviceinstances/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - storage.isf.ibm.com
+          resources:
+          - nodes
+          - scales
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - systemhealth.isf.ibm.com
+          resources:
+          - healthmanagers
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - systemhealth.isf.ibm.com
+          resources:
+          - healthmanagers/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - systemhealth.isf.ibm.com
+          resources:
+          - healthmanagers/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - update.isf.ibm.com
+          resources:
+          - updatemanagers
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - update.isf.ibm.com
+          resources:
+          - updatemanagers/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - update.isf.ibm.com
+          resources:
+          - updatemanagers/status
+          verbs:
+          - get
+          - patch
+          - update
+        serviceAccountName: isf-prereq-operator-controller-manager
+      - rules:
+        - apiGroups:
+          - ''
+          resources:
+          - configmaps
+          - leases
+          - namespaces
+          - persistentvolumes
+          - secrets
+          - serviceaccounts
+          - services
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - events
+          verbs:
+          - create
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - nodes
+          verbs:
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - persistentvolumes/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - ''
+          resources:
+          - persistentvolumes/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - ''
+          resources:
+          - pods
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - pods/exec
+          verbs:
+          - create
+          - get
+        - apiGroups:
+          - admissionregistration.k8s.io
+          resources:
+          - mutatingwebhookconfigurations
+          - validatingwebhookconfigurations
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - apiextensions.k8s.io
+          resources:
+          - customresourcedefinitions
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - apps
+          resources:
+          - deployments
+          verbs:
+          - create
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - apps
+          resources:
+          - statefulsets
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - ceph.rook.io
+          resources:
+          - cephclusters
+          verbs:
+          - list
+          - watch
+        - apiGroups:
+          - ceph.rook.io
+          resources:
+          - cephclusters/status
+          verbs:
+          - get
+        - apiGroups:
+          - cns.isf.ibm.com
+          resources:
+          - encryptionclients
+          - encryptionservers
+          - scaleclusters
+          - scalemanagers
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - cns.isf.ibm.com
+          resources:
+          - encryptionclients/finalizers
+          - encryptionservers/finalizers
+          - scaleclusters/finalizers
+          - scalemanagers/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - cns.isf.ibm.com
+          resources:
+          - encryptionclients/status
+          - encryptionservers/status
+          - scaleclusters/status
+          - scalemanagers/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - config.openshift.io
+          resources:
+          - clusterversions
+          - clusterversions/status
+          - dnses
+          - infrastructures
+          - networks
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - coordination.k8s.io
+          resources:
+          - configmaps
+          - leases
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - csi.ceph.io
+          resources:
+          - drivers
+          verbs:
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - csi.ibm.com
+          resources:
+          - csiscaleoperators
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - discovery.k8s.io
+          resources:
+          - endpointslices
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - local.storage.openshift.io
+          resources:
+          - localvolumediscoveries
+          - localvolumediscoveryresults
+          - localvolumes
+          - localvolumesets
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - local.storage.openshift.io
+          resources:
+          - localvolumes/status
+          - localvolumesets/status
+          verbs:
+          - get
+          - update
+        - apiGroups:
+          - lvm.topolvm.io
+          resources:
+          - lvmclusters
+          - lvmclusters/status
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - lvm.topolvm.io
+          resources:
+          - lvmclusters/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - machineconfiguration.openshift.io
+          resources:
+          - containerruntimeconfigs
+          - kubeletconfigs
+          - machineconfigpools
+          - machineconfigs
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - metrodr.isf.ibm.com
+          resources:
+          - metrodrs
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - monitoring.coreos.com
+          resources:
+          - prometheusrules
+          - servicemonitors
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - monitoring.isf.ibm.com
+          resources:
+          - computemonitorings
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - networking.k8s.io
+          resources:
+          - networkpolicies
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - oauth.openshift.io
+          resources:
+          - oauthclients
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - ocs.openshift.io
+          resources:
+          - ocsinitializations
+          - storageclaims
+          - storageclassclaims
+          - storageclients
+          - storageclusters
+          - storageprofiles
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - ocs.openshift.io
+          resources:
+          - storageclaims/status
+          - storageclassclaims/status
+          - storageclients/status
+          - storageclusters/status
+          - storageprofiles/status
+          verbs:
+          - get
+          - update
+        - apiGroups:
+          - odf.isf.ibm.com
+          resources:
+          - odfclusters
+          - odfmanagers
+          - odfmanagers/finalizers
+          - odfmanagers/status
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - odf.isf.ibm.com
+          resources:
+          - odfclusters/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - odf.isf.ibm.com
+          resources:
+          - odfclusters/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - operator.openshift.io
+          resources:
+          - consoles
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - operators.coreos.com
+          resources:
+          - catalogsources
+          - operatorgroups
+          - subscriptions
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - operators.coreos.com
+          resources:
+          - clusterserviceversions
+          - installplans
+          verbs:
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - operators.coreos.com
+          resources:
+          - subscriptions/finalizers
+          verbs:
+          - update
+        - apiGroups:
+          - operators.coreos.com
+          resources:
+          - subscriptions/status
+          verbs:
+          - get
+          - patch
+          - update
+        - apiGroups:
+          - packages.operators.coreos.com
+          resources:
+          - packagemanifests
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - prereq.isf.ibm.com
+          resources:
+          - spectrumfusions
+          verbs:
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - rbac.authorization.k8s.io
+          resources:
+          - clusterrolebindings
+          - clusterroles
+          - rolebindings
+          - roles
+          verbs:
+          - bind
+          - create
+          - delete
+          - escalate
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - route.openshift.io
+          resources:
+          - routes
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - scale.spectrum.ibm.com
+          resources:
+          - approvalrequests
+          - asyncreplications
+          - cachevolumeoperations
+          - cachevolumes
+          - callhomes
+          - clusters
+          - compressionjobs
+          - consistencygroups
+          - daemons
+          - diskjobs
+          - dnss
+          - encryptionconfigs
+          - filesystems
+          - grafanabridges
+          - guis
+          - localdisks
+          - pmcollectors
+          - recoverygroups
+          - remoteclusters
+          - restripefsjobs
+          - stretchclusterinitnodes
+          - stretchclusters
+          - stretchclustertiebreaker
+          - upgradeapprovals
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - security.openshift.io
+          resources:
+          - securitycontextconstraints
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - use
+          - watch
+        - apiGroups:
+          - security.openshift.io
+          resourceNames:
+          - restricted
+          resources:
+          - securitycontextconstraints
+          verbs:
+          - use
+        - apiGroups:
+          - service.isf.ibm.com
+          resources:
+          - fusionserviceinstances
+          verbs:
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - service.isf.ibm.com
+          resources:
+          - fusionserviceinstances/status
+          verbs:
+          - get
+        - apiGroups:
+          - snapshot.storage.k8s.io
+          resources:
+          - volumesnapshotclasses
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - storage.isf.ibm.com
+          resources:
+          - scales
+          verbs:
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - storage.isf.ibm.com
+          resources:
+          - scales/status
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - storage.k8s.io
+          resources:
+          - csidrivers
+          - storageclasses
+          - volumeattachments
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - patch
+          - update
+          - watch
+        - apiGroups:
+          - authentication.k8s.io
+          resources:
+          - tokenreviews
+          verbs:
+          - create
+        - apiGroups:
+          - authorization.k8s.io
+          resources:
+          - subjectaccessreviews
+          verbs:
+          - create
+        serviceAccountName: isf-cns-operator-controller-manager
+      deployments:
+      - label:
+          control-plane: isf-application-controller-manager
+        name: isf-application-operator-controller-manager
+        spec:
+          replicas: 1
+          selector:
+            matchLabels:
+              control-plane: isf-application-controller-manager
+          strategy: {}
+          template:
+            metadata:
+              creationTimestamp: null
+              labels:
+                bnr.network/egress-backend-api: 'true'
+                bnr.network/egress-kafka: 'true'
+                control-plane: isf-application-controller-manager
+            spec:
+              affinity:
+                nodeAffinity:
+                  preferredDuringSchedulingIgnoredDuringExecution:
+                  - preference:
+                      matchExpressions:
+                      - key: gpu.isf.ibm.com
+                        operator: DoesNotExist
+                    weight: 50
+              containers:
+              - args:
+                - --health-probe-bind-address=:8081
+                - --metrics-bind-address=127.0.0.1:8080
+                - --leader-elect
+                command:
+                - /manager
+                env:
+                - name: FUSION_NAMESPACE
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.namespace
+                - name: FUSION_ENVIRONMENT
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.annotations['environment']
+                - name: POD_NAME
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.name
+                - name: PROMETHEUS_ROUTE_NAME
+                  value: prometheus-k8s
+                - name: PROMETHEUS_ROUTE_NAMESPACE
+                  value: openshift-monitoring
+                envFrom:
+                - configMapRef:
+                    name: isf-application-operator-config
+                    optional: true
+                image: registry.marketplace.redhat.com/cp/fusion-sds/isf-application-operator@sha256:33ecd1db51122a63c959d197163dee89cd8435946292c0724d5673842ce87992
+                imagePullPolicy: Always
+                livenessProbe:
+                  httpGet:
+                    path: /healthz
+                    port: 8081
+                  initialDelaySeconds: 15
+                  periodSeconds: 20
+                name: manager
+                ports:
+                - containerPort: 9443
+                  name: webhook-server
+                  protocol: TCP
+                readinessProbe:
+                  httpGet:
+                    path: /readyz
+                    port: 8081
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+                resources:
+                  limits:
+                    cpu: 100m
+                    memory: 500Mi
+                  requests:
+                    cpu: 100m
+                    memory: 100Mi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+                  privileged: false
+                  readOnlyRootFilesystem: true
+                volumeMounts:
+                - mountPath: /tmp/k8s-webhook-server/serving-certs
+                  name: cert
+                  readOnly: true
+                - mountPath: /connection
+                  name: connection-kubeconfig
+                - mountPath: /tmp
+                  name: ephemeral
+              - args:
+                - --secure-listen-address=0.0.0.0:8443
+                - --upstream=http://127.0.0.1:8080/
+                - --logtostderr=true
+                - --v=10
+                image: registry.redhat.io/openshift4/ose-kube-rbac-proxy-rhel9@sha256:271a19060e3d03cdc806587339cde4f7cd67658514095acd02d1bf112baf10d6
+                name: kube-rbac-proxy
+                ports:
+                - containerPort: 8443
+                  name: https
+                resources:
+                  limits:
+                    cpu: 500m
+                    memory: 128Mi
+                  requests:
+                    cpu: 5m
+                    memory: 64Mi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+                  privileged: false
+                  readOnlyRootFilesystem: true
+                terminationMessagePath: /dev/termination-log
+              securityContext:
+                runAsNonRoot: true
+              serviceAccountName: isf-application-operator-controller-manager
+              terminationGracePeriodSeconds: 10
+              topologySpreadConstraints:
+              - labelSelector:
+                  matchLabels:
+                    control-plane: isf-application-controller-manager
+                maxSkew: 1
+                topologyKey: topology.kubernetes.io/zone
+                whenUnsatisfiable: ScheduleAnyway
+              volumes:
+              - name: cert
+                secret:
+                  defaultMode: 420
+                  secretName: isf-application-webhook-server-cert
+              - emptyDir:
+                  medium: Memory
+                name: connection-kubeconfig
+              - emptyDir:
+                  sizeLimit: 50Mi
+                name: ephemeral
+      - label:
+          control-plane: isf-update-operator
+        name: isf-update-operator-controller-manager
+        spec:
+          replicas: 1
+          selector:
+            matchLabels:
+              control-plane: isf-update-operator
+          strategy: {}
+          template:
+            metadata:
+              creationTimestamp: null
+              labels:
+                control-plane: isf-update-operator
+            spec:
+              containers:
+              - args:
+                - --health-probe-bind-address=:8081
+                - --metrics-bind-address=127.0.0.1:8080
+                - --leader-elect
+                command:
+                - /isf/manager
+                env:
+                - name: FUSION_NAMESPACE
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.namespace
+                image: registry.marketplace.redhat.com/cp/fusion-sds/isf-update-operator@sha256:6c4962578a665104853cb0ebfd4ee8fa02cdd1460444adcae5a20652d6e5b6cd
+                imagePullPolicy: Always
+                livenessProbe:
+                  httpGet:
+                    path: /healthz
+                    port: 8081
+                  initialDelaySeconds: 15
+                  periodSeconds: 20
+                  timeoutSeconds: 15
+                name: manager
+                ports:
+                - containerPort: 9443
+                  name: webhook-server
+                  protocol: TCP
+                readinessProbe:
+                  httpGet:
+                    path: /readyz
+                    port: 8081
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+                  timeoutSeconds: 15
+                resources:
+                  limits:
+                    cpu: 100m
+                    memory: 1000Mi
+                  requests:
+                    cpu: 100m
+                    memory: 200Mi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+                  privileged: false
+                  readOnlyRootFilesystem: true
+                volumeMounts:
+                - mountPath: /tmp/k8s-webhook-server/serving-certs
+                  name: cert
+                  readOnly: true
+                - mountPath: /tmp
+                  name: ephemeral
+              - args:
+                - --secure-listen-address=0.0.0.0:8443
+                - --upstream=http://127.0.0.1:8080/
+                - --logtostderr=true
+                - --v=10
+                image: registry.redhat.io/openshift4/ose-kube-rbac-proxy-rhel9@sha256:271a19060e3d03cdc806587339cde4f7cd67658514095acd02d1bf112baf10d6
+                name: kube-rbac-proxy
+                ports:
+                - containerPort: 8443
+                  name: https
+                resources:
+                  limits:
+                    cpu: 500m
+                    memory: 128Mi
+                  requests:
+                    cpu: 5m
+                    memory: 64Mi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+                  privileged: false
+                  readOnlyRootFilesystem: true
+                  seccompProfile:
+                    type: RuntimeDefault
+                terminationMessagePath: /dev/termination-log
+              securityContext:
+                runAsNonRoot: false
+              serviceAccountName: isf-update-operator-controller-manager
+              terminationGracePeriodSeconds: 10
+              volumes:
+              - name: cert
+                secret:
+                  defaultMode: 420
+                  secretName: webhook-server-cert
+              - emptyDir:
+                  sizeLimit: 10Mi
+                name: ephemeral
+      - label:
+          control-plane: isf-serviceability-operator
+        name: isf-serviceability-operator-controller-manager
+        spec:
+          replicas: 1
+          selector:
+            matchLabels:
+              control-plane: isf-serviceability-operator
+          strategy: {}
+          template:
+            metadata:
+              creationTimestamp: null
+              labels:
+                control-plane: isf-serviceability-operator
+            spec:
+              containers:
+              - args:
+                - --secure-listen-address=0.0.0.0:8443
+                - --upstream=http://127.0.0.1:8080/
+                - --logtostderr=true
+                - --v=10
+                image: registry.redhat.io/openshift4/ose-kube-rbac-proxy-rhel9@sha256:271a19060e3d03cdc806587339cde4f7cd67658514095acd02d1bf112baf10d6
+                name: kube-rbac-proxy
+                ports:
+                - containerPort: 8443
+                  name: https
+                resources:
+                  limits:
+                    cpu: 500m
+                    memory: 128Mi
+                  requests:
+                    cpu: 5m
+                    memory: 64Mi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+                  privileged: false
+                  readOnlyRootFilesystem: true
+                terminationMessagePath: /dev/termination-log
+              - args:
+                - --health-probe-bind-address=:8081
+                - --metrics-bind-address=0.0.0.0:8080
+                - --leader-elect
+                command:
+                - /manager
+                image: registry.marketplace.redhat.com/cp/fusion-sds/isf-serviceability-operator@sha256:f3c8f726c83e03d88e75f9887bef090bbef2f4acaa5bef0ac2aefc9f9844826a
+                imagePullPolicy: Always
+                livenessProbe:
+                  httpGet:
+                    path: /healthz
+                    port: 8081
+                  initialDelaySeconds: 15
+                  periodSeconds: 20
+                name: manager
+                readinessProbe:
+                  httpGet:
+                    path: /readyz
+                    port: 8081
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+                resources:
+                  limits:
+                    cpu: 400m
+                    memory: 450Mi
+                  requests:
+                    cpu: 200m
+                    memory: 200Mi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+                  privileged: false
+                  readOnlyRootFilesystem: true
+                volumeMounts:
+                - mountPath: /tmp
+                  name: ephemeral
+              securityContext:
+                runAsNonRoot: true
+              serviceAccountName: isf-serviceability-operator-controller-manager
+              terminationGracePeriodSeconds: 10
+              volumes:
+              - emptyDir:
+                  sizeLimit: 50Mi
+                name: ephemeral
+      - label:
+          control-plane: isf-data-protection-controller-manager
+        name: isf-data-protection-operator-controller-manager
+        spec:
+          replicas: 1
+          selector:
+            matchLabels:
+              control-plane: isf-data-protection-controller-manager
+          strategy: {}
+          template:
+            metadata:
+              creationTimestamp: null
+              labels:
+                control-plane: isf-data-protection-controller-manager
+            spec:
+              affinity:
+                nodeAffinity:
+                  preferredDuringSchedulingIgnoredDuringExecution:
+                  - preference:
+                      matchExpressions:
+                      - key: gpu.isf.ibm.com
+                        operator: DoesNotExist
+                    weight: 50
+              containers:
+              - args:
+                - --health-probe-bind-address=:8081
+                - --metrics-bind-address=127.0.0.1:8080
+                - --leader-elect
+                command:
+                - /manager
+                env:
+                - name: FUSION_NAMESPACE
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.namespace
+                envFrom:
+                - configMapRef:
+                    name: isf-data-protection-operator-config
+                    optional: true
+                image: registry.marketplace.redhat.com/cp/fusion-sds/isf-data-protection-operator@sha256:60d316301eb571b77af767879d045bf08f1134617f0194454c372e1a68d94432
+                livenessProbe:
+                  httpGet:
+                    path: /healthz
+                    port: 8081
+                  initialDelaySeconds: 15
+                  periodSeconds: 20
+                name: manager
+                ports:
+                - containerPort: 9443
+                  name: webhook-server
+                  protocol: TCP
+                readinessProbe:
+                  httpGet:
+                    path: /readyz
+                    port: 8081
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+                resources:
+                  limits:
+                    cpu: 100m
+                    memory: 750Mi
+                  requests:
+                    cpu: 100m
+                    memory: 100Mi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+                  privileged: false
+                  readOnlyRootFilesystem: true
+                  runAsNonRoot: true
+                volumeMounts:
+                - mountPath: /tmp/k8s-webhook-server/serving-certs
+                  name: cert
+                  readOnly: true
+                - mountPath: /tmp
+                  name: tmp-ephemeral
+              - args:
+                - --secure-listen-address=0.0.0.0:8443
+                - --upstream=http://127.0.0.1:8080/
+                - --logtostderr=true
+                - --v=10
+                image: registry.redhat.io/openshift4/ose-kube-rbac-proxy-rhel9@sha256:271a19060e3d03cdc806587339cde4f7cd67658514095acd02d1bf112baf10d6
+                name: kube-rbac-proxy
+                ports:
+                - containerPort: 8443
+                  name: https
+                resources:
+                  limits:
+                    cpu: 500m
+                    memory: 128Mi
+                  requests:
+                    cpu: 5m
+                    memory: 64Mi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+                  privileged: false
+                  readOnlyRootFilesystem: true
+                  runAsNonRoot: true
+              securityContext:
+                runAsNonRoot: true
+              serviceAccountName: isf-data-protection-operator-controller-manager
+              terminationGracePeriodSeconds: 10
+              topologySpreadConstraints:
+              - labelSelector:
+                  matchLabels:
+                    control-plane: isf-data-protection-controller-manager
+                maxSkew: 1
+                topologyKey: topology.kubernetes.io/zone
+                whenUnsatisfiable: ScheduleAnyway
+              volumes:
+              - name: cert
+                secret:
+                  defaultMode: 420
+                  secretName: isf-data-protection-webhook-server-cert
+              - emptyDir:
+                  sizeLimit: 10Mi
+                name: tmp-ephemeral
+      - label:
+          control-plane: isf-ui-operator
+        name: isf-ui-operator-controller-manager
+        spec:
+          replicas: 1
+          selector:
+            matchLabels:
+              control-plane: isf-ui-operator
+          strategy: {}
+          template:
+            metadata:
+              creationTimestamp: null
+              labels:
+                control-plane: isf-ui-operator
+            spec:
+              affinity:
+                podAntiAffinity:
+                  preferredDuringSchedulingIgnoredDuringExecution:
+                  - podAffinityTerm:
+                      labelSelector:
+                        matchLabels:
+                          control-plane: isf-ui-operator
+                      topologyKey: kubernetes.io/hostname
+                    weight: 50
+              containers:
+              - args:
+                - --secure-listen-address=0.0.0.0:8443
+                - --upstream=http://127.0.0.1:8080/
+                - --logtostderr=true
+                - --v=10
+                image: registry.redhat.io/openshift4/ose-kube-rbac-proxy-rhel9@sha256:271a19060e3d03cdc806587339cde4f7cd67658514095acd02d1bf112baf10d6
+                name: kube-rbac-proxy
+                ports:
+                - containerPort: 8443
+                  name: https
+                resources:
+                  limits:
+                    cpu: 500m
+                    memory: 128Mi
+                  requests:
+                    cpu: 5m
+                    memory: 64Mi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+                  privileged: false
+                  readOnlyRootFilesystem: true
+                  runAsNonRoot: true
+              - args:
+                - --health-probe-bind-address=:8081
+                - --metrics-bind-address=127.0.0.1:8080
+                - --leader-elect
+                command:
+                - /manager
+                image: registry.marketplace.redhat.com/cp/fusion-sds/isf-ui-operator@sha256:d884944668eccb5e4e26c5627201743450a2c032a0840f0fb7cd94ac49c7a12a
+                imagePullPolicy: Always
+                livenessProbe:
+                  httpGet:
+                    path: /healthz
+                    port: 8081
+                  initialDelaySeconds: 15
+                  periodSeconds: 20
+                name: manager
+                readinessProbe:
+                  httpGet:
+                    path: /readyz
+                    port: 8081
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+                resources:
+                  limits:
+                    cpu: 400m
+                    memory: 800Mi
+                  requests:
+                    cpu: 200m
+                    memory: 200Mi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  readOnlyRootFilesystem: true
+                volumeMounts:
+                - mountPath: /tmp
+                  name: ephemeral
+              securityContext:
+                runAsNonRoot: true
+              serviceAccountName: isf-ui-operator-controller-manager
+              terminationGracePeriodSeconds: 10
+              topologySpreadConstraints:
+              - labelSelector:
+                  matchLabels:
+                    control-plane: isf-ui-operator
+                maxSkew: 1
+                topologyKey: topology.kubernetes.io/zone
+                whenUnsatisfiable: ScheduleAnyway
+              volumes:
+              - emptyDir:
+                  sizeLimit: 10Mi
+                name: ephemeral
+      - label:
+          control-plane: isf-platform-operator-controller-manager
+        name: isf-platform-operator-controller-manager
+        spec:
+          replicas: 1
+          selector:
+            matchLabels:
+              control-plane: isf-platform-operator-controller-manager
+          strategy: {}
+          template:
+            metadata:
+              creationTimestamp: null
+              labels:
+                control-plane: isf-platform-operator-controller-manager
+            spec:
+              containers:
+              - args:
+                - --health-probe-bind-address=:8081
+                - --metrics-bind-address=127.0.0.1:8080
+                - --leader-elect
+                command:
+                - /manager
+                env:
+                - name: FUSION_NAMESPACE
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.namespace
+                image: registry.marketplace.redhat.com/cp/fusion-sds/isf-platform-operator@sha256:cac0b4ac910ba99dfd6f4e563daadf965a35820982a08e39bf420ce6decbc528
+                imagePullPolicy: Always
+                livenessProbe:
+                  httpGet:
+                    path: /healthz
+                    port: 8081
+                  initialDelaySeconds: 15
+                  periodSeconds: 20
+                  timeoutSeconds: 15
+                name: manager
+                ports:
+                - containerPort: 9443
+                  name: webhook-server
+                  protocol: TCP
+                readinessProbe:
+                  httpGet:
+                    path: /readyz
+                    port: 8081
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+                  timeoutSeconds: 15
+                resources:
+                  limits:
+                    cpu: 500m
+                    memory: 900Mi
+                  requests:
+                    cpu: 300m
+                    memory: 300Mi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+                  privileged: false
+                  readOnlyRootFilesystem: true
+                volumeMounts:
+                - mountPath: /tmp/k8s-webhook-server/serving-certs
+                  name: cert
+                  readOnly: true
+                - mountPath: /tmp
+                  name: ephemeral
+              - args:
+                - --secure-listen-address=0.0.0.0:8443
+                - --upstream=http://127.0.0.1:8080/
+                - --logtostderr=true
+                - --v=10
+                image: registry.redhat.io/openshift4/ose-kube-rbac-proxy-rhel9@sha256:271a19060e3d03cdc806587339cde4f7cd67658514095acd02d1bf112baf10d6
+                name: kube-rbac-proxy
+                ports:
+                - containerPort: 8443
+                  name: https
+                resources:
+                  limits:
+                    cpu: 500m
+                    memory: 128Mi
+                  requests:
+                    cpu: 5m
+                    memory: 64Mi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+                  privileged: false
+                  readOnlyRootFilesystem: true
+                  seccompProfile:
+                    type: RuntimeDefault
+                terminationMessagePath: /dev/termination-log
+              securityContext:
+                runAsNonRoot: false
+              serviceAccountName: isf-platform-operator-controller-manager
+              terminationGracePeriodSeconds: 10
+              volumes:
+              - name: cert
+                secret:
+                  defaultMode: 420
+                  secretName: webhook-server-cert
+              - emptyDir:
+                  sizeLimit: 10Mi
+                name: ephemeral
+      - label:
+          control-plane: isf-prereq-operator-controller-manager
+        name: isf-prereq-operator-controller-manager
+        spec:
+          replicas: 1
+          selector:
+            matchLabels:
+              control-plane: isf-prereq-operator-controller-manager
+          strategy: {}
+          template:
+            metadata:
+              creationTimestamp: null
+              labels:
+                control-plane: isf-prereq-operator-controller-manager
+            spec:
+              containers:
+              - args:
+                - --health-probe-bind-address=:8081
+                - --metrics-bind-address=:8443
+                - --leader-elect
+                command:
+                - /manager
+                env:
+                - name: FUSION_NAMESPACE
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.namespace
+                image: registry.marketplace.redhat.com/cp/fusion-sds/isf-prereq-operator@sha256:ad839f845e7895d60abc89dcede2aceb2207ea292c3d5bfae7c0e44d41070833
+                imagePullPolicy: Always
+                livenessProbe:
+                  httpGet:
+                    path: /healthz
+                    port: 8081
+                  initialDelaySeconds: 15
+                  periodSeconds: 20
+                  timeoutSeconds: 15
+                name: manager
+                ports:
+                - containerPort: 9443
+                  name: webhook-server
+                  protocol: TCP
+                - containerPort: 8443
+                  name: https
+                  protocol: TCP
+                readinessProbe:
+                  httpGet:
+                    path: /readyz
+                    port: 8081
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+                  timeoutSeconds: 15
+                resources:
+                  limits:
+                    cpu: 500m
+                    memory: 900Mi
+                  requests:
+                    cpu: 300m
+                    memory: 300Mi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+                  privileged: false
+                  readOnlyRootFilesystem: true
+                volumeMounts:
+                - mountPath: /tmp/k8s-webhook-server/serving-certs
+                  name: cert
+                  readOnly: true
+                - mountPath: /tmp
+                  name: ephemeral
+              securityContext:
+                runAsNonRoot: false
+              serviceAccountName: isf-prereq-operator-controller-manager
+              terminationGracePeriodSeconds: 10
+              volumes:
+              - name: cert
+                secret:
+                  defaultMode: 420
+                  secretName: webhook-server-cert
+              - emptyDir:
+                  sizeLimit: 10Mi
+                name: ephemeral
+      - label:
+          app.kubernetes.io/version: v2.7.0
+          control-plane: isf-cns-operator-controller-manager
+        name: isf-cns-operator-controller-manager
+        spec:
+          replicas: 1
+          selector:
+            matchLabels:
+              control-plane: isf-cns-operator-controller-manager
+          strategy: {}
+          template:
+            metadata:
+              creationTimestamp: null
+              labels:
+                control-plane: isf-cns-operator-controller-manager
+            spec:
+              affinity:
+                nodeAffinity:
+                  preferredDuringSchedulingIgnoredDuringExecution:
+                  - preference:
+                      matchExpressions:
+                      - key: gpu.isf.ibm.com
+                        operator: DoesNotExist
+                    weight: 50
+              containers:
+              - args:
+                - --scale-monitoring-address=:8082
+                command:
+                - /manager
+                env:
+                - name: WATCH_NAMESPACE
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.annotations['olm.targetNamespaces']
+                - name: FUSION_ENVIRONMENT
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.annotations['environment']
+                image: registry.marketplace.redhat.com/cp/fusion-sds/isf-cns-operator@sha256:ce1de4fb3431898c25e2212af7d7b7e71965ea99dfe4d2fa2ecea610144d9720
+                imagePullPolicy: Always
+                livenessProbe:
+                  httpGet:
+                    path: /healthz
+                    port: 8081
+                  initialDelaySeconds: 15
+                  periodSeconds: 20
+                name: manager
+                ports:
+                - containerPort: 8082
+                  name: scale-metrics
+                  protocol: TCP
+                - containerPort: 9443
+                  name: webhook-server
+                  protocol: TCP
+                readinessProbe:
+                  httpGet:
+                    path: /readyz
+                    port: 8081
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+                resources:
+                  limits:
+                    cpu: 500m
+                    memory: 1000Mi
+                  requests:
+                    cpu: 100m
+                    ephemeral-storage: 2Mi
+                    memory: 200Mi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+                  privileged: false
+                  readOnlyRootFilesystem: true
+                  seccompProfile:
+                    type: RuntimeDefault
+                volumeMounts:
+                - mountPath: /tmp/k8s-webhook-server/serving-certs
+                  name: cert
+                  readOnly: true
+                - mountPath: /tmp
+                  name: ephemeral
+              - args:
+                - --secure-listen-address=0.0.0.0:8443
+                - --upstream=http://127.0.0.1:8080/
+                - --logtostderr=true
+                - --v=10
+                image: registry.redhat.io/openshift4/ose-kube-rbac-proxy-rhel9@sha256:271a19060e3d03cdc806587339cde4f7cd67658514095acd02d1bf112baf10d6
+                name: kube-rbac-proxy
+                ports:
+                - containerPort: 8443
+                  name: https
+                resources:
+                  limits:
+                    cpu: 500m
+                    memory: 128Mi
+                  requests:
+                    cpu: 5m
+                    ephemeral-storage: 2Mi
+                    memory: 64Mi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+                  privileged: false
+                  readOnlyRootFilesystem: true
+                  seccompProfile:
+                    type: RuntimeDefault
+                terminationMessagePath: /dev/termination-log
+              securityContext:
+                runAsNonRoot: true
+              serviceAccountName: isf-cns-operator-controller-manager
+              terminationGracePeriodSeconds: 10
+              volumes:
+              - name: cert
+                secret:
+                  defaultMode: 420
+                  secretName: isf-cns-webhook-service-cert
+              - emptyDir:
+                  sizeLimit: 10Mi
+                name: ephemeral
+      permissions:
+      - rules:
+        - apiGroups:
+          - ''
+          resources:
+          - configmaps
+          verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        - apiGroups:
+          - coordination.k8s.io
+          resources:
+          - leases
+          verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        - apiGroups:
+          - ''
+          resources:
+          - events
+          verbs:
+          - create
+          - patch
+        serviceAccountName: isf-application-operator-controller-manager
+      - rules:
+        - apiGroups:
+          - ''
+          - coordination.k8s.io
+          resources:
+          - configmaps
+          - leases
+          verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        - apiGroups:
+          - ''
+          resources:
+          - events
+          verbs:
+          - create
+          - patch
+        serviceAccountName: isf-update-operator-controller-manager
+      - rules:
+        - apiGroups:
+          - ''
+          resources:
+          - configmaps
+          verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        - apiGroups:
+          - coordination.k8s.io
+          resources:
+          - leases
+          verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        - apiGroups:
+          - ''
+          resources:
+          - events
+          verbs:
+          - create
+          - patch
+        serviceAccountName: isf-serviceability-operator-controller-manager
+      - rules:
+        - apiGroups:
+          - ''
+          resources:
+          - configmaps
+          verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        - apiGroups:
+          - coordination.k8s.io
+          resources:
+          - leases
+          verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        - apiGroups:
+          - ''
+          resources:
+          - events
+          verbs:
+          - create
+          - patch
+        serviceAccountName: isf-data-protection-operator-controller-manager
+      - rules:
+        - apiGroups:
+          - ''
+          - coordination.k8s.io
+          resources:
+          - configmaps
+          - leases
+          verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        - apiGroups:
+          - ''
+          resources:
+          - events
+          verbs:
+          - create
+          - patch
+        - apiGroups:
+          - ''
+          resources:
+          - pods
+          verbs:
+          - list
+        - apiGroups:
+          - ''
+          resources:
+          - pods/log
+          verbs:
+          - get
+        - apiGroups:
+          - ''
+          resources:
+          - serviceaccounts
+          verbs:
+          - create
+          - get
+        - apiGroups:
+          - ''
+          resources:
+          - secrets
+          verbs:
+          - create
+          - get
+          - update
+        - apiGroups:
+          - ''
+          resources:
+          - serviceaccounts/token
+          verbs:
+          - create
+        - apiGroups:
+          - monitoring.coreos.com
+          resources:
+          - servicemonitors
+          verbs:
+          - create
+          - get
+        serviceAccountName: isf-ui-operator-controller-manager
+      - rules:
+        - apiGroups:
+          - ''
+          resources:
+          - configmaps
+          verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        - apiGroups:
+          - coordination.k8s.io
+          resources:
+          - leases
+          verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        - apiGroups:
+          - ''
+          resources:
+          - events
+          verbs:
+          - create
+          - patch
+        serviceAccountName: isf-platform-operator-controller-manager
+      - rules:
+        - apiGroups:
+          - ''
+          resources:
+          - configmaps
+          verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        - apiGroups:
+          - coordination.k8s.io
+          resources:
+          - leases
+          verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        - apiGroups:
+          - ''
+          resources:
+          - events
+          verbs:
+          - create
+          - patch
+        serviceAccountName: isf-prereq-operator-controller-manager
+      - rules:
+        - apiGroups:
+          - ''
+          resources:
+          - configmaps
+          verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        - apiGroups:
+          - coordination.k8s.io
+          resources:
+          - leases
+          verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        - apiGroups:
+          - ''
+          resources:
+          - events
+          verbs:
+          - create
+          - patch
+        serviceAccountName: isf-cns-operator-controller-manager
+    strategy: deployment
+  installModes:
+  - supported: true
+    type: OwnNamespace
+  - supported: true
+    type: SingleNamespace
+  - supported: false
+    type: MultiNamespace
+  - supported: false
+    type: AllNamespaces
+  keywords:
+  - ocp
+  - OpenShift
+  - hci
+  links:
+  - name: IBM Storage Fusion Docs
+    url: https://ibm.com/docs/SSFETU_2.14.0
+  maintainers:
+  - name: IBM
+  maturity: stable
+  provider:
+    name: IBM
+    url: ibm.com
+  version: 2.14.0-20260724084436
+  webhookdefinitions:
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-application-operator-controller-manager
+    failurePolicy: Fail
+    generateName: mconnection.kb.io
+    rules:
+    - apiGroups:
+      - application.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - connections
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-application-isf-ibm-com-v1-connection
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-application-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vapplication.kb.io
+    rules:
+    - apiGroups:
+      - application.isf.ibm.com
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      - DELETE
+      resources:
+      - applications
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-application-isf-ibm-com-v1alpha1-application
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-application-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vconnection.kb.io
+    rules:
+    - apiGroups:
+      - application.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      - DELETE
+      resources:
+      - connections
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-application-isf-ibm-com-v1-connection
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-update-operator-controller-manager
+    failurePolicy: Fail
+    generateName: mhealthmanager.kb.io
+    rules:
+    - apiGroups:
+      - systemhealth.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - healthmanagers
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-systemhealth-isf-ibm-com-v1-healthmanager
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-update-operator-controller-manager
+    failurePolicy: Fail
+    generateName: mupdatemanager.kb.io
+    rules:
+    - apiGroups:
+      - update.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - updatemanagers
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-update-isf-ibm-com-v1-updatemanager
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-update-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vhealthmanager.kb.io
+    rules:
+    - apiGroups:
+      - systemhealth.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - healthmanagers
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-systemhealth-isf-ibm-com-v1-healthmanager
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-update-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vupdatemanager.kb.io
+    rules:
+    - apiGroups:
+      - update.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      - DELETE
+      resources:
+      - updatemanagers
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-update-isf-ibm-com-v1-updatemanager
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-data-protection-operator-controller-manager
+    failurePolicy: Fail
+    generateName: mbackup.kb.io
+    rules:
+    - apiGroups:
+      - data-protection.isf.ibm.com
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - backups
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-data-protection-isf-ibm-com-v1alpha1-backup
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-data-protection-operator-controller-manager
+    failurePolicy: Fail
+    generateName: mbackuppolicy.kb.io
+    rules:
+    - apiGroups:
+      - data-protection.isf.ibm.com
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - backuppolicies
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-data-protection-isf-ibm-com-v1alpha1-backuppolicy
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-data-protection-operator-controller-manager
+    failurePolicy: Fail
+    generateName: mdeletebackuprequest.kb.io
+    rules:
+    - apiGroups:
+      - data-protection.isf.ibm.com
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - deletebackuprequests
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-data-protection-isf-ibm-com-v1alpha1-deletebackuprequest
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-data-protection-operator-controller-manager
+    failurePolicy: Fail
+    generateName: mpolicyassignment.kb.io
+    rules:
+    - apiGroups:
+      - data-protection.isf.ibm.com
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - policyassignments
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-data-protection-isf-ibm-com-v1alpha1-policyassignment
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-data-protection-operator-controller-manager
+    failurePolicy: Fail
+    generateName: mrecipe.kb.io
+    rules:
+    - apiGroups:
+      - spp-data-protection.isf.ibm.com
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - recipes
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-spp-data-protection-isf-ibm-com-v1alpha1-recipe
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-data-protection-operator-controller-manager
+    failurePolicy: Fail
+    generateName: mrecoverbackupcrs.kb.io
+    rules:
+    - apiGroups:
+      - data-protection.isf.ibm.com
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - recoverbackuprestorecrs
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-data-protection-isf-ibm-com-v1alpha1-recoverbackupcrs
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-data-protection-operator-controller-manager
+    failurePolicy: Fail
+    generateName: mrestore.kb.io
+    rules:
+    - apiGroups:
+      - data-protection.isf.ibm.com
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - restores
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-data-protection-isf-ibm-com-v1alpha1-restore
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-data-protection-operator-controller-manager
+    failurePolicy: Fail
+    generateName: msyncpolicy.kb.io
+    rules:
+    - apiGroups:
+      - data-protection.isf.ibm.com
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - syncpolicies
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-data-protection-isf-ibm-com-v1alpha1-syncpolicy
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-data-protection-operator-controller-manager
+    failurePolicy: Fail
+    generateName: mtransform.kb.io
+    rules:
+    - apiGroups:
+      - data-protection.isf.ibm.com
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - transforms
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-data-protection-isf-ibm-com-v1alpha1-transform
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-data-protection-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vbackup.kb.io
+    rules:
+    - apiGroups:
+      - data-protection.isf.ibm.com
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      - DELETE
+      resources:
+      - backups
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-data-protection-isf-ibm-com-v1alpha1-backup
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-data-protection-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vbackuppolicy.kb.io
+    rules:
+    - apiGroups:
+      - data-protection.isf.ibm.com
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      - DELETE
+      resources:
+      - backuppolicies
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-data-protection-isf-ibm-com-v1alpha1-backuppolicy
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-data-protection-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vbackupstoragelocation.kb.io
+    rules:
+    - apiGroups:
+      - data-protection.isf.ibm.com
+      apiVersions:
+      - v1alpha1
+      operations:
+      - DELETE
+      resources:
+      - backupstoragelocations
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-data-protection-isf-ibm-com-v1alpha1-backupstoragelocation
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-data-protection-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vdeletebackuprequest.kb.io
+    rules:
+    - apiGroups:
+      - data-protection.isf.ibm.com
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - deletebackuprequests
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-data-protection-isf-ibm-com-v1alpha1-deletebackuprequest
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-data-protection-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vpolicyassignment.kb.io
+    rules:
+    - apiGroups:
+      - data-protection.isf.ibm.com
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      - DELETE
+      resources:
+      - policyassignments
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-data-protection-isf-ibm-com-v1alpha1-policyassignment
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-data-protection-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vrecipe.kb.io
+    rules:
+    - apiGroups:
+      - spp-data-protection.isf.ibm.com
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - recipes
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-spp-data-protection-isf-ibm-com-v1alpha1-recipe
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-data-protection-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vrecoverbackupcrs.kb.io
+    rules:
+    - apiGroups:
+      - data-protection.isf.ibm.com
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      - DELETE
+      resources:
+      - recoverbackuprestorecrs
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-data-protection-isf-ibm-com-v1alpha1-recoverbackupcrs
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-data-protection-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vrestore.kb.io
+    rules:
+    - apiGroups:
+      - data-protection.isf.ibm.com
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - restores
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-data-protection-isf-ibm-com-v1alpha1-restore
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-data-protection-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vsyncpolicy.kb.io
+    rules:
+    - apiGroups:
+      - data-protection.isf.ibm.com
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - syncpolicies
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-data-protection-isf-ibm-com-v1alpha1-syncpolicy
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-data-protection-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vtransform.kb.io
+    rules:
+    - apiGroups:
+      - data-protection.isf.ibm.com
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - transforms
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-data-protection-isf-ibm-com-v1alpha1-transform
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-platform-operator-controller-manager
+    failurePolicy: Fail
+    generateName: mfusionservicedefinition.kb.io
+    rules:
+    - apiGroups:
+      - service.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - fusionservicedefinitions
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-service-isf-ibm-com-v1-fusionservicedefinition
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-platform-operator-controller-manager
+    failurePolicy: Fail
+    generateName: mfusionserviceinstance.kb.io
+    rules:
+    - apiGroups:
+      - service.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - fusionserviceinstances
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-service-isf-ibm-com-v1-fusionserviceinstance
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-platform-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vfusionservicedefinition.kb.io
+    rules:
+    - apiGroups:
+      - service.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - fusionservicedefinitions
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-service-isf-ibm-com-v1-fusionservicedefinition
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-platform-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vfusionserviceinstance.kb.io
+    rules:
+    - apiGroups:
+      - service.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - fusionserviceinstances
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-service-isf-ibm-com-v1-fusionserviceinstance
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-prereq-operator-controller-manager
+    failurePolicy: Fail
+    generateName: mcomputeprovisionworker.kb.io
+    rules:
+    - apiGroups:
+      - install.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - computeprovisionworkers
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-install-isf-ibm-com-v1-computeprovisionworker
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-prereq-operator-controller-manager
+    failurePolicy: Fail
+    generateName: mspectrumfusion.kb.io
+    rules:
+    - apiGroups:
+      - prereq.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - spectrumfusions
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-prereq-isf-ibm-com-v1-spectrumfusion
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-prereq-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vcomputeprovisionworker.kb.io
+    rules:
+    - apiGroups:
+      - install.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - computeprovisionworkers
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-install-isf-ibm-com-v1-computeprovisionworker
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-prereq-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vspectrumfusion.kb.io
+    rules:
+    - apiGroups:
+      - prereq.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - spectrumfusions
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-prereq-isf-ibm-com-v1-spectrumfusion
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-cns-operator-controller-manager
+    failurePolicy: Fail
+    generateName: mencryptionclient.fusion.spectrum.ibm.com
+    rules:
+    - apiGroups:
+      - cns.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - encryptionclients
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-cns-isf-ibm-com-v1-encryptionclient
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-cns-operator-controller-manager
+    failurePolicy: Fail
+    generateName: mencryptionserver.fusion.spectrum.ibm.com
+    rules:
+    - apiGroups:
+      - cns.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - encryptionservers
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-cns-isf-ibm-com-v1-encryptionserver
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-cns-operator-controller-manager
+    failurePolicy: Fail
+    generateName: modfcluster.fusion.spectrum.ibm.com
+    rules:
+    - apiGroups:
+      - odf.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - odfclusters
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-odf-isf-ibm-com-v1-odfcluster
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-cns-operator-controller-manager
+    failurePolicy: Fail
+    generateName: modfmanager.fusion.spectrum.ibm.com
+    rules:
+    - apiGroups:
+      - odf.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - odfmanagers
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-odf-isf-ibm-com-v1-odfmanager
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-cns-operator-controller-manager
+    failurePolicy: Fail
+    generateName: mscalecluster.fusion.spectrum.ibm.com
+    rules:
+    - apiGroups:
+      - cns.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - scaleclusters
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-cns-isf-ibm-com-v1-scalecluster
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-cns-operator-controller-manager
+    failurePolicy: Fail
+    generateName: mscalemanager.fusion.spectrum.ibm.com
+    rules:
+    - apiGroups:
+      - cns.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - scalemanagers/status
+    sideEffects: None
+    targetPort: 9443
+    type: MutatingAdmissionWebhook
+    webhookPath: /mutate-cns-isf-ibm-com-v1-scalemanager
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-cns-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vencryptionclient.fusion.spectrum.ibm.com
+    rules:
+    - apiGroups:
+      - cns.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - encryptionclients
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-cns-isf-ibm-com-v1-encryptionclient
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-cns-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vencryptionserver.fusion.spectrum.ibm.com
+    rules:
+    - apiGroups:
+      - cns.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - encryptionservers
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-cns-isf-ibm-com-v1-encryptionserver
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-cns-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vodfcluster.fusion.spectrum.ibm.com
+    rules:
+    - apiGroups:
+      - odf.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - odfclusters
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-odf-isf-ibm-com-v1-odfcluster
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-cns-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vodfmanager.fusion.spectrum.ibm.com
+    rules:
+    - apiGroups:
+      - odf.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - odfmanagers
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-odf-isf-ibm-com-v1-odfmanager
+  - admissionReviewVersions:
+    - v1
+    - v1beta1
+    containerPort: 443
+    deploymentName: isf-cns-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vscalecluster.fusion.spectrum.ibm.com
+    rules:
+    - apiGroups:
+      - cns.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - scaleclusters
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-cns-isf-ibm-com-v1-scalecluster
+  - admissionReviewVersions:
+    - v1
+    containerPort: 443
+    deploymentName: isf-cns-operator-controller-manager
+    failurePolicy: Fail
+    generateName: vscalemanager.fusion.spectrum.ibm.com
+    rules:
+    - apiGroups:
+      - cns.isf.ibm.com
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - scalemanagers
+    sideEffects: None
+    targetPort: 9443
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-cns-isf-ibm-com-v1-scalemanager
+  replaces: isf-operator.v2.13.0
+  relatedImages:
+  - image: registry.marketplace.redhat.com/cp/fusion-sds/callhomeclient@sha256:0779516b38fa12f073b02d3bd87e430f8a84b2efdaadc87546ae150972633892
+    name: callhomeclient
+  - image: registry.marketplace.redhat.com/cp/fusion-sds/eventmanager-snmp3@sha256:2214d2c237062af9d8ffee7d8dd429ea01eebac66d17517ff654bce00ab693d7
+    name: eventmanager-snmp3
+  - image: registry.marketplace.redhat.com/cp/fusion-sds/eventmanager@sha256:9702a952239291767d7ae54a89a72a514e4dee17e6909b26350624b2a4317c7d
+    name: eventmanager
+  - image: registry.marketplace.redhat.com/cp/fusion-sds/isf-hcp-manager@sha256:a03183ec199e2e50b28de48972f3c8234b89a6669239eebfa2faab823f5e3882
+    name: isf-hcp-manager
+  - image: registry.marketplace.redhat.com/cp/fusion-sds/isf-management-consoleplugin@sha256:1908ff4240c028ccbde1be461bff248a6b8ee5e589795bc096ad15cf5e5359a4
+    name: isf-management-consoleplugin
+  - image: registry.marketplace.redhat.com/cp/fusion-sds/fusion-ui@sha256:052bd4aca8064d68c9f3f265b38b62e8e6faadb5ddb77d65fa582ac391e41545
+    name: fusion-ui
+  - image: registry.marketplace.redhat.com/cp/fusion-sds/isf-node-exporter@sha256:a7127b5c39671c9e29e6dfe5fc1208eb9f5185d5d9f8f04353e80a672b95b139
+    name: isf-node-exporter
+  - image: registry.marketplace.redhat.com/cp/fusion-sds/isf-proxy@sha256:11d160adf2f1ced5f4f8b76bcd2edba270bbd7f6c3ebdcfd2deb2c2fe598beb1
+    name: isf-proxy
+  - image: registry.marketplace.redhat.com/cp/fusion-sds/isf-license-service@sha256:4ff90dc5af6f927860eb643fe03c982a57f2a72a476d73ed7c3c45ad018a2e74
+    name: isf-license-service
+  - image: registry.marketplace.redhat.com/cp/fusion-sds/logcollector@sha256:91bd52f462e5a3383dae0039c86a2ed53a439e865b4dd478c4da965a0fd5c022
+    name: logcollector
+  - image: registry.marketplace.redhat.com/cpopen/ibm-usage-metering-operator-catalog@sha256:b80738a02914c0eb08af87a7bc63226bf2b65de7add92156cc8d14673707b4dc
+    name: ibm-usage-metering-operator-catalog
+  - image: registry.marketplace.redhat.com/cp/fusion-sds/isf-application-operator@sha256:33ecd1db51122a63c959d197163dee89cd8435946292c0724d5673842ce87992
+    name: isf-application-operator
+  - image: registry.marketplace.redhat.com/cp/fusion-sds/isf-update-operator@sha256:6c4962578a665104853cb0ebfd4ee8fa02cdd1460444adcae5a20652d6e5b6cd
+    name: isf-update-operator
+  - image: registry.marketplace.redhat.com/cp/fusion-sds/isf-serviceability-operator@sha256:f3c8f726c83e03d88e75f9887bef090bbef2f4acaa5bef0ac2aefc9f9844826a
+    name: isf-serviceability-operator
+  - image: registry.marketplace.redhat.com/cp/fusion-sds/isf-data-protection-operator@sha256:60d316301eb571b77af767879d045bf08f1134617f0194454c372e1a68d94432
+    name: isf-data-protection-operator
+  - image: registry.marketplace.redhat.com/cp/fusion-sds/isf-ui-operator@sha256:d884944668eccb5e4e26c5627201743450a2c032a0840f0fb7cd94ac49c7a12a
+    name: isf-ui-operator
+  - image: registry.marketplace.redhat.com/cp/fusion-sds/isf-platform-operator@sha256:cac0b4ac910ba99dfd6f4e563daadf965a35820982a08e39bf420ce6decbc528
+    name: isf-platform-operator
+  - image: registry.marketplace.redhat.com/cp/fusion-sds/isf-prereq-operator@sha256:ad839f845e7895d60abc89dcede2aceb2207ea292c3d5bfae7c0e44d41070833
+    name: isf-prereq-operator
+  - image: registry.marketplace.redhat.com/cp/fusion-sds/isf-cns-operator@sha256:ce1de4fb3431898c25e2212af7d7b7e71965ea99dfe4d2fa2ecea610144d9720
+    name: isf-cns-operator
+  - image: registry.redhat.io/openshift4/ose-kube-rbac-proxy-rhel9@sha256:271a19060e3d03cdc806587339cde4f7cd67658514095acd02d1bf112baf10d6
+    name: ose-kube-rbac-proxy
+  - name: ''
+    image: ''
+status:
+  cleanup: {}

@@ -1,0 +1,31 @@
+apiVersion: v1
+data:
+  prometheus_match_rules: |
+    # ========================================================================
+    # PASSWORD ROTATION METRICS
+    # ========================================================================
+
+    # Base metrics - password rotation
+    {__name__="fusion_install_pwd_rotation_total"}
+    {__name__="fusion_install_pwd_rotation_current_error_code"}
+    {__name__="fusion_install_pwd_rotation_last_success_timestamp_seconds"}
+
+    # Recording rules - password rotation aggregations
+    {__name__=~"fusion_install_pwd_rotation:.*"}
+
+    # ========================================================================
+    # NODE PROVISIONING METRICS
+    # ========================================================================
+
+    # Base metrics - node provisioning
+    {__name__="fusion_install_node_provisioning_substage_start_timestamp_seconds"}
+    {__name__="fusion_install_node_provisioning_stage_status"}
+
+    # Recording rules - node provisioning aggregations
+    {__name__=~"fusion_install_node_provisioning:.*"}
+kind: ConfigMap
+metadata:
+  labels:
+    app: isf-telemetry
+    component: isf-prereq-operator
+  name: isf-prereq-operator-isf-prereq-operator-telemetry

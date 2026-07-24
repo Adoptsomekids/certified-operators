@@ -1,0 +1,240 @@
+apiVersion: v1
+data:
+  logs.yaml: "##############################################################\n# start_Copyright_Notice\n#
+    Licensed Materials - Property of IBM\n\n# IBM Fusion HCI  5771-PP7\n# IBM Fusion
+    \     5900-AOY\n# (C) Copyright IBM Corp. 2022, 2025 All Rights Reserved.\n\n#
+    US Government Users Restricted Rights - Use, duplication or\n# disclosure restricted
+    by GSA ADP Schedule Contract with\n# IBM Corp.\n# end_Copyright_Notice\n##############################################################\n\neventmanager-dep:\n
+    \ type: k8s-resource\n  group: apps\n  version: v1\n  kind: deployments\n  namespace:
+    ibm-spectrum-fusion-ns\n  name: eventmanager\n  description: Events Manager application
+    log\neventmanager-svc:\n  type: k8s-resource\n  group:\n  version: v1\n  kind:
+    services\n  namespace: ibm-spectrum-fusion-ns\n  name: eventmanager\n  description:
+    Events Manager service\neventmanager-rte:\n  type: k8s-resource\n  group: route.openshift.io\n
+    \ version: v1\n  kind: routes\n  namespace: ibm-spectrum-fusion-ns\n  name: eventmanager\n
+    \ description: Events Manager route\ncallhomeclient-dep:\n  type: k8s-resource\n
+    \ group: apps\n  version: v1\n  kind: deployments\n  namespace: ibm-spectrum-fusion-ns\n
+    \ name: callhomeclient\n  description: Call Home Client log\ncallhomeclient-svc:\n
+    \ type: k8s-resource\n  group:\n  version: v1\n  kind: services\n  namespace:
+    ibm-spectrum-fusion-ns\n  name: callhomeclient\n  description: Call Home Client
+    service\ncallhomeclient-rte:\n  type: k8s-resource\n  group: route.openshift.io\n
+    \ version: v1\n  kind: routes\n  namespace: ibm-spectrum-fusion-ns\n  name: callhomeclient\n
+    \ description: Call Home Client route\nlogcollector-dep:\n  type: k8s-resource\n
+    \ group: apps\n  version: v1\n  kind: deployments\n  namespace: ibm-spectrum-fusion-ns\n
+    \ name: logcollector\n  description: Log Collector log\nlogcollector-svc:\n  type:
+    k8s-resource\n  group:\n  version: v1\n  kind: services\n  namespace: ibm-spectrum-fusion-ns\n
+    \ name: logcollector\n  description: Log Collector service\nlogcollector-rte:\n
+    \ type: k8s-resource\n  group: route.openshift.io\n  version: v1\n  kind: routes\n
+    \ namespace: ibm-spectrum-fusion-ns\n  name: logcollector\n  description: Log
+    Collector route\nibm-spectrum-fusion-namespace:\n  type: k8s-resource\n  group:\n
+    \ version: v1\n  kind: namespaces\n  namespace: ibm-spectrum-fusion-ns\n  description:
+    Major resources in the ibm-spectrum-fusion-ns namespace\nibm-spectrum-scale:\n
+    \ type: k8s-resource\n  group: \"\"\n  version: v1\n  kind: namespaces\n  namespace:
+    ibm-spectrum-scale\n  description: Major resources in the ibm-spectrum-scale namespace\nibm-spectrum-scale-csi:\n
+    \ type: k8s-resource\n  group: \"\"\n  version: v1\n  kind: namespaces\n  namespace:
+    ibm-spectrum-scale-csi\n  description: Major resources in the ibm-spectrum-scale-csi
+    namespace\nibm-spectrum-scale-dns:\n  type: k8s-resource\n  group: \"\"\n  version:
+    v1\n  kind: namespaces\n  namespace: ibm-spectrum-scale-dns\n  description: Major
+    resources in the ibm-spectrum-scale-dns namespace\nibm-spectrum-scale-operator:\n
+    \ type: k8s-resource\n  group: \"\"\n  version: v1\n  kind: namespaces\n  namespace:
+    ibm-spectrum-scale-operator\n  description: Major resources in the ibm-spectrum-scale-operator
+    namespace\nopenshift-logging:\n  type: k8s-resource\n  group: \"\"\n  version:
+    v1\n  kind: namespaces\n  namespace: openshift-logging\n  description: Major resources
+    in the openshift-logging namespace\nopenshift-monitoring:\n  type: k8s-resource\n
+    \ group: \"\"\n  version: v1\n  kind: namespaces\n  namespace: openshift-monitoring\n
+    \ description: Major resources in the openshift-monitoring namespace\nopenshift-storage:\n
+    \ type: k8s-resource\n  group:\n  version: v1\n  kind: namespaces\n  namespace:
+    openshift-storage\n  description: Major resources in the openshift-storage namespace\nopenshift-local-storage:\n
+    \ type: k8s-resource\n  group:\n  version: v1\n  kind: namespaces\n  namespace:
+    openshift-local-storage\n  description: Major resources in the openshift-local-storage
+    namespace\nopenshift-machine-api:\n  type: k8s-resource\n  group: \"\"\n  version:
+    v1\n  kind: namespaces\n  namespace: openshift-machine-api\n  description: Major
+    resources in the openshift-machine-api namespace\nopenshift-machine-config-operator:\n
+    \ type: k8s-resource\n  group: \"\"\n  version: v1\n  kind: namespaces\n  namespace:
+    openshift-machine-config-operator\n  description: Major resources in the openshift-machine-config-operator
+    namespace\nnodes:\n  type: k8s-resource\n  group: \"\"\n  version: v1\n  kind:
+    nodes\n  description: Basic data for all nodes\nnode-metrics:\n  type: k8s-resource\n
+    \ group: metrics.k8s.io\n  version: v1beta1\n  kind: nodes\n  description: Basic
+    performance data for all nodes\nibm-spectrum-fusion-pod-metrics:\n  type: k8s-resource\n
+    \ group: metrics.k8s.io\n  version: v1beta1\n  kind: pods\n  namespace: ibm-spectrum-fusion-ns\n
+    \ description: Basic performance data for all Fusion pods\nibm-spectrum-scale-pod-metrics:\n
+    \ type: k8s-resource\n  group: metrics.k8s.io\n  version: v1beta1\n  kind: pods\n
+    \ namespace: ibm-spectrum-scale\n  description: Basic performance data for all
+    Scale pods\nibm-spectrum-scale-csi-pod-metrics:\n  type: k8s-resource\n  group:
+    metrics.k8s.io\n  version: v1beta1\n  kind: pods\n  namespace: ibm-spectrum-scale-csi\n
+    \ description: Basic performance data for all Scale CSI pods\nkickstart:\n  type:
+    k8s-resource\n  group:\n  version: v1\n  kind: configmaps\n  namespace: ibm-spectrum-fusion-ns\n
+    \ name: kickstart\n  description: Kickstart configuration\nappliance-info:\n  type:
+    k8s-resource\n  group:\n  version: v1\n  kind: configmaps\n  namespace: ibm-spectrum-fusion-ns\n
+    \ name: appliance-info\n  description: appliance-info configuration\nnodeconfig:\n
+    \ type: k8s-resource\n  group:\n  version: v1\n  kind: configmaps\n  namespace:
+    ibm-spectrum-fusion-ns\n  name: nodeconfig\n  description: Node configuration\nrackinfoconfig:\n
+    \ type: k8s-resource\n  group:\n  version: v1\n  kind: configmaps\n  namespace:
+    ibm-spectrum-fusion-ns\n  name: rackinfoconfig\n  description: Rack information\npersistentvolumes:\n
+    \ type: k8s-resource\n  group:\n  version: v1\n  kind: persistentvolumes\n  description:
+    Current persistent volumes\nbaremetalhosts:\n  type: k8s-resource\n  group: metal3.io\n
+    \ version: v1alpha1\n  kind: baremetalhosts\n  namespace: openshift-machine-api\n
+    \ description: Baremetal hosts\nmachinesets:\n  type: k8s-resource\n  group: machine.openshift.io\n
+    \ version: v1beta1\n  kind: machinesets\n  namespace: openshift-machine-api\n
+    \ description: Machine Sets\nmachines:\n  type: k8s-resource\n  group: machine.openshift.io\n
+    \ version: v1beta1\n  kind: machines\n  namespace: openshift-machine-api\n  description:
+    Machines\nnodenetworkconfigurationpolicies:\n  type: k8s-resource\n  group: nmstate.io\n
+    \ version: v1beta1\n  kind: nodenetworkconfigurationpolicies\n  description: Node
+    Network Configuration Policies\nvlans:\n  type: k8s-resource\n  group: network.isf.ibm.com\n
+    \ version: v1\n  kind: vlans\n  description: Network VLAN CR\nlinks:\n  type:
+    k8s-resource\n  group: network.isf.ibm.com\n  version: v1\n  kind: links\n  description:
+    Network Link CR\nswitches:\n  type: k8s-resource\n  group: network.isf.ibm.com\n
+    \ version: v1\n  kind: switches\n  description: Network Switch CR\nnetworkinits:\n
+    \ type: k8s-resource\n  group: init.isf.ibm.com\n  version: v1\n  kind: networkinits\n
+    \ description: NetworkInit CR\nswitchupgrades:\n  type: k8s-resource\n  group:
+    network.isf.ibm.com\n  version: v1\n  kind: switchupgrades\n  description: SwitchUpgrade
+    CR\nnetwork-attachment-definitions:\n  type: k8s-resource\n  group: k8s.cni.cncf.io\n
+    \ version: v1\n  kind: network-attachment-definitions\n  description: NetworkAttachmentDefinition
+    CR\nupdatemanagers:\n  type: k8s-resource\n  group: update.isf.ibm.com\n  version:
+    v1\n  kind: updatemanagers\n  description: UpdateManager CR\nspectrumfusions:\n
+    \ type: k8s-resource\n  group: prereq.isf.ibm.com\n  version: v1\n  kind: spectrumfusions\n
+    \ description: SpectrumFusion CR\ncomputeprovisionworkers:\n  type: k8s-resource\n
+    \ group: install.isf.ibm.com\n  version: v1\n  kind: computeprovisionworkers\n
+    \ description: ComputeProvisionWorker CR\ncomputemonitorings:\n  type: k8s-resource\n
+    \ group: monitoring.isf.ibm.com\n  version: v1\n  kind: computemonitorings\n  description:
+    ComputeMonitoring CR\nrackinfoes:\n  type: k8s-resource\n  group: rackimport.isf.ibm.com\n
+    \ version: v1\n  kind: rackinfoes\n  description: RackInfo CR\ncomputeinits:\n
+    \ type: k8s-resource\n  group: initialization.isf.ibm.com\n  version: v1\n  kind:
+    computeinits\n  description: ComputeInit CR\ncomputeconfigurations:\n  type: k8s-resource\n
+    \ group: configuration.isf.ibm.com\n  version: v1\n  kind: computeconfigurations\n
+    \ description: ComputeConfiguration CR\ncomputemaintenances:\n  type: k8s-resource\n
+    \ group: maintenance.isf.ibm.com\n  version: v1\n  kind: computemaintenances\n
+    \ description: ComputeConfiguration CR\ncomputepowerops:\n  type: k8s-resource\n
+    \ group: powerop.isf.ibm.com\n  version: v1\n  kind: computepowerops\n  description:
+    ComputePowerOp CR\ncomputediscoveries:\n  type: k8s-resource\n  group: discovery.isf.ibm.com\n
+    \ version: v1\n  kind: computediscoveries\n  description: ComputeDiscovery CR\ncomputefirmwares:\n
+    \ type: k8s-resource\n  group: firmware.isf.ibm.com\n  version: v1\n  kind: computefirmwares\n
+    \ description: ComputeFirmware CR\nscalemanagers:\n  type: k8s-resource\n  group:
+    cns.isf.ibm.com\n  version: v1\n  kind: scalemanagers\n  description: ScaleManager
+    CR\nscaleclusters:\n  type: k8s-resource\n  group: cns.isf.ibm.com\n  version:
+    v1\n  kind: scaleclusters\n  description: ScaleCluster CR\nodfmanagers:\n  type:
+    k8s-resource\n  group: odf.isf.ibm.com\n  version: v1\n  kind: odfmanagers\n  description:
+    OdfManager CR\nodfclusters:\n  type: k8s-resource\n  group: odf.isf.ibm.com\n
+    \ version: v1\n  kind: odfclusters\n  description: OdfCluster CR\nfusionservicedefinitions:\n
+    \ type: k8s-resource\n  group: service.isf.ibm.com\n  version: v1\n  kind: fusionservicedefinitions\n
+    \ description: FusionServiceDefinition CR\nfusionserviceinstances:\n  type: k8s-resource\n
+    \ group: service.isf.ibm.com\n  version: v1\n  kind: fusionserviceinstances\n
+    \ description: FusionServiceInstance CR\nvolumesnapshotclasses:\n  type: k8s-resource\n
+    \ group: snapshot.storage.k8s.io\n  version: v1\n  kind: volumesnapshotclasses\n
+    \ description: VolumeSnapshotClass CR\nclustercsidrivers:\n  type: k8s-resource\n
+    \ group: operator.openshift.io\n  version: v1\n  kind: clustercsidrivers\n  description:
+    ClusterCSIDriver CR\nstorageclusters:\n  type: k8s-resource\n  group: ocs.openshift.io\n
+    \ version: v1\n  kind: storageclusters\n  namespace: openshift-storage\n  description:
+    StorageCluster CR\ncephclusters:\n  type: k8s-resource\n  group: ceph.rook.io\n
+    \ version: v1\n  kind: cephclusters\n  namespace: openshift-storage\n  description:
+    CephCluster CR\nlocalvolumediscoveries:\n  type: k8s-resource\n  group: local.storage.openshift.io\n
+    \ version: v1alpha1\n  kind: localvolumediscoveries\n  namespace: openshift-local-storage\n
+    \ description: LocalVolumeDiscovery CR\nlocalvolumediscoveryresults:\n  type:
+    k8s-resource\n  group: local.storage.openshift.io\n  version: v1alpha1\n  kind:
+    localvolumediscoveryresults\n  namespace: openshift-local-storage\n  description:
+    LocalVolumeDiscoveryResult CR\nlocalvolumesets:\n  type: k8s-resource\n  group:
+    local.storage.openshift.io\n  version: v1alpha1\n  kind: localvolumesets\n  namespace:
+    openshift-local-storage\n  description: LocalVolumeSet CR\nstorageclassclaims:\n
+    \ type: k8s-resource\n  group: ocs.openshift.io\n  version: v1alpha1\n  kind:
+    storageclassclaims\n  description: StorageClassClaim CR\nstorageclasses:\n  type:
+    k8s-resource\n  group: storage.k8s.io\n  version: v1\n  kind: storageclasses\n
+    \ description: Storage classes\npersistentvolumes:\n  type: k8s-resource\n  version:
+    v1\n  kind: persistentvolumes\n  description: Persistent volumes\ndataprotectionservers:\n
+    \ type: k8s-resource\n  group: dataprotectionserver.idp.ibm.com\n  version: v1alpha1\n
+    \ kind: dataprotectionservers\n  description: DataProtectionServer CR\ndataprotectionagents:\n
+    \ type: k8s-resource\n  group: dataprotectionagent.idp.ibm.com\n  version: v1alpha1\n
+    \ kind: dataprotectionagents\n  description: DataProtectionAgent CR\nhealthmanagers:\n
+    \ type: k8s-resource\n  group: systemhealth.isf.ibm.com\n  version: v1\n  kind:
+    healthmanagers\n  description: HealthManager CR\nocp-must-gather:\n  type: ocp-must-gather\n
+    \ description: Collect logs generated by oc must-gather command\ncnv-must-gather:\n
+    \ type: cnv-must-gather\n  description: Collect logs generated with cnv-must-gather
+    image\nrecipes:\n  type: k8s-resource\n  group: spp-data-protection.isf.ibm.com\n
+    \ version: v1alpha1\n  kind: recipes\n  description: Recipe CR List\nbackups:\n
+    \ type: k8s-resource\n  group: data-protection.isf.ibm.com\n  version: v1alpha1\n
+    \ kind: backups\n  description: Backup CR List\nrestores:\n  type: k8s-resource\n
+    \ group: data-protection.isf.ibm.com\n  version: v1alpha1\n  kind: restores\n
+    \ description: Backup CR List  \napplications:\n  type: k8s-resource\n  group:
+    application.isf.ibm.com\n  version: v1alpha1\n  kind: applications\n  description:
+    Application CR List\ndeletebackuprequests:\n  type: k8s-resource\n  group: data-protection.isf.ibm.com\n
+    \ version: v1alpha1\n  kind: deletebackuprequests\n  description: DeleteBackupRequest
+    CR List\nconnections:\n  type: k8s-resource\n  group: application.isf.ibm.com\n
+    \ version: v1\n  kind: connections\n  description: Connection CR List\nclusters:\n
+    \ type: k8s-resource\n  group: application.isf.ibm.com\n  version: v1\n  kind:
+    clusters\n  description: Cluster CR List\nscales:\n  type: k8s-resource\n  group:
+    storage.isf.ibm.com\n  version: v1\n  kind: scales\n  description: Scale CR List\nstrimzipodsets:\n
+    \ type: k8s-resource\n  group: core.strimzi.io\n  version: v1beta2\n  kind: strimzipodsets\n
+    \ description: Strimzipodset CR\ntransforms:\n  type: k8s-resource\n  group: data-protection.isf.ibm.com\n
+    \ version: v1alpha1\n  kind: transforms\n  description: Transform CR\nbackupstoragelocations-data-protection:\n
+    \ type: k8s-resource\n  group: data-protection.isf.ibm.com\n  version: v1alpha1\n
+    \ kind: backupstoragelocations\n  description: Location to store your backed-up
+    data. Documentation for deploying IBM Spectrum Fusion https://ibm.biz/BdeyT5.
+    License information https://ibm.biz/BdbumJ. This product is not deployable standalone
+    and it is part of the LICCR already accepted\nbackuppolicies:\n  type: k8s-resource\n
+    \ group: data-protection.isf.ibm.com\n  version: v1alpha1\n  kind: backuppolicies\n
+    \ description: The IBM Spectrum Fusion backup policy defines the storage location
+    and schedule of the backup jobs. Documentation for deploying IBM Spectrum Fusion
+    https://ibm.biz/BdeyT5. License information https://ibm.biz/BdbumJ. This product
+    is not deployable standalone and it is part of the LICCR already accepted\npolicyassignments:\n
+    \ type: k8s-resource\n  group: data-protection.isf.ibm.com\n  version: v1alpha1\n
+    \ kind: policyassignments\n  description: PolicyAssignment is the Schema for the
+    PolicyAssignment API. Documentation for deploying IBM Spectrum Fusion https://ibm.biz/BdeyT5.
+    License information https://ibm.biz/BdbumJ. This product is not deployable standalone
+    and it is part of the LICCR already accepted\nbackupstoragelocations-velero:\n
+    \ type: k8s-resource\n  group: velero.io\n  version: v1\n  kind: backupstoragelocations\n
+    \ description: BackupStorageLocation is a location where Velero stores backup
+    objects\nbackuprepositories:\n  type: k8s-resource\n  group: velero.io\n  version:
+    v1\n  kind: backuprepositories\n  description: BackupRepository CR\nkafkabridges:\n
+    \ type: k8s-resource\n  group: kafka.strimzi.io\n  version: v1beta2\n  kind: kafkabridges\n
+    \ description: KafkaBridge CR\nkafkas:\n  type: k8s-resource\n  group: kafka.strimzi.io\n
+    \ version: v1beta2\n  kind: kafkas\n  description: Kafka CR\nkafkatopics:\n  type:
+    k8s-resource\n  group: kafka.strimzi.io\n  version: v1beta2\n  kind: kafkatopics\n
+    \ description: KafkaTopic CR\nkafkausers:\n  type: k8s-resource\n  group: kafka.strimzi.io\n
+    \ version: v1beta2\n  kind: kafkausers\n  description: KafkaUser CR\nproxies:\n
+    \ type: k8s-resource\n  group: config.openshift.io\n  version: v1\n  kind: proxies\n
+    \ description: Proxy holds cluster-wide information on how to configure default
+    proxies for the cluster. The canonical name is cluster\nibmusagemetering:\n  type:
+    k8s-resource\n  group: operator.ibm.com\n  version: v1\n  kind: ibmusagemetering\n
+    \ namespace: \"\"\n  name: \"\"\n  description: IBMUsageMetering CR\nibmservicemeterdefinition:\n
+    \ type: k8s-resource\n  group: operator.ibm.com\n  version: v1\n  kind: ibmservicemeterdefinition\n
+    \ namespace: \"\"\n  name: \"\"\n  description: IBMServiceMeterDefinition CR\nstorageservice:\n
+    \ type: k8s-resource\n  group: storage.isf.ibm.com\n  version: v1\n  kind: storageservice\n
+    \ namespace: \"\"\n  name: \"\"\n  description: StorageService CR\nbackupstoragelocations:\n
+    \ type: k8s-resource\n  group: data-protection.isf.ibm.com\n  version: v1alpha1\n
+    \ kind: backupstoragelocations\n  namespace: \"\"\n  name: \"\"\n  description:
+    BackupStorageLocation CR\nums-fusion:\n  type: k8s-resource\n  group:\n  version:
+    v1\n  kind: namespaces\n  namespace: ums-fusion\nopenshift-marketplace:\n  type:
+    k8s-resource\n  group:\n  version: v1\n  kind: namespaces\n  namespace: openshift-marketplace\nopenshift-operator-lifecycle-manager:\n
+    \ type: k8s-resource\n  group:\n  version: v1\n  kind: namespaces\n  namespace:
+    openshift-operator-lifecycle-manager\nopenshift-machine-api:\n  type: k8s-resource\n
+    \ group:\n  version: v1\n  kind: namespaces\n  namespace: openshift-machine-api\nopenshift-monitoring:\n
+    \ type: k8s-resource\n  group:\n  version: v1\n  kind: namespaces\n  namespace:
+    openshift-monitoring\nopenshift-user-workload-monitoring:\n  type: k8s-resource\n
+    \ group:\n  version: v1\n  kind: namespaces\n  namespace: openshift-user-workload-monitoring\nisfgraphqldeps:\n
+    \ type: k8s-resource\n  group: mgmtsft.isf.ibm.com\n  version: v1\n  kind: isfgraphqldeps\n
+    \ namespace: \"\"\n  name: \"\"\n  description: ISFGraphqlDep CR\ncomputenetworkhandshakes:\n
+    \ type: k8s-resource\n  group: computenetworkhandshake.isf.ibm.com\n  version:
+    v1\n  kind: computenetworkhandshakes\n  namespace: \"\"\n  name: \"\"\n  description:
+    ComputeNetworkHandshakes CR\nmetrodrdataprotections:\n  type: k8s-resource\n  group:
+    dataprotection.isf.ibm.com\n  version: v1\n  kind: metrodrdataprotections\n  namespace:
+    \"\"\n  name: \"\"\n  description: MetroDRDataProtection CR\nmetrodrs:\n  type:
+    k8s-resource\n  group: metrodr.isf.ibm.com\n  version: v1\n  kind: metrodrs\n
+    \ namespace: \"\"\n  name: \"\"\n  description: MetroDR CR\nrecoverbackupcrs:\n
+    \ type: k8s-resource\n  group: data-protection.isf.ibm.com\n  version: v1alpha1\n
+    \ kind: recoverbackupcrs\n  namespace: \"\"\n  name: \"\"\n  description: RecoverBackup
+    CRs\nisfconsoleplugins:\n  type: k8s-resource\n  group: mgmtsft.isf.ibm.com\n
+    \ version: v1alpha1\n  kind: isfconsoleplugins\n  namespace: \"\"\n  name: \"\"\n
+    \ description: ISFConsolePlugin CRs\nnetworkpolicysets:\n  type: k8s-resource\n
+    \ group: dataprotectionagent.idp.ibm.com\n  version: v1alpha1\n  kind: networkpolicysets\n
+    \ namespace: \"\"\n  name: \"\"\n  description: NetworkPolicySet CRs\nremotecontentsearches:\n
+    \ type: k8s-resource\n  group: datacataloging.ibm.com\n  version: v1alpha1\n  kind:
+    remotecontentsearches\n  namespace: \"\"\n  name: \"\"\n  description: RemoteContentSearch
+    CRs\nrules:\n  type: k8s-resource\n  group: datacataloging.ibm.com\n  version:
+    v1alpha1\n  kind: rules\n  namespace: \"\"\n  name: \"\"\n  description: Rules
+    CRs\nspectrumdiscoverapplications:\n  type: k8s-resource\n  group: spectrum-discover.ibm.com\n
+    \ version: v1alpha1\n  kind: spectrumdiscoverapplications\n  namespace: \"\"\n
+    \ name: \"\"\n  description: SpectrumDiscoverApplication CRs\nspectrumdiscovers:\n
+    \ type: k8s-resource\n  group: spectrum-discover.ibm.com\n  version: v1alpha1\n
+    \ kind: spectrumdiscovers\n  namespace: \"\"\n  name: \"\"\n  description: SpectrumDiscover
+    CRs"
+kind: ConfigMap
+metadata:
+  name: isf-serviceability-operator-logs

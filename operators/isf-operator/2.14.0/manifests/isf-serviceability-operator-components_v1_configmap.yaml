@@ -1,0 +1,188 @@
+apiVersion: v1
+data:
+  components.yaml: |-
+    ##############################################################
+    # start_Copyright_Notice
+    # Licensed Materials - Property of IBM
+
+    # IBM Fusion HCI  5771-PP7
+    # IBM Fusion      5900-AOY
+    # (C) Copyright IBM Corp. 2022, 2025 All Rights Reserved.
+
+    # US Government Users Restricted Rights - Use, duplication or
+    # disclosure restricted by GSA ADP Schedule Contract with
+    # IBM Corp.
+    # end_Copyright_Notice
+    ##############################################################
+
+    logcollector:
+      name: Log Collector
+      msgprefix: BMYLC
+      aliases:
+      category: System
+      description: Gathers multiple logs into a single archive for problem determination
+    eventmanager:
+      name: Event Manager
+      msgprefix: BMYEM
+      aliases:
+      category: System
+      description: Manages event and alert data
+    callhomeclient:
+      name: callhomeclient
+      msgprefix: BMYCH
+      aliases:
+      category: System
+      description: Interface to Salesforce service
+    data-cataloging:
+      name: Data Cataloging
+      msgprefix: BMYDC
+      aliases:
+      category: Cataloging
+      description: Data Cataloging service for files and objects
+    spectrum-scale:
+      name: Spectrum Scale
+      aliases:
+      category: Storage
+      msgprefix: ''
+      description: File sharing system
+    isf-storage-operator-controller-manager:
+      name: Storage Operator
+      aliases:
+      category: Storage
+      msgprefix: 'BMYST'
+      description: Storage
+    lenovoxcc:
+      name: Lenovo XCC
+      aliases:
+      category: Compute
+      msgprefix: BMYXC
+      description: Compute Node
+    cumulus:
+      name: Cumulus Network Switch
+      aliases:
+      category: Network
+      msgprefix: BMYCU
+      description: Network Switch
+    isf-compute-operator-controller-manager:
+      name: Compute Node operator
+      aliases:
+      category: Compute
+      msgprefix: BMYCM
+      description: Compute Node
+    isf-prereq-operator-controller-manager:
+      name: Prereq operator
+      aliases:
+      category: System
+      msgprefix: BMYIN
+      description: Install
+    other:
+      name: Other
+      aliases:
+      category: Other
+      msgprefix: BMYOT
+      description: Other
+    isf-network-operator-controller-manager:
+      name: Network
+      aliases:
+      category: Network
+      msgprefix: BMYNW
+      description: Network
+    administration:
+      name: Administration
+      aliases:
+      category: Administration
+      msgprefix: BMYAD
+      description: Administration
+    isf-storage-service-dep:
+      name: BackupAndRestore
+      aliases:
+      category: BackupAndRestore
+      msgprefix: BMYBR
+      description: Storage Services
+    isf-update-operator-controller-manager:
+      name: Update Operator
+      aliases:
+      category: Upgrade
+      msgprefix: BMYUP
+      description: Upgrade
+    isf-cns-operator-controller-manager:
+      name: Container Native Storage
+      aliases:
+      category: Storage
+      msgprefix: ""
+      description: Installs Spectrum Scale Container Native Storage on SDS platforms
+    isf-metrodr-operator-controller-manager:
+      name: Container Native Storage
+      aliases:
+      category: DisasterRecovery
+      msgprefix: ""
+      description: MetroDR Events
+    isf-application-operator-controller-manager:
+      name: Application
+      aliases:
+      category: Application
+      msgprefix: ""
+      description: Application
+    isf-data-protection-operator-controller-manager:
+      name: Data Protection
+      aliases:
+      category: BackupAndRestore
+      msgprefix: ""
+      description: Create backup and restore CRDs
+    isf-data-protection-operator-controller:
+     name: Data Protection
+     aliases:
+     category: BackupAndRestore
+     msgprefix: ""
+     description: Create backup and restore CRDs
+    guardian-dp-operator-controller-manager:
+     name: Data Protection
+     aliases:
+     category: BackupAndRestore
+     msgprefix: ""
+     description: Backup and Restore Events
+    ibm-dataprotectionserver-controller-manager:
+     name: Data Protection
+     aliases:
+     category: BackupAndRestore
+     msgprefix: BMYDP
+     description: Data Protection Server Events
+    fusionmanager-controller:
+     name: Hosted Control Planes
+     aliases:
+     category: HostedControlPlanes
+     msgprefix: BMYFA
+     description: Hosted Control Planes
+    isf-ics-operator-controller-manager:
+      name: Cloud Satellite
+      aliases:
+      category: CloudSatellite
+      msgprefix: "BMYIC"
+      description: Cloud Satellite
+    dell-idrac:
+      name: Dell IDRAC
+      aliases:
+      category: Compute
+      msgprefix: BMYDL
+      description: Dell Nodes Trap Events
+    ibm-isf-cas-operator-controller-manager:
+      name: Content-Aware Storage
+      aliases:
+      category: Content-Aware Storage
+      msgprefix: "BMYCA"
+      description: Content-Aware Storage
+    fsh-ai-operator-controller-manager:
+      name: Software Hub
+      aliases:
+      category: Software Hub
+      msgprefix: "BMYSH"
+      description: AI Events
+    isf-serviceability-operator-controller-manager:
+      name: Password Rotation
+      aliases:
+      category: Password Rotation
+      msgprefix: "BMYSVC"
+      description: Password Rotation Events
+kind: ConfigMap
+metadata:
+  name: isf-serviceability-operator-components
